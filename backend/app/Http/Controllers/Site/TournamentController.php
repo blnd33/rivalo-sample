@@ -74,11 +74,17 @@ class TournamentController extends Controller
         abort_unless($tournament->status->isPublic(), 404);
 
         $t = TournamentResource::make($tournament->load(['sport', 'discipline', 'season']))->detailed()->resolve($request);
+        $myEntry = $this->myEntry($request, $tournament);
+
+        // Players may cancel their own entry (or their team's, as captain) while registration is open.
+        $canCancel = $myEntry !== null && $tournament->isRegistrationWindowOpen()
+            && $request->user()->can('cancel', $tournament->entries()->with('team')->find($myEntry['id']));
 
         return view('site.tournaments.show', [
             't' => $t,
             'entrants' => $this->fixtures->entrants($tournament),
-            'myEntry' => $this->myEntry($request, $tournament),
+            'myEntry' => $myEntry,
+            'canCancel' => $canCancel,
             'hasFixtures' => $this->hasPublishedFixtures($tournament),
         ]);
     }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\LanguageController;
 use App\Http\Controllers\Site\OnboardingController;
 use App\Http\Controllers\Site\PageController;
+use App\Http\Controllers\Site\RegistrationController;
 use App\Http\Controllers\Site\TournamentController;
 use App\Http\Controllers\Site\VerificationController;
 use App\Http\Controllers\Web\AccountLinkController;
@@ -50,6 +51,11 @@ Route::middleware('site')->group(function () {
         Route::post('/email/verification-notification', [VerificationController::class, 'resend'])
             ->middleware('throttle:auth-email')->name('verification.send');
         Route::get('/welcome/sports', [OnboardingController::class, 'edit'])->name('onboarding.sports');
+
+        // Tournament registration (same rules as the app: RegistrationService).
+        Route::get('/tournaments/{tournament}/register', [RegistrationController::class, 'create'])->name('tournaments.register');
+        Route::post('/tournaments/{tournament}/register', [RegistrationController::class, 'store'])->middleware('throttle:20,1');
+        Route::post('/me/entries/{entry}/cancel', [RegistrationController::class, 'cancel'])->middleware('throttle:20,1')->name('entries.cancel');
         Route::put('/welcome/sports', [OnboardingController::class, 'update']);
     });
 

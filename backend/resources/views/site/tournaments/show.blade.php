@@ -68,6 +68,10 @@
                 <section class="card p-5">
                     <h2 id="registration-title" class="t-title3">{{ $myEntry ? __('Your registration') : __('Registration') }}</h2>
 
+                    @error('registration')
+                        <x-site.alert tone="error" class="mt-3" role="alert">{{ $message }}</x-site.alert>
+                    @enderror
+
                     @if ($myEntry)
                         @php $mine = SiteFormat::entryStatus($myEntry['registration_status'], $myEntry['waitlist_position']); @endphp
                         <div class="mt-3 flex flex-wrap items-center gap-2">
@@ -86,6 +90,22 @@
                         @elseif ($myEntry['registration_status'] !== 'reserved')
                             <p class="t-subhead mt-3 text-text-2">{{ __('If a place opens up, it goes to the next player on the waitlist. We’ll let you know.') }}</p>
                         @endif
+
+                        @if ($canCancel)
+                            {{-- Two steps, no JavaScript needed: open, then confirm. --}}
+                            <details class="group mt-5 border-t border-line pt-4">
+                                <summary class="btn btn-ghost btn-compact -ms-2 cursor-pointer list-none text-error [&::-webkit-details-marker]:hidden">{{ __('Cancel registration') }}</summary>
+                                <form method="POST" action="{{ route('entries.cancel', $myEntry['id']) }}" class="mt-3">
+                                    @csrf
+                                    <p class="t-headline">{{ __('Cancel registration?') }}</p>
+                                    <p class="t-subhead mt-1 text-text-2">{{ $myEntry['registration_status'] === 'reserved' ? __('Your place will be offered to the next entrant on the waitlist.') : __('You will leave the waitlist.') }}</p>
+                                    <x-site.field name="reason" :label="__('Reason (optional)')" class="mt-4" maxlength="500" />
+                                    <button type="submit" class="btn btn-block mt-4 border border-error/60 bg-error/10 text-error hover:bg-error/20">{{ __('Yes, cancel my registration') }}</button>
+                                </form>
+                            </details>
+                        @elseif (! $finished && $myEntry['registration_status'] !== 'cancelled' && ! $t['registration_is_open'])
+                            <p class="t-footnote mt-4 text-text-3">{{ __('Registration has closed. Contact the organizer to withdraw.') }}</p>
+                        @endif
                     @elseif ($t['registration_is_open'])
                         <p class="t-subhead mt-2 text-text-2">
                             {{ $cap['places_left'] > 0 ? SiteFormat::placesLeft($cap['places_left']) : __('Full. New registrations join the waitlist.') }}
@@ -103,7 +123,7 @@
                             @if (! $user->hasVerifiedEmail())
                                 <a href="{{ route('verification.notice') }}" class="btn btn-primary btn-block mt-4">{{ __('Verify your email to register') }}</a>
                             @else
-                                <x-site.alert tone="info" class="mt-4">{{ __('Registering on the website is coming next. Until then, register in the RIVALO app or ask the organizers.') }}</x-site.alert>
+                                <a href="{{ route('tournaments.register', $t['slug']) }}" class="btn btn-primary btn-block mt-4">{{ $cap['places_left'] > 0 ? __('Register') : __('Join waitlist') }}</a>
                             @endif
                         @endguest
                     @elseif ($finished)
