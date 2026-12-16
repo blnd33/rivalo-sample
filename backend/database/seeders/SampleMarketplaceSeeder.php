@@ -6,6 +6,7 @@ use App\Enums\Fulfillment;
 use App\Enums\PayoutMethod;
 use App\Enums\RoleName;
 use App\Enums\SellerApplicationStatus;
+use App\Enums\SellerFulfilment;
 use App\Models\FeatureFlag;
 use App\Models\Order;
 use App\Models\PickupLocation;
@@ -28,10 +29,13 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * DEVELOPMENT SAMPLE (Milestone 9): two fictional "[SAMPLE]" sellers approved through the real
- * service, their products (one on sale, one waiting for review each), one completed order so the
- * statement has a sale, one recorded payout, and one pending application.
- * The commission is a placeholder for development, not a business decision (D22).
+ * DEVELOPMENT SAMPLE (Milestone 9, D22): two fictional "[SAMPLE]" sellers approved through the real
+ * service, their products (one on sale, one waiting for review each) and one pending application.
+ * - Corner Pocket leaves its stock with RIVALO: one completed order puts a sale on its statement,
+ *   and a payout is recorded.
+ * - Padel Point delivers its own orders (pickup, delivery, WhatsApp): one completed order puts
+ *   RIVALO's commission on its statement, with this month's subscription.
+ * The commission, fees and subscription are placeholders for development, not business decisions.
  * Switches marketplace_enabled ON for this development database only. Refuses to run in production.
  * Safe to run again: every step skips what already exists.
  */
@@ -71,6 +75,12 @@ class SampleMarketplaceSeeder extends Seeder
             }
         });
 
+        // The second shop delivers its own orders, from a fictional address and number.
+        $second = Seller::whereHas('user', fn ($q) => $q->where('username', self::SHOPS[1][0]))->first();
+        if ($second && ! SellerLedgerEntry::where('seller_id', $second->id)->exists()) {
+            $this->shopDelivers($sellers, $inventory, $store, $orders, $ledger, $admin, $buyer, $second);
+        }
+
         // One completed pickup order through the real services, so the first shop's statement has a
         // sale, and a recorded payout of half of it.
         $first = Seller::whereHas('user', fn ($q) => $q->where('username', self::SHOPS[0][0]))->first();
@@ -103,6 +113,37 @@ class SampleMarketplaceSeeder extends Seeder
         }
 
         $this->command?->info('Sample marketplace created and marketplace_enabled switched on (development database only).');
+    }
+
+    private function shopDelivers(SellerService $sellers, InventoryService $inventory, StoreService $store, OrderService $orders, SellerLedgerService $ledger, User $admin, User $buyer, Seller $seller): void
+    {
+        DB::transaction(function () use ($sellers, $inventory, $store, $orders, $ledger, $admin, $buyer, $seller) {
+            // RIVALO hands back what it held, then the shop takes over its own orders.
+            ProductVariant::whereIn('product_id', Product::select('id')->where('seller_id', $seller->id))->where('stock', '>', 0)->get()
+                ->each(fn (ProductVariant $v) => $inventory->returnToSeller($v, $admin, $v->stock, '[SAMPLE] the shop keeps its own stock'));
+            $seller = $sellers->changeFulfilment($seller, $admin, SellerFulfilment::Shop, '[SAMPLE] No real agreement');
+            $sellers->changeSubscription($seller, $admin, 25000, now()->toDateString(), '[SAMPLE] No real agreement');
+            $seller = $sellers->updateHandover($seller, $admin, [
+                'whatsapp_phone' => '+000 0000 0000',
+                'offers_pickup' => true, 'pickup_address' => '[SAMPLE] 1 Sample Street, Sample City', 'pickup_hours' => '[SAMPLE] Daily 10:00–21:00',
+                'offers_delivery' => true, 'delivery_area' => '[SAMPLE] Sample City', 'delivery_fee_minor' => 3000, 'delivery_estimate' => '[SAMPLE] Same day',
+            ]);
+            ProductVariant::whereIn('product_id', Product::select('id')->where('seller_id', $seller->id)->where('status', 'active'))->get()
+                ->each(fn (ProductVariant $v) => $inventory->setCountByShop($v, $seller->user, 12));
+            $ledger->chargeSubscriptions(now());
+
+            if (FeatureFlags::enabled(FeatureFlags::STORE)) {
+                $variant = ProductVariant::whereHas('product', fn ($q) => $q->where('seller_id', $seller->id)->where('status', 'active'))
+                    ->where('stock', '>', 0)->orderBy('id')->firstOrFail();
+                $store->setQuantity($buyer, $variant, 2);
+                $order = $store->checkout($buyer, ['shop' => $seller->slug, 'channel' => 'website', 'fulfillment' => Fulfillment::Pickup->value,
+                    'recipient_name' => '[SAMPLE] Player One', 'recipient_phone' => '+000 000 0002', 'share_contact' => true]);
+                $orders->confirm($order, $seller->user);
+                $orders->markReady($order, $seller->user);
+                $orders->complete($order, $seller->user);
+                Order::whereKey($order->id)->update(['is_sample_data' => true]);
+            }
+        });
     }
 
     private function shop(SellerService $sellers, User $admin, string $password, string $username, string $shopName, string $bio): Seller
@@ -138,6 +179,7 @@ class SampleMarketplaceSeeder extends Seeder
             'agreement_reference' => '[SAMPLE] No real agreement',
             'verification_note' => '[SAMPLE] Development data. Nothing was checked.',
             'identity_checked' => true,
+            'fulfilment' => SellerFulfilment::Rivalo->value,
         ]);
         $seller->forceFill(['is_sample_data' => true, 'bio_translations' => ['en' => '[SAMPLE] '.$bio]])->save();
 

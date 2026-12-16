@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Sellers;
 
 use App\Enums\AdminNavigationGroup;
+use App\Enums\SellerFulfilment;
 use App\Enums\SellerStatus;
 use App\Filament\Resources\Sellers\Pages\EditSeller;
 use App\Filament\Resources\Sellers\Pages\ListSellers;
@@ -94,8 +95,23 @@ class SellerResource extends Resource
                 TextEntry::make('agreement_reference')->label(__('Agreement reference')),
                 TextEntry::make('approved_at')->label(__('Approved'))->dateTime(),
                 TextEntry::make('approvedBy.username')->label(__('Approved by'))->placeholder('—'),
+                TextEntry::make('fulfilment')->label(__('Orders'))->formatStateUsing(fn (SellerFulfilment $state) => $state->label()),
+                TextEntry::make('subscription_fee_minor')->label(__('Monthly subscription'))->placeholder(__('None'))
+                    ->formatStateUsing(fn (Seller $s) => $s->subscription_fee_minor
+                        ? Money::format($s->subscription_fee_minor, StoreService::currency()).' · '.__('from :month', ['month' => $s->subscription_starts_on?->format('M Y')])
+                        : null),
                 TextEntry::make('verification_note')->label(__('What was checked'))->columnSpanFull(),
             ]),
+            Section::make(__('How the shop hands orders over'))->columnSpanFull()->columns(4)
+                ->visible(fn (Seller $s) => $s->deliversOwnOrders())
+                ->schema([
+                    TextEntry::make('whatsapp_phone')->label(__('WhatsApp number'))->placeholder('—'),
+                    TextEntry::make('pickup')->label(__('Pickup'))->state(fn (Seller $s) => $s->canPickup() ? trim($s->pickup_address.' · '.$s->pickup_hours, ' ·') : __('No')),
+                    TextEntry::make('delivery')->label(__('Delivery'))->state(fn (Seller $s) => $s->canDeliver()
+                        ? $s->delivery_area.' · '.Money::format((int) $s->delivery_fee_minor, StoreService::currency()) : __('No')),
+                    TextEntry::make('taking_orders')->label(__('Taking orders'))->state(fn (Seller $s) => $s->takesOrders() ? __('Yes') : __('No'))
+                        ->badge()->color(fn (Seller $s) => $s->takesOrders() ? 'success' : 'warning'),
+                ]),
         ]);
     }
 
@@ -113,6 +129,9 @@ class SellerResource extends Resource
             TextEntry::make('returns')->label(__('Returns'))->state($m($s['returns'])),
             TextEntry::make('adjustments')->label(__('Adjustments'))->state($m($s['adjustments'])),
             TextEntry::make('paid')->label(__('Paid to the seller'))->state($m($s['paid'])),
+            TextEntry::make('shop_sales')->label(__('Sales the shop delivered'))->state($m($s['shop_sales'])),
+            TextEntry::make('subscriptions')->label(__('Subscriptions charged'))->state($m($s['subscriptions'])),
+            TextEntry::make('received')->label(__('Paid to RIVALO'))->state($m($s['received'])),
         ];
     }
 
@@ -132,6 +151,7 @@ class SellerResource extends Resource
                     ->formatStateUsing(fn (SellerStatus $state) => $state->label())
                     ->color(fn (SellerStatus $state) => self::statusColor($state)),
                 TextColumn::make('commission_bps')->label(__('Commission'))->formatStateUsing(fn (Seller $s) => $s->commissionLabel()),
+                TextColumn::make('fulfilment')->label(__('Orders'))->formatStateUsing(fn (SellerFulfilment $state) => $state->label()),
                 TextColumn::make('on_sale_count')->label(__('On sale')),
                 TextColumn::make('owed_minor')->label(__('RIVALO owes'))->weight('bold')
                     ->formatStateUsing(fn ($state) => Money::format((int) $state, $currency))

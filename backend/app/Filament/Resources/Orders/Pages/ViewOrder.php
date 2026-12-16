@@ -95,7 +95,7 @@ class ViewOrder extends ViewRecord
                         $this->done(__('Payment recorded'));
                     }),
                 Action::make('refund')->label(__('Record refund or return'))->icon(Heroicon::OutlinedArrowUturnLeft)->color('warning')
-                    ->visible(fn () => $this->record->amount_paid_minor > $this->record->amount_refunded_minor)
+                    ->visible(fn () => $this->record->seller_id === null && $this->record->amount_paid_minor > $this->record->amount_refunded_minor)
                     ->modalDescription(__('Record cash you actually handed back. Returned items in sellable condition go back into stock.'))
                     ->schema(fn () => [
                         TextInput::make('amount_minor')->label(__('Cash refunded (minor units)'))->integer()->minValue(0)

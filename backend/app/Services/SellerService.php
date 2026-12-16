@@ -2,18 +2,24 @@
 
 namespace App\Services;
 
+use App\Enums\OrderStatus;
 use App\Enums\ProductCategory;
 use App\Enums\ProductStatus;
 use App\Enums\RoleName;
 use App\Enums\SellerApplicationStatus;
+use App\Enums\SellerFulfilment;
 use App\Enums\SellerStatus;
 use App\Exceptions\DomainRuleException;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\Seller;
 use App\Models\SellerApplication;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\FeatureFlags;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -134,8 +140,12 @@ class SellerService
         if (mb_strlen(trim((string) $data['verification_note'])) < 10) {
             throw DomainRuleException::make('verification_required', 'Describe what you checked (for example the ID or business registration you saw).');
         }
+        // D22: shops deliver their own orders unless their agreement says RIVALO keeps and sells the stock.
+        $fulfilment = SellerFulfilment::tryFrom((string) ($data['fulfilment'] ?? SellerFulfilment::Shop->value))
+            ?? throw DomainRuleException::make('invalid_fulfilment', 'Choose who hands the orders over.');
+        [$fee, $startsOn] = $this->subscriptionTerms($data['subscription_fee_minor'] ?? null, $data['subscription_starts_on'] ?? null);
 
-        $seller = DB::transaction(function () use ($application, $staff, $data, $bps) {
+        $seller = DB::transaction(function () use ($application, $staff, $data, $bps, $fulfilment, $fee, $startsOn) {
             $application = SellerApplication::whereKey($application->id)->lockForUpdate()->firstOrFail();
             if ($application->status !== SellerApplicationStatus::Pending) {
                 throw DomainRuleException::make('application_closed', 'This application was already decided.', 409);
@@ -158,6 +168,9 @@ class SellerService
                 'contact_email' => $owner->email,
                 'status' => SellerStatus::Active,
                 'commission_bps' => $bps,
+                'fulfilment' => $fulfilment,
+                'subscription_fee_minor' => $fee,
+                'subscription_starts_on' => $startsOn,
                 'agreement_reference' => trim($data['agreement_reference']),
                 'verification_note' => trim($data['verification_note']),
                 'approved_by_id' => $staff->id,
@@ -274,6 +287,123 @@ class SellerService
             }
             $seller->update(['commission_bps' => $bps, 'agreement_reference' => mb_substr(trim($note), 0, 120)]);
             Audit::record('seller.commission_changed', $seller, ['commission_bps' => $old], ['commission_bps' => $bps], $note, $staff->id);
+
+            return $seller;
+        });
+    }
+
+    /**
+     * The monthly subscription from the shop's agreement. A fee of null or 0 means none.
+     *
+     * @return array{0: ?int, 1: ?string}
+     */
+    private function subscriptionTerms(mixed $fee, mixed $startsOn): array
+    {
+        if ($fee === null || $fee === '' || (int) $fee === 0) {
+            return [null, null];
+        }
+        if (! is_numeric($fee) || (int) $fee < 0) {
+            throw DomainRuleException::make('invalid_amount', 'Enter the monthly subscription from the agreement.');
+        }
+        if (blank($startsOn)) {
+            throw DomainRuleException::make('start_date_required', 'Enter the month the subscription starts.');
+        }
+
+        return [(int) $fee, Carbon::parse($startsOn)->startOfMonth()->toDateString()];
+    }
+
+    /** Staff set or end a shop's monthly subscription, from its signed agreement. Months already charged stay. */
+    public function changeSubscription(Seller $seller, User $staff, ?int $feeMinor, ?string $startsOn, string $agreementReference): Seller
+    {
+        $this->assertStaff($staff, $seller->user_id);
+        if (mb_strlen(trim($agreementReference)) < 3) {
+            throw DomainRuleException::make('agreement_required', 'Enter the reference of the signed seller agreement.');
+        }
+        [$fee, $start] = $this->subscriptionTerms($feeMinor, $startsOn);
+
+        return DB::transaction(function () use ($seller, $staff, $fee, $start, $agreementReference) {
+            $seller = Seller::whereKey($seller->id)->lockForUpdate()->firstOrFail();
+            $old = ['subscription_fee_minor' => $seller->subscription_fee_minor, 'subscription_starts_on' => $seller->subscription_starts_on?->toDateString()];
+            $seller->update(['subscription_fee_minor' => $fee, 'subscription_starts_on' => $start, 'agreement_reference' => mb_substr(trim($agreementReference), 0, 120)]);
+            Audit::record('seller.subscription_changed', $seller, $old, ['subscription_fee_minor' => $fee, 'subscription_starts_on' => $start], $agreementReference, $staff->id);
+
+            return $seller;
+        });
+    }
+
+    /**
+     * Staff switch who hands a shop's orders over. Only with no open orders for its products, and,
+     * when the shop takes over, once RIVALO holds none of its stock (hand it back first).
+     */
+    public function changeFulfilment(Seller $seller, User $staff, SellerFulfilment $to, string $agreementReference): Seller
+    {
+        $this->assertStaff($staff, $seller->user_id);
+        if (mb_strlen(trim($agreementReference)) < 3) {
+            throw DomainRuleException::make('agreement_required', 'Enter the reference of the signed seller agreement.');
+        }
+
+        return DB::transaction(function () use ($seller, $staff, $to, $agreementReference) {
+            $seller = Seller::whereKey($seller->id)->lockForUpdate()->firstOrFail();
+            $old = $seller->fulfilment;
+            if ($old === $to) {
+                return $seller;
+            }
+            $open = Order::whereIn('status', [OrderStatus::Placed->value, OrderStatus::Confirmed->value, OrderStatus::Ready->value, OrderStatus::OutForDelivery->value])
+                ->where(fn ($q) => $q->where('seller_id', $seller->id)->orWhereIn('id', OrderItem::select('order_id')->where('seller_id', $seller->id)))
+                ->exists();
+            if ($open) {
+                throw DomainRuleException::make('open_orders', 'Finish or cancel this shop\'s open orders first.', 409);
+            }
+            if ($to === SellerFulfilment::Shop && ProductVariant::whereIn('product_id', Product::select('id')->where('seller_id', $seller->id))->where('stock', '>', 0)->exists()) {
+                throw DomainRuleException::make('stock_at_rivalo', 'RIVALO still holds stock for this shop. Hand it back first.', 409);
+            }
+            $seller->update(['fulfilment' => $to, 'agreement_reference' => mb_substr(trim($agreementReference), 0, 120)]);
+            Audit::record('seller.fulfilment_changed', $seller, ['fulfilment' => $old->value], ['fulfilment' => $to->value], $agreementReference, $staff->id);
+
+            return $seller;
+        });
+    }
+
+    /**
+     * How a shop that delivers its own orders hands them over. Changed by the shop (Seller Hub) or
+     * by marketplace staff. Customers see these details; orders already placed keep theirs.
+     *
+     * @param  array{whatsapp_phone?: ?string, offers_pickup?: bool, pickup_address?: ?string, pickup_hours?: ?string,
+     *     offers_delivery?: bool, delivery_area?: ?string, delivery_fee_minor?: ?int, delivery_estimate?: ?string}  $data
+     */
+    public function updateHandover(Seller $seller, User $actor, array $data): Seller
+    {
+        $isOwner = $seller->user_id === $actor->id;
+        if ($isOwner ? ! $seller->isActive() : ! $actor->can('sellers.manage')) {
+            throw DomainRuleException::make('forbidden', 'You cannot change this shop.', 403);
+        }
+        $clean = fn ($v, int $max) => filled($v) ? mb_substr(trim((string) $v), 0, $max) : null;
+        $whatsapp = filled($data['whatsapp_phone'] ?? null) ? preg_replace('/\D+/', '', (string) $data['whatsapp_phone']) : null;
+        if ($whatsapp !== null && (strlen($whatsapp) < 8 || strlen($whatsapp) > 15)) {
+            throw DomainRuleException::make('invalid_whatsapp', 'Enter the WhatsApp number with the country code, for example +964 750 123 4567.');
+        }
+        $values = [
+            'whatsapp_phone' => $whatsapp,
+            'offers_pickup' => (bool) ($data['offers_pickup'] ?? false),
+            'pickup_address' => $clean($data['pickup_address'] ?? null, 255),
+            'pickup_hours' => $clean($data['pickup_hours'] ?? null, 120),
+            'offers_delivery' => (bool) ($data['offers_delivery'] ?? false),
+            'delivery_area' => $clean($data['delivery_area'] ?? null, 160),
+            'delivery_fee_minor' => isset($data['delivery_fee_minor']) && $data['delivery_fee_minor'] !== '' ? (int) $data['delivery_fee_minor'] : null,
+            'delivery_estimate' => $clean($data['delivery_estimate'] ?? null, 60),
+        ];
+        if ($values['offers_pickup'] && $values['pickup_address'] === null) {
+            throw DomainRuleException::make('pickup_address_required', 'Enter the address where customers pick up their orders.');
+        }
+        if ($values['offers_delivery'] && ($values['delivery_area'] === null || $values['delivery_fee_minor'] === null || $values['delivery_fee_minor'] < 0)) {
+            throw DomainRuleException::make('delivery_terms_required', 'Enter the areas you deliver to and your delivery fee (0 for free delivery).');
+        }
+
+        return DB::transaction(function () use ($seller, $actor, $values) {
+            $seller = Seller::whereKey($seller->id)->lockForUpdate()->firstOrFail();
+            $old = $seller->only(array_keys($values));
+            $seller->update($values);
+            Audit::record('seller.handover_changed', $seller, $old, $values, actorId: $actor->id);
 
             return $seller;
         });

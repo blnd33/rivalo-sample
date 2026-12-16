@@ -12,7 +12,7 @@
 | M6 | Achievements, announcements, notification inbox, push provider, targeting and preferences (news already delivered) | ✅ Delivered (phone delivery waits for a Firebase project) |
 | M7 | Admin polish, Arabic/Kurdish localization and RTL review, reports and moderation, policy pages, security testing, pilot | ✅ Delivered (native-speaker review, legal review and the pilot event itself are owner actions) |
 | M8 | Official merchandise (catalog, variants, stock, cart, orders, pickup/delivery). Payment provider only after verification. | ✅ Delivered (cash on pickup/delivery; store off until `store_enabled` is switched on) |
-| M9 | Approved seller marketplace | ✅ Delivered (consignment model D22; off until `marketplace_enabled` is switched on; commission and payout terms are per signed agreement) |
+| M9 | Approved seller marketplace | ✅ Delivered (shops deliver their own orders, with consignment per shop, D22; commission + monthly subscription per signed agreement, D23; off until `marketplace_enabled` is switched on) |
 
 ## Acceptance criteria per delivered milestone
 

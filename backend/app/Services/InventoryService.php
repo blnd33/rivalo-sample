@@ -7,6 +7,7 @@ use App\Exceptions\DomainRuleException;
 use App\Models\InventoryMovement;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Seller;
 use App\Models\User;
 use App\Support\Audit;
 use Illuminate\Support\Facades\DB;
@@ -74,6 +75,33 @@ class InventoryService
             }
             $this->move($locked, $counted - $before, InventoryReason::Adjustment, note: $reason, actorId: $staff->id);
             Audit::record('inventory.adjusted', $locked, ['stock' => $before], ['stock' => $counted], $reason, $staff->id);
+
+            return $locked;
+        });
+    }
+
+    /**
+     * A shop that delivers its own orders keeps its stock itself and sets the count in the Seller
+     * Hub. Not for stock RIVALO holds for a shop: staff count that.
+     */
+    public function setCountByShop(ProductVariant $variant, User $owner, int $counted): ProductVariant
+    {
+        if ($counted < 0 || $counted > 100000) {
+            throw DomainRuleException::make('invalid_quantity', 'The counted stock cannot be negative.');
+        }
+
+        return DB::transaction(function () use ($variant, $owner, $counted) {
+            $locked = ProductVariant::whereKey($variant->id)->lockForUpdate()->firstOrFail();
+            $seller = Seller::whereKey(Product::whereKey($locked->product_id)->value('seller_id'))->first();
+            if (! $seller || $seller->user_id !== $owner->id || ! $seller->isActive() || ! $seller->deliversOwnOrders()) {
+                throw DomainRuleException::make('forbidden', 'Only a shop that delivers its own orders can change its stock.', 403);
+            }
+            $before = $locked->stock;
+            if ($counted === $before) {
+                return $locked;
+            }
+            $this->move($locked, $counted - $before, InventoryReason::Adjustment, note: 'Stock updated by the shop', actorId: $owner->id);
+            Audit::record('inventory.adjusted', $locked, ['stock' => $before], ['stock' => $counted], 'Stock updated by the shop', $owner->id);
 
             return $locked;
         });

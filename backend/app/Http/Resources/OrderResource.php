@@ -2,8 +2,10 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\Fulfillment;
 use App\Enums\OrderStatus;
 use App\Models\Order;
+use App\Services\StoreService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -26,9 +28,18 @@ class OrderResource extends JsonResource
                 'address' => $this->pickupLocation->address,
                 'opening_hours' => $this->pickupLocation->opening_hours,
             ] : null,
-            'delivery' => $this->deliveryZone ? [
-                'zone' => $this->deliveryZone->name,
-                'estimate' => $this->deliveryZone->estimate,
+            // The shop that hands the order over (D22); null when RIVALO does.
+            'shop' => $this->seller ? [
+                'slug' => $this->seller->slug,
+                'name' => $this->seller->name,
+                'pickup_address' => $this->pickup_address,
+                'pickup_hours' => $this->fulfillment === Fulfillment::Pickup ? $this->seller->pickup_hours : null,
+                'whatsapp_url' => StoreService::whatsappUrl($this->resource),
+            ] : null,
+            'channel' => $this->channel->value,
+            'delivery' => $this->fulfillment === Fulfillment::Delivery ? [
+                'zone' => $this->deliveryZone?->name ?? $this->seller?->delivery_area,
+                'estimate' => $this->deliveryZone?->estimate ?? $this->seller?->delivery_estimate,
                 'recipient_name' => $this->recipient_name,
                 'recipient_phone' => $this->recipient_phone,
                 'address' => $this->delivery_address,

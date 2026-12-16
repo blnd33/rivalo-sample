@@ -107,7 +107,7 @@ class MarketplaceTest extends TestCase
 
     private function approveData(array $extra = []): array
     {
-        return $extra + ['name' => 'Corner Pocket', 'commission_bps' => 1500, 'agreement_reference' => 'AGR-2026-01',
+        return $extra + ['name' => 'Corner Pocket', 'commission_bps' => 1500, 'agreement_reference' => 'AGR-2026-01', 'fulfilment' => 'rivalo',
             'verification_note' => 'Saw business registration and ID card.', 'identity_checked' => true];
     }
 
@@ -229,7 +229,7 @@ class MarketplaceTest extends TestCase
 
         $listings->approve($product, $this->manager);
         $this->getJson("/api/v1/store/products/{$product->slug}")->assertOk()
-            ->assertJsonPath('data.seller', ['slug' => $seller->slug, 'name' => 'Corner Pocket']);
+            ->assertJsonPath('data.seller', ['slug' => $seller->slug, 'name' => 'Corner Pocket', 'delivers_own_orders' => false]);
         $this->getJson('/api/v1/store/products?official=1')->assertOk()->assertJsonCount(0, 'data');
         $this->getJson("/api/v1/store/products?seller={$seller->slug}")->assertOk()->assertJsonCount(1, 'data');
         $this->getJson('/api/v1/store/sellers')->assertOk()->assertJsonPath('data.0.slug', $seller->slug)->assertJsonPath('data.0.product_count', 1);

@@ -15,7 +15,11 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
-/** The seller's statement: completed sales, returns, adjustments and payouts. Read-only. */
+/**
+ * The seller's statement, read-only: completed sales, returns and payouts (stock RIVALO sells), or
+ * commission, subscriptions and payments to RIVALO (shops that deliver their own orders), and
+ * adjustments.
+ */
 class StatementResource extends Resource
 {
     protected static ?string $model = SellerLedgerEntry::class;
@@ -39,7 +43,8 @@ class StatementResource extends Resource
             ->defaultSort('occurred_at', 'desc')
             ->filters([SelectFilter::make('type')->label(__('Type'))->options(SellerLedgerType::options())])
             ->emptyStateHeading(__('Nothing on your statement yet'))
-            ->emptyStateDescription(__('Sales appear here when the customer has the item and has paid.'));
+            ->emptyStateDescription(__('Sales appear here when the customer has the item and has paid.'))
+            ->description(fn () => SellerContext::current()?->deliversOwnOrders() ? __('A negative balance is what you owe RIVALO: commission on completed orders and your subscription.') : null);
     }
 
     /** Shared with the admin seller page, so staff and the seller read the same statement. */
@@ -55,7 +60,8 @@ class StatementResource extends Resource
                         SellerLedgerType::Sale => 'success',
                         SellerLedgerType::Return => 'warning',
                         SellerLedgerType::Adjustment => 'info',
-                        SellerLedgerType::Payout => 'gray',
+                        SellerLedgerType::Payout, SellerLedgerType::Payment => 'gray',
+                        SellerLedgerType::Commission, SellerLedgerType::Subscription => 'danger',
                     }),
                 TextColumn::make('details')->label(__('Details'))->wrap()
                     ->state(fn (SellerLedgerEntry $e) => self::details($e)),
@@ -72,8 +78,10 @@ class StatementResource extends Resource
     public static function details(SellerLedgerEntry $e): string
     {
         return match ($e->type) {
-            SellerLedgerType::Sale, SellerLedgerType::Return => trim(($e->order?->number ?? '').' · '.$e->quantity.' × '.($e->orderItem?->product_name ?? ''), ' ·'),
+            SellerLedgerType::Sale, SellerLedgerType::Return, SellerLedgerType::Commission => trim(($e->order?->number ?? '').' · '.$e->quantity.' × '.($e->orderItem?->product_name ?? ''), ' ·'),
             SellerLedgerType::Payout => trim($e->payoutNumber().' · '.$e->payout_method?->label().($e->reference ? ' · '.$e->reference : '').($e->note ? ' · '.$e->note : '')),
+            SellerLedgerType::Payment => trim($e->payout_method?->label().($e->reference ? ' · '.$e->reference : '').($e->note ? ' · '.$e->note : '')),
+            SellerLedgerType::Subscription => __('Monthly subscription, :month', ['month' => (string) $e->note]),
             SellerLedgerType::Adjustment => (string) $e->note,
         };
     }

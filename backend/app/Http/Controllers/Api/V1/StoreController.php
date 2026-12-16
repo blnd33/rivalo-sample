@@ -103,7 +103,13 @@ class StoreController extends Controller
             'delivery_address' => ['nullable', 'string', 'max:255'],
             'note' => ['nullable', 'string', 'max:500'],
             'expected_total_minor' => ['nullable', 'integer', 'min:0'],
+            // A shop that delivers its own orders (its slug), or null for RIVALO's items. Needed when the bag mixes them.
+            'shop' => ['sometimes', 'nullable', 'string', 'max:80'],
+            'share_contact' => ['sometimes', 'boolean'],
         ]);
+        if (array_key_exists('share_contact', $data)) {
+            $data['share_contact'] = (bool) $data['share_contact'];
+        }
         $order = $this->store->checkout($request->user(), $data);
 
         return OrderResource::make($this->loadOrder($order))->response()->setStatusCode(201);
@@ -134,6 +140,6 @@ class StoreController extends Controller
 
     private function loadOrder(Order $order): Order
     {
-        return $order->load(['items.variant.product.images', 'items.seller', 'pickupLocation', 'deliveryZone']);
+        return $order->load(['items.variant.product.images', 'items.seller', 'pickupLocation', 'deliveryZone', 'seller']);
     }
 }

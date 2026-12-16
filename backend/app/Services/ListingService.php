@@ -128,7 +128,7 @@ class ListingService
 
             return $product;
         });
-        $this->notifier->send([$seller->user_id], 'seller_listing_approved', ['product' => $product->name('en')], ['seller', null], "listing_approved:{$product->id}:{$product->reviewed_at?->timestamp}");
+        $this->notifier->send([$seller->user_id], 'seller_listing_approved', ['product' => $product->name('en'), 'own' => $seller->deliversOwnOrders() ? '1' : '0'], ['seller', null], "listing_approved:{$product->id}:{$product->reviewed_at?->timestamp}");
 
         return $product;
     }

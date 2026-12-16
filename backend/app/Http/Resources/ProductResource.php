@@ -28,7 +28,7 @@ class ProductResource extends JsonResource
             'description' => $this->description(),
             'category' => $this->category->value,
             // NULL = official RIVALO product. Sellers are shown by their public shop name only.
-            'seller' => $this->seller_id && $this->seller ? ['slug' => $this->seller->slug, 'name' => $this->seller->name] : null,
+            'seller' => $this->seller_id && $this->seller ? ['slug' => $this->seller->slug, 'name' => $this->seller->name, 'delivers_own_orders' => $this->seller->deliversOwnOrders()] : null,
             'sport' => $this->sport ? ['id' => $this->sport->id, 'name' => $this->sport->name, 'icon' => $this->sport->icon] : null,
             'currency' => $this->currency,
             'price_minor' => $prices->min() ?? $this->price_minor,

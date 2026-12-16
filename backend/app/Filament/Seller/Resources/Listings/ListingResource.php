@@ -120,7 +120,7 @@ class ListingResource extends Resource
                     ->formatStateUsing(fn (ProductStatus $state) => $state->label())
                     ->color(fn (ProductStatus $state) => $state->color()),
                 TextColumn::make('price_minor')->label(__('Price'))->formatStateUsing(fn (Product $p) => Money::format($p->price_minor, $p->currency)),
-                TextColumn::make('stock')->label(__('Stock at RIVALO'))
+                TextColumn::make('stock')->label(SellerContext::current()?->deliversOwnOrders() ? __('In stock') : __('Stock at RIVALO'))
                     ->state(fn (Product $p) => $p->variants->where('is_active', true)->sum('stock'))
                     ->color(fn ($state) => $state <= 0 ? 'danger' : ($state <= 3 ? 'warning' : null)),
                 TextColumn::make('updated_at')->label(__('Last changed'))->since()->toggleable(),

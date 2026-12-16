@@ -58,6 +58,11 @@ class Notifier
         'seller_listing_approved' => 'account',
         'seller_listing_changes_requested' => 'account',
         'seller_payout_recorded' => 'account',
+        // Shops that deliver their own orders: a phone notification like the customer's own orders.
+        'shop_order_placed' => 'orders',
+        'shop_order_cancelled' => 'orders',
+        'seller_payment_recorded' => 'account',
+        'seller_subscription_charged' => 'account',
         'seller_statement_adjusted' => 'account',
         'seller_suspended' => 'account',
         'seller_reinstated' => 'account',
@@ -184,7 +189,13 @@ class Notifier
             'order_cancelled' => [__('Order :number was cancelled', $p), filled($p['reason'] ?? null) ? $p['reason'] : null],
             'seller_application_approved' => [__('Welcome, :shop!', $p), __('You can now sell on RIVALO. Sign in to the Seller Hub on a computer to add your products.')],
             'seller_application_rejected' => [__('Your seller application was not approved'), filled($p['reason'] ?? null) ? $p['reason'] : null],
-            'seller_listing_approved' => [__(':product is on sale', $p), __('Bring the stock to RIVALO so customers can buy it.')],
+            'seller_listing_approved' => [__(':product is on sale', $p), ($p['own'] ?? '') === '1'
+                ? __('Customers can order it now. Keep its stock up to date in the Seller Hub.')
+                : __('Bring the stock to RIVALO so customers can buy it.')],
+            'shop_order_placed' => [__('New order :number', $p), __(':total, cash on handover. Confirm it in the Seller Hub and contact the customer.', $p)],
+            'shop_order_cancelled' => [__('Order :number was cancelled', $p), __('Its items are back in your stock.')],
+            'seller_payment_recorded' => [__('Payment received'), __('RIVALO recorded your payment of :amount. Check your statement in the Seller Hub.', $p)],
+            'seller_subscription_charged' => [__('Subscription for :month', $p), __(':amount was added to your statement.', $p)],
             'seller_listing_changes_requested' => [__('Changes needed: :product', $p), filled($p['note'] ?? null) ? $p['note'] : null],
             'seller_payout_recorded' => [__('Payout :number recorded', $p), __('RIVALO recorded a payment of :amount to you. Check your statement in the Seller Hub.', $p)],
             'seller_statement_adjusted' => [__('Your statement was adjusted'), __(':amount: :reason', $p)],

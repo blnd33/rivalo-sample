@@ -7,6 +7,8 @@ use App\Models\User;
 use App\Services\AccountService;
 use App\Services\AnnouncementService;
 use App\Services\ReminderService;
+use App\Services\SellerLedgerService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -54,6 +56,16 @@ Artisan::command('rivalo:prune-idle-sessions', function () {
 })->purpose('Sign out app sessions that have not been used for a long time');
 
 Schedule::command('rivalo:prune-idle-sessions')->daily();
+
+// D22/D23: shops with a monthly subscription from their agreement. Runs daily so a missed day is
+// caught up; each shop is charged once per calendar month.
+Artisan::command('rivalo:charge-seller-subscriptions {--month= : YYYY-MM, default this month}', function (SellerLedgerService $ledger) {
+    $month = $this->option('month') ? Carbon::createFromFormat('!Y-m', (string) $this->option('month')) : now();
+    $count = $ledger->chargeSubscriptions($month);
+    $this->info("Charged the {$month->format('Y-m')} subscription to {$count} shop(s).");
+})->purpose('Add this month\'s subscription to each shop\'s statement (once per month)');
+
+Schedule::command('rivalo:charge-seller-subscriptions')->dailyAt('03:10')->withoutOverlapping();
 
 /*
 | Create or promote the first super admin interactively. Credentials are typed by the operator,

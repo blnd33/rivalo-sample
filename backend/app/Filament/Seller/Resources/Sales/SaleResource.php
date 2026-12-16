@@ -4,6 +4,7 @@ namespace App\Filament\Seller\Resources\Sales;
 
 use App\Enums\OrderStatus;
 use App\Filament\Seller\Resources\Sales\Pages\ListSales;
+use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\SellerLedgerEntry;
 use App\Services\SellerLedgerService;
@@ -18,8 +19,9 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * The seller's order lines. Read-only, and without the customer: no name, phone or address.
- * A line counts on the statement once its order is completed (handed over and paid).
+ * Lines of the seller's products that RIVALO sold from stock it holds (consignment). Read-only,
+ * and without the customer: no name, phone or address. A line counts on the statement once its
+ * order is completed (handed over and paid). Shops that deliver their own orders use Orders.
  */
 class SaleResource extends Resource
 {
@@ -35,7 +37,16 @@ class SaleResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->where('order_items.seller_id', SellerContext::id() ?? 0);
+        return parent::getEloquentQuery()->where('order_items.seller_id', SellerContext::id() ?? 0)
+            ->whereIn('order_items.order_id', Order::select('id')->whereNull('seller_id'));
+    }
+
+    public static function canAccess(): bool
+    {
+        $seller = SellerContext::current();
+
+        return parent::canAccess() && $seller !== null && (! $seller->deliversOwnOrders()
+            || OrderItem::where('seller_id', $seller->id)->whereIn('order_id', Order::select('id')->whereNull('seller_id'))->exists());
     }
 
     public static function table(Table $table): Table

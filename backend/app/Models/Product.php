@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Enums\ProductCategory;
 use App\Enums\ProductStatus;
-use App\Enums\SellerStatus;
 use App\Support\FeatureFlags;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -79,7 +78,7 @@ class Product extends Model
     {
         return $q->where('products.status', ProductStatus::Active->value)
             ->where(fn (Builder $w) => FeatureFlags::enabled(FeatureFlags::MARKETPLACE)
-                ? $w->whereNull('products.seller_id')->orWhereIn('products.seller_id', Seller::select('id')->where('status', SellerStatus::Active->value))
+                ? $w->whereNull('products.seller_id')->orWhereIn('products.seller_id', Seller::select('id')->takingOrders())
                 : $w->whereNull('products.seller_id'));
     }
 
@@ -97,7 +96,7 @@ class Product extends Model
         // An explicit query when the seller isn't loaded (not a lazy load).
         $seller = $this->relationLoaded('seller') ? $this->seller : Seller::find($this->seller_id);
 
-        return (bool) $seller?->isActive();
+        return (bool) $seller?->takesOrders();
     }
 
     /** Name in the request language, falling back to English. */
