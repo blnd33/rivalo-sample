@@ -11,6 +11,7 @@ use App\Http\Resources\TournamentResource;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Models\TournamentEntry;
+use App\Queries\TournamentListing;
 use App\Services\RegistrationService;
 use App\Support\CheckInCode;
 use Illuminate\Http\JsonResponse;
@@ -27,7 +28,7 @@ class TournamentController extends Controller
             'sport_id' => ['nullable', 'integer'],
             'discipline_id' => ['nullable', 'integer'],
             'status' => ['nullable', Rule::in(array_diff(TournamentStatus::values(), ['draft']))],
-            'scope' => ['nullable', Rule::in(['upcoming', 'past', 'mine', 'for_me'])],
+            'scope' => ['nullable', Rule::in(TournamentListing::SCOPES)],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
 
@@ -38,28 +39,7 @@ class TournamentController extends Controller
             abort(401, __('Sign in to see tournaments for you.'));
         }
 
-        $query = Tournament::query()
-            ->visibleToPublic()
-            ->with(['sport', 'discipline'])
-            ->withCount(['reservedEntries', 'waitlistedEntries'])
-            ->when($data['sport_id'] ?? null, fn ($q, $v) => $q->where('sport_id', $v))
-            ->when($data['discipline_id'] ?? null, fn ($q, $v) => $q->where('discipline_id', $v))
-            ->when($data['status'] ?? null, fn ($q, $v) => $q->where('status', $v));
-
-        match ($data['scope'] ?? 'upcoming') {
-            'upcoming' => $query->whereNotIn('status', [TournamentStatus::Completed->value, TournamentStatus::Cancelled->value])
-                ->orderByRaw('starts_at IS NULL')->orderBy('starts_at'),
-            'past' => $query->whereIn('status', [TournamentStatus::Completed->value, TournamentStatus::Cancelled->value])
-                ->orderByDesc('starts_at'),
-            'mine' => $query->whereHas('entries', fn ($q) => $q
-                ->whereIn('registration_status', RegistrationStatus::activeValues())
-                ->whereHas('activeMembers', fn ($m) => $m->where('user_id', $user->id)))
-                ->orderBy('starts_at'),
-            // Upcoming tournaments in the disciplines the user selected.
-            'for_me' => $query->whereIn('discipline_id', $user->disciplines()->pluck('disciplines.id'))
-                ->whereNotIn('status', [TournamentStatus::Completed->value, TournamentStatus::Cancelled->value])
-                ->orderBy('starts_at'),
-        };
+        $query = TournamentListing::query($data, $user);
 
         return TournamentResource::collection($query->paginate($data['per_page'] ?? 20));
     }

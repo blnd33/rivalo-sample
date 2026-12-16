@@ -99,3 +99,45 @@ function updateOnline() {
 window.addEventListener('online', updateOnline);
 window.addEventListener('offline', updateOnline);
 updateOnline();
+
+// ---------------------------------------------------------------- Featured slider
+// Native horizontal scrolling with snap (swipe works without this). This adds page dots and a
+// gentle auto-advance that pauses while the player interacts and is off with reduced motion.
+document.querySelectorAll('[data-slider]').forEach((slider) => {
+    const track = slider.querySelector('[data-slider-track]');
+    const dots = [...slider.querySelectorAll('[data-slide-to]')];
+    if (!track || dots.length < 2) return;
+
+    const slides = [...track.children];
+    const rtl = getComputedStyle(track).direction === 'rtl';
+    let index = 0;
+    let paused = false;
+
+    const goTo = (i) => {
+        index = (i + slides.length) % slides.length;
+        const offset = slides[index].offsetLeft - track.offsetLeft;
+        track.scrollTo({ left: rtl ? offset - (track.scrollWidth - track.clientWidth) : offset, behavior: 'smooth' });
+    };
+
+    // Keep the dots in step with manual swipes.
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.intersectionRatio > 0.6) {
+                index = slides.indexOf(entry.target);
+                dots.forEach((d, n) => d.setAttribute('aria-current', String(n === index)));
+            }
+        });
+    }, { root: track, threshold: [0.6] });
+    slides.forEach((s) => observer.observe(s));
+
+    dots.forEach((dot) => dot.addEventListener('click', () => goTo(Number(dot.dataset.slideTo))));
+
+    ['pointerenter', 'focusin', 'touchstart'].forEach((e) => slider.addEventListener(e, () => { paused = true; }, { passive: true }));
+    ['pointerleave', 'focusout'].forEach((e) => slider.addEventListener(e, () => { paused = false; }));
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setInterval(() => {
+            if (!paused && document.visibilityState === 'visible') goTo(index + 1);
+        }, 6000);
+    }
+});

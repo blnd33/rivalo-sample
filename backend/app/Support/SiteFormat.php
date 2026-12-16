@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Support;
+
+use Carbon\CarbonImmutable;
+
+/**
+ * Display helpers for the player website: dates in the reader's language, countdowns and
+ * tournament status labels. They only format data the API Resources already expose.
+ */
+final class SiteFormat
+{
+    /** Status → pill tone and icon. Status is always shown as words plus an icon, never color alone. */
+    public const TOURNAMENT_STATUS = [
+        'published' => ['tone' => 'info', 'icon' => 'calendar', 'label' => 'Published'],
+        'registration_open' => ['tone' => 'success', 'icon' => 'check', 'label' => 'Registration open'],
+        'registration_closed' => ['tone' => 'warning', 'icon' => 'lock', 'label' => 'Registration closed'],
+        'in_progress' => ['tone' => 'accent', 'icon' => 'whistle', 'label' => 'In progress'],
+        'completed' => ['tone' => 'neutral', 'icon' => 'flag', 'label' => 'Completed'],
+        'postponed' => ['tone' => 'warning', 'icon' => 'clock', 'label' => 'Postponed'],
+        'cancelled' => ['tone' => 'error', 'icon' => 'x', 'label' => 'Cancelled'],
+    ];
+
+    /** @return array{tone: string, icon: string, label: string} */
+    public static function tournamentStatus(string $status): array
+    {
+        $s = self::TOURNAMENT_STATUS[$status] ?? ['tone' => 'neutral', 'icon' => 'info', 'label' => ucfirst(str_replace('_', ' ', $status))];
+        $s['label'] = __($s['label']);
+
+        return $s;
+    }
+
+    public static function parse(?string $iso, ?string $timezone = null): ?CarbonImmutable
+    {
+        if (! $iso) {
+            return null;
+        }
+        $date = CarbonImmutable::parse($iso);
+
+        return $timezone ? $date->setTimezone($timezone) : $date;
+    }
+
+    /**
+     * "Sat 17 Oct · 20:00" in English and Arabic (month names translated); Kurmanji uses a
+     * numeric date, like the app ("17.10.2026 · 20:00"), because date libraries have no Kurmanji.
+     */
+    public static function dateTime(?string $iso, ?string $timezone = null, bool $withTime = true): ?string
+    {
+        $date = self::parse($iso, $timezone);
+        if (! $date) {
+            return null;
+        }
+        $locale = app()->getLocale();
+        if ($locale === 'kmr') {
+            return $date->format($withTime ? 'd.m.Y · H:i' : 'd.m.Y');
+        }
+        $date = $date->locale($locale);
+        $sameYear = $date->year === now($timezone)->year;
+        $pattern = ($sameYear ? 'D j M' : 'j M Y').($withTime ? ' · H:i' : '');
+
+        return $date->translatedFormat($pattern);
+    }
+
+    public static function date(?string $iso, ?string $timezone = null): ?string
+    {
+        return self::dateTime($iso, $timezone, withTime: false);
+    }
+
+    /** Short duration until a moment: "3 d", "5 h", "20 min". */
+    public static function until(CarbonImmutable $moment): string
+    {
+        $minutes = max(1, (int) ceil(now()->diffInMinutes($moment, absolute: true)));
+        if ($minutes >= 60 * 24) {
+            return __(':count d', ['count' => (int) floor($minutes / (60 * 24))]);
+        }
+        if ($minutes >= 60) {
+            return __(':count h', ['count' => (int) floor($minutes / 60)]);
+        }
+
+        return __(':count min', ['count' => $minutes]);
+    }
+
+    /**
+     * Countdown line for a tournament (TournamentResource array): "Closes in 5 h" while
+     * registration is open, "Starts in 3 d" before the start, "Today", or "Under way".
+     */
+    public static function countdown(array $t): ?string
+    {
+        if (in_array($t['status'], ['completed', 'cancelled', 'postponed'], true)) {
+            return null;
+        }
+        if ($t['status'] === 'in_progress') {
+            return __('Under way');
+        }
+        $closes = self::parse($t['registration_closes_at'] ?? null);
+        if (($t['registration_is_open'] ?? false) && $closes && $closes->isFuture()) {
+            return __('Closes in :time', ['time' => self::until($closes)]);
+        }
+        $starts = self::parse($t['starts_at'] ?? null, $t['timezone'] ?? null);
+        if (! $starts) {
+            return null;
+        }
+        if ($starts->isToday()) {
+            return __('Today');
+        }
+        if ($starts->isFuture()) {
+            return __('Starts in :time', ['time' => self::until($starts)]);
+        }
+
+        return null;
+    }
+
+    /** "3 places left", "1 place left" or "Full". */
+    public static function placesLeft(int $count): string
+    {
+        return match (true) {
+            $count <= 0 => __('Full'),
+            $count === 1 => __('1 place left'),
+            default => __(':count places left', ['count' => $count]),
+        };
+    }
+}
