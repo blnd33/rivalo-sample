@@ -58,6 +58,9 @@
 }
 
 @layer base {
+    /* `hidden` always wins, even on components that set their own display (.btn, .card). */
+    [hidden] { display: none !important; }
+
     html {
         background: var(--color-bg);
         color: var(--color-text);
@@ -208,7 +211,7 @@
         transition: border-color 180ms, color 180ms, background-color 180ms;
     }
     .chip:hover { color: var(--color-text); border-color: var(--color-text-3); }
-    .chip[aria-current='true'], .chip[aria-pressed='true'] { color: var(--color-on-accent); background: var(--color-accent); border-color: var(--color-accent); }
+    .chip[aria-current='true'], .chip[aria-current='page'], .chip[aria-pressed='true'] { color: var(--color-on-accent); background: var(--color-accent); border-color: var(--color-accent); }
 
     /* Frosted bars (tab bar, header): 72% opaque black under a blur */
     .frosted {

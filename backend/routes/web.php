@@ -6,6 +6,7 @@ use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\LanguageController;
 use App\Http\Controllers\Site\OnboardingController;
 use App\Http\Controllers\Site\PageController;
+use App\Http\Controllers\Site\TournamentController;
 use App\Http\Controllers\Site\VerificationController;
 use App\Http\Controllers\Web\AccountLinkController;
 use App\Http\Middleware\SetAdminLocale;
@@ -25,6 +26,11 @@ Route::middleware('site')->group(function () {
     Route::get('/', HomeController::class)->name('home');
     Route::get('/offline', [PageController::class, 'offline'])->name('offline');
     Route::post('/language', LanguageController::class)->middleware('throttle:30,1')->name('language');
+
+    // Tournaments: list, a tournament's page and its fixtures. Public; drafts answer 404.
+    Route::get('/tournaments', [TournamentController::class, 'index'])->name('tournaments.index');
+    Route::get('/tournaments/{tournament}', [TournamentController::class, 'show'])->name('tournaments.show');
+    Route::get('/tournaments/{tournament}/fixtures', [TournamentController::class, 'fixtures'])->name('tournaments.fixtures');
 
     // Profile tab: what an account unlocks when signed out, the account when signed in.
     Route::get('/me', [AccountController::class, 'show'])->name('me');

@@ -117,4 +117,55 @@ final class SiteFormat
             default => __(':count places left', ['count' => $count]),
         };
     }
+
+    /** Tournament format, worded as in the app. */
+    public static function format(string $format): string
+    {
+        return match ($format) {
+            'single_elimination' => __('Single elimination'),
+            'round_robin' => __('Round robin'),
+            'groups_knockout' => __('Groups + knockout'),
+            default => ucfirst(str_replace('_', ' ', $format)),
+        };
+    }
+
+    /** Individual, pair or team entry. */
+    public static function registrationType(string $type): string
+    {
+        return match ($type) {
+            'individual' => __('Individual'),
+            'pair' => __('Pair'),
+            'team' => __('Team'),
+            default => ucfirst($type),
+        };
+    }
+
+    /** Prize certainty pill: estimated, finalized or guaranteed. @return array{tone: string, label: string} */
+    public static function prizeLabel(string $label): array
+    {
+        return match ($label) {
+            'guaranteed' => ['tone' => 'success', 'label' => __('Guaranteed')],
+            'finalized' => ['tone' => 'info', 'label' => __('Finalized')],
+            default => ['tone' => 'warning', 'label' => __('Estimated')],
+        };
+    }
+
+    /** The player's own registration: reserved, or waitlisted with their position. @return array{tone: string, icon: string, label: string} */
+    public static function entryStatus(string $status, ?int $waitlistPosition = null): array
+    {
+        return $status === 'reserved'
+            ? ['tone' => 'success', 'icon' => 'check', 'label' => __('Reserved')]
+            : ['tone' => 'warning', 'icon' => 'clock', 'label' => $waitlistPosition ? __('Waitlist #:position', ['position' => $waitlistPosition]) : __('Waitlisted')];
+    }
+
+    /** How a match ended, when it was not simply played. */
+    public static function outcome(string $outcome): string
+    {
+        return match ($outcome) {
+            'walkover' => __('Walkover'),
+            'forfeit' => __('Forfeit'),
+            'no_show' => __('No-show'),
+            default => __('Played'),
+        };
+    }
 }

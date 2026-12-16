@@ -18,8 +18,10 @@ class AuthController extends Controller
 {
     public function __construct(private readonly SignInService $signIn) {}
 
-    public function showSignIn(): View
+    public function showSignIn(Request $request): View
     {
+        $this->rememberReturnPath($request);
+
         return view('site.auth.sign-in');
     }
 
@@ -38,8 +40,10 @@ class AuthController extends Controller
         return redirect()->intended(route('home'));
     }
 
-    public function showRegister(): View
+    public function showRegister(Request $request): View
     {
+        $this->rememberReturnPath($request);
+
         return view('site.auth.register');
     }
 
@@ -78,5 +82,17 @@ class AuthController extends Controller
         Password::sendResetLink(['email' => mb_strtolower($data['email'])]);
 
         return back()->with('status', __('If an account exists for that email, a reset link has been sent.'));
+    }
+
+    /**
+     * "?return=/tournaments/x" on the sign-in and sign-up links brings the player back to the page
+     * they came from. Only paths on this site are accepted, so the link cannot send anyone elsewhere.
+     */
+    private function rememberReturnPath(Request $request): void
+    {
+        $path = $request->query('return');
+        if (is_string($path) && preg_match('#^/(?![/\\\\])[^\s]*$#', $path) && strlen($path) <= 300) {
+            $request->session()->put('url.intended', url($path));
+        }
     }
 }

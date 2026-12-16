@@ -1,6 +1,6 @@
 // RIVALO player website. Pages are server-rendered and work without JavaScript; this file only
 // adds progressive enhancements: offline support (service worker), the "Add to Home Screen"
-// hint, show/hide password and closing open menus.
+// hint, show/hide password, closing open menus, the featured slider and sharing.
 
 // ---------------------------------------------------------------- Service worker (PWA)
 if ('serviceWorker' in navigator && window.isSecureContext) {
@@ -140,4 +140,33 @@ document.querySelectorAll('[data-slider]').forEach((slider) => {
             if (!paused && document.visibilityState === 'visible') goTo(index + 1);
         }, 6000);
     }
+});
+
+// ---------------------------------------------------------------- Share
+// The phone's own share sheet (WhatsApp, Telegram…) where there is one; otherwise copy the link.
+// The button stays hidden when JavaScript does not run.
+document.querySelectorAll('[data-share]').forEach((button) => {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+        const url = button.dataset.shareUrl || location.href;
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: button.dataset.shareTitle || document.title, url });
+            } catch {
+                // Closed without sharing.
+            }
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(url);
+        } catch {
+            window.prompt('', url);
+            return;
+        }
+        const label = button.querySelector('[data-share-label]');
+        if (!label) return;
+        const original = label.textContent;
+        label.textContent = button.dataset.shareDone;
+        setTimeout(() => { label.textContent = original; }, 2500);
+    });
 });

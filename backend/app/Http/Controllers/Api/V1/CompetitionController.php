@@ -2,24 +2,17 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Enums\DisputeStatus;
-use App\Enums\MatchStatus;
-use App\Enums\ResultStatus;
 use App\Enums\SeasonStatus;
-use App\Enums\StageStatus;
 use App\Http\Controllers\Controller;
 use App\Models\MatchResult;
 use App\Models\PointsLedgerEntry;
 use App\Models\PointsRuleSet;
 use App\Models\Season;
-use App\Models\Stage;
 use App\Models\Tournament;
-use App\Models\TournamentEntryMember;
 use App\Models\TournamentMatch;
-use App\Models\User;
+use App\Queries\TournamentFixtures;
 use App\Services\PointsService;
 use App\Services\ResultService;
-use App\Services\StandingsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -33,46 +26,22 @@ class CompetitionController extends Controller
     public function __construct(
         private readonly ResultService $results,
         private readonly PointsService $points,
-        private readonly StandingsService $standings,
+        private readonly TournamentFixtures $fixtures,
     ) {}
 
     public function fixtures(Request $request, Tournament $tournament): JsonResponse
     {
         abort_unless($tournament->status->isPublic(), 404);
-        $user = $request->user();
-        $myEntries = $this->myEntryIds($user, $tournament);
 
-        $stages = $tournament->stages()
-            ->whereIn('status', [StageStatus::Published->value, StageStatus::Completed->value])
-            ->with(['groups', 'matches.participants.entry', 'matches.approvedResult', 'matches.group'])
-            ->get();
-
-        $set = $tournament->pointsRuleSet;
-
-        return response()->json([
-            'data' => [
-                'stages' => $stages->map(fn (Stage $s) => $this->stage($s, $user, $myEntries))->values(),
-                'placements_final' => (bool) $tournament->placements_finalized_at,
-                'placements' => $tournament->placements_finalized_at
-                    ? $tournament->entries()->whereNotNull('final_place')->orderBy('final_place')->get(['id', 'display_name', 'final_place'])
-                        ->map(fn ($e) => ['place' => $e->final_place, 'entry_id' => $e->id, 'name' => $e->display_name, 'is_mine' => in_array($e->id, $myEntries, true)])
-                    : [],
-                'points' => [
-                    'ranking_eligible' => (bool) $tournament->ranking_eligible,
-                    // Only a published table is mentioned; drafts are staff-only.
-                    'rule_set' => $set && $set->status->value !== 'draft' ? ['name' => $set->name, 'version' => $set->version] : null,
-                ],
-            ],
-        ]);
+        return response()->json(['data' => $this->fixtures->forTournament($tournament, $request->user())]);
     }
 
     public function match(Request $request, TournamentMatch $match): JsonResponse
     {
-        $match->load(['participants.entry', 'approvedResult', 'stage', 'tournament', 'group']);
-        abort_unless($match->tournament->status->isPublic() && $match->stage->isPublic(), 404);
-        $user = $request->user();
+        $json = $this->fixtures->match($match, $request->user());
+        abort_if($json === null, 404);
 
-        return response()->json(['data' => $this->matchJson($match, $user, $this->myEntryIds($user, $match->tournament), detailed: true)]);
+        return response()->json(['data' => $json]);
     }
 
     public function submitResult(Request $request, TournamentMatch $match): JsonResponse
@@ -157,110 +126,5 @@ class CompetitionController extends Controller
                 ]),
             ],
         ]);
-    }
-
-    // ---------------------------------------------------------------- Shaping
-
-    private function stage(Stage $stage, ?User $user, array $myEntries): array
-    {
-        $rounds = $stage->matches->whereNull('stage_group_id')->groupBy('round')->map(fn ($ms, $round) => [
-            'round' => (int) $round,
-            'label' => TournamentMatch::translateLabel($ms->first()->label),
-            'matches' => $ms->sortBy('position')->map(fn ($m) => $this->matchJson($m, $user, $myEntries))->values(),
-        ])->values();
-
-        return [
-            'id' => $stage->id,
-            'type' => $stage->type->value,
-            'name' => $stage->displayName(),
-            'status' => $stage->status->value,
-            'standings' => $stage->type->value === 'round_robin' ? $this->standingsJson($stage, null, $myEntries) : null,
-            'groups' => $stage->groups->map(fn ($g) => [
-                'id' => $g->id,
-                'name' => $g->name,
-                'standings' => $this->standingsJson($stage, $g, $myEntries),
-                'matches' => $stage->matches->where('stage_group_id', $g->id)->map(fn ($m) => $this->matchJson($m, $user, $myEntries))->values(),
-            ])->values(),
-            'rounds' => $rounds,
-            'advance_per_group' => $stage->setting('advance_per_group'),
-        ];
-    }
-
-    private function standingsJson(Stage $stage, $group, array $myEntries): array
-    {
-        return array_map(fn ($r) => $r + ['is_mine' => in_array($r['entry_id'], $myEntries, true)], $this->standings->table($stage, $group));
-    }
-
-    private function matchJson(TournamentMatch $m, ?User $user, array $myEntries, bool $detailed = false): array
-    {
-        $result = $m->approvedResult;
-        $mySlot = null;
-        foreach ($m->participants as $p) {
-            if ($p->tournament_entry_id && in_array($p->tournament_entry_id, $myEntries, true)) {
-                $mySlot = $p->slot;
-            }
-        }
-        $isStaff = $user && ($user->can('manageFixtures', $m->tournament ?? $m->tournament()->first()) || $user->can('reviewResults', $m->tournament));
-        $pending = ($mySlot || $isStaff) ? $m->results()->where('status', ResultStatus::Submitted->value)->first() : null;
-        $window = (int) config('rivalo.competition.dispute_window_hours', 48);
-
-        $json = [
-            'id' => $m->id,
-            'round' => $m->round,
-            'position' => $m->position,
-            'label' => TournamentMatch::translateLabel($m->label),
-            'group' => $m->group?->name,
-            'status' => $m->status->value,
-            'scheduled_at' => $m->scheduled_at?->toIso8601String(),
-            'location' => $m->location,
-            'next_match_id' => $m->next_match_id,
-            'slots' => collect([1, 2])->map(function ($slot) use ($m) {
-                $p = $m->participants->firstWhere('slot', $slot);
-
-                return [
-                    'slot' => $slot,
-                    'entry_id' => $p?->tournament_entry_id,
-                    'name' => $p?->entry?->display_name,
-                    'is_winner' => $p && $p->tournament_entry_id && $p->tournament_entry_id === $m->winner_entry_id,
-                ];
-            })->values(),
-            'my_slot' => $mySlot,
-            'result' => $result ? [
-                'id' => $result->id,
-                'outcome' => $result->outcome->value,
-                'score_line' => $result->scoreLine(),
-                'scores' => $result->scores,
-                'winner_slot' => $result->winner_slot,
-                'is_draw' => $m->is_draw,
-                'approved_at' => $result->reviewed_at?->toIso8601String(),
-            ] : null,
-            'pending_submission' => $pending ? ['outcome' => $pending->outcome->value, 'score_line' => $pending->scoreLine(), 'by_my_side' => $pending->submitted_by_id === $user?->id] : null,
-            'can_submit' => $mySlot !== null && $m->status === MatchStatus::Ready,
-            'can_dispute' => $mySlot !== null && $result && $result->reviewed_at
-                && $result->reviewed_at->copy()->addHours($window)->isFuture()
-                && ! $result->disputes()->where('status', DisputeStatus::Open->value)->exists(),
-        ];
-        if ($detailed) {
-            $json['dispute_window_hours'] = $window;
-            $json['tournament'] = ['slug' => $m->tournament->slug, 'name' => $m->tournament->name];
-            $json['open_dispute'] = $result && $mySlot ? $result->disputes()->where('status', DisputeStatus::Open->value)->exists() : false;
-        }
-
-        return $json;
-    }
-
-    /** @return list<int> */
-    private function myEntryIds(?User $user, Tournament $tournament): array
-    {
-        if (! $user) {
-            return [];
-        }
-
-        return TournamentEntryMember::where('tournament_id', $tournament->id)
-            ->where('user_id', $user->id)
-            ->where('is_active', true)
-            ->pluck('tournament_entry_id')
-            ->map(fn ($id) => (int) $id)
-            ->all();
     }
 }

@@ -38,7 +38,7 @@
                 </div>
 
                 <div class="frosted sticky bottom-[calc(56px+env(safe-area-inset-bottom))] mt-8 -mx-4 flex flex-col-reverse gap-3 border-t border-line px-4 py-4 sm:flex-row sm:justify-end md:bottom-0 md:mx-0 md:rounded-[18px] md:border">
-                    <a href="{{ route('home') }}" class="btn btn-ghost">{{ __('Skip for now') }}</a>
+                    <a href="{{ session('url.intended', route('home')) }}" class="btn btn-ghost">{{ __('Skip for now') }}</a>
                     <button type="submit" class="btn btn-primary">{{ __('Save and continue') }}</button>
                 </div>
             </form>

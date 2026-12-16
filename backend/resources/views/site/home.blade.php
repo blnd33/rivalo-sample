@@ -49,7 +49,7 @@
                         $countdown = SiteFormat::countdown($t);
                     @endphp
                     <p class="t-eyebrow mb-3 mt-6 text-text-3">{{ __('Your next tournament') }}</p>
-                    <a href="{{ url('/tournaments/'.$t['slug']) }}" class="card card-link group grid overflow-hidden md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
+                    <a href="{{ route('tournaments.show', $t['slug']) }}" class="card card-link group grid overflow-hidden md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
                         <div class="relative aspect-[16/9] bg-surface-sunken md:aspect-auto md:min-h-64">
                             @if ($t['cover_url'])
                                 <img src="{{ $t['cover_url'] }}" alt="" class="absolute inset-0 size-full object-cover">
@@ -102,7 +102,7 @@
                 <x-site.section-header :title="__('Browse by sport')" />
                 <div class="rail -mx-4 scroll-px-4 px-4 sm:mx-0 sm:grid sm:grid-cols-[repeat(var(--n),minmax(0,1fr))] sm:px-0" style="--n: {{ min(4, $sports->count()) }}">
                     @foreach ($sports as $sport)
-                        <a href="{{ url('/tournaments?sport='.$sport->slug) }}" class="card card-link flex w-36 flex-col items-center gap-3 px-3 py-5 text-center sm:w-auto">
+                        <a href="{{ route('tournaments.index', ['sport' => $sport->slug]) }}" class="card card-link flex w-36 flex-col items-center gap-3 px-3 py-5 text-center sm:w-auto">
                             <span class="inline-flex size-14 items-center justify-center rounded-full border border-line-strong bg-surface-raised text-accent">
                                 <x-site.icon :name="'sport-'.$sport->icon" class="size-7" />
                             </span>
@@ -116,7 +116,7 @@
         {{-- Registration open --}}
         @if (count($openNow))
             <section>
-                <x-site.section-header :title="__('Registration open')" :subtitle="__('Places are going. Grab yours.')" :href="url('/tournaments')" />
+                <x-site.section-header :title="__('Registration open')" :subtitle="__('Places are going. Grab yours.')" :href="route('tournaments.index', ['open' => 1])" />
                 <div class="rail -mx-4 scroll-px-4 px-4 sm:mx-0 sm:scroll-px-0 sm:px-0">
                     @foreach ($openNow as $t)
                         <x-site.tournament-card :t="$t" />
@@ -127,7 +127,7 @@
 
         {{-- Upcoming (for the player's sports when they chose some) --}}
         <section>
-            <x-site.section-header :title="$hasSports ? __('Upcoming for you') : __('Upcoming tournaments')" :href="count($upcoming) ? url('/tournaments') : null" />
+            <x-site.section-header :title="$hasSports ? __('Upcoming for you') : __('Upcoming tournaments')" :href="count($upcoming) ? route('tournaments.index', $hasSports ? ['scope' => 'for_me'] : []) : null" />
             @if (count($upcoming))
                 <div class="rail -mx-4 scroll-px-4 px-4 sm:mx-0 sm:scroll-px-0 sm:px-0">
                     @foreach ($upcoming as $t)

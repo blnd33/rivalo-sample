@@ -11,6 +11,7 @@ use App\Http\Resources\TournamentResource;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Models\TournamentEntry;
+use App\Queries\TournamentFixtures;
 use App\Queries\TournamentListing;
 use App\Services\RegistrationService;
 use App\Support\CheckInCode;
@@ -52,25 +53,11 @@ class TournamentController extends Controller
     }
 
     /** Public entrant list: names only. */
-    public function entries(Tournament $tournament): JsonResponse
+    public function entries(Tournament $tournament, TournamentFixtures $fixtures): JsonResponse
     {
         abort_unless($tournament->status->isPublic(), 404);
 
-        $entries = $tournament->entries()
-            ->whereIn('registration_status', RegistrationStatus::activeValues())
-            ->orderByRaw("CASE WHEN registration_status = 'reserved' THEN 0 ELSE 1 END")
-            ->orderBy('reserved_at')
-            ->orderBy('waitlist_position')
-            ->get(['id', 'display_name', 'registration_status', 'waitlist_position', 'team_id']);
-
-        return response()->json([
-            'data' => $entries->map(fn ($e) => [
-                'id' => $e->id,
-                'name' => $e->display_name,
-                'status' => $e->registration_status->value,
-                'waitlist_position' => $e->waitlist_position,
-            ]),
-        ]);
+        return response()->json(['data' => $fixtures->entrants($tournament)]);
     }
 
     public function myEntry(Request $request, Tournament $tournament): JsonResponse

@@ -7,7 +7,7 @@
     $filled = $cap['max_entrants'] > 0 ? min(100, (int) round($cap['reserved'] / $cap['max_entrants'] * 100)) : 0;
     $place = $t['venue_name'] ?: ($t['city'] ?: $t['online_region']);
 @endphp
-<a href="{{ url('/tournaments/'.$t['slug']) }}" {{ $attributes->class(['card card-link group overflow-hidden', 'w-[82%] sm:w-80' => ! $wide]) }}>
+<a href="{{ route('tournaments.show', $t['slug']) }}" {{ $attributes->class(['card card-link group overflow-hidden', 'w-[82%] sm:w-80' => ! $wide]) }}>
     <div class="relative aspect-[16/9] overflow-hidden bg-surface-sunken">
         @if ($t['cover_url'])
             <img src="{{ $t['cover_url'] }}" alt="" loading="lazy" decoding="async" class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]">
