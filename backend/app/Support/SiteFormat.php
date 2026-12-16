@@ -82,15 +82,13 @@ final class SiteFormat
 
     /**
      * Countdown line for a tournament (TournamentResource array): "Closes in 5 h" while
-     * registration is open, "Starts in 3 d" before the start, "Today", or "Under way".
+     * registration is open, "Starts in 3 d" before the start or "Today".
      */
     public static function countdown(array $t): ?string
     {
-        if (in_array($t['status'], ['completed', 'cancelled', 'postponed'], true)) {
+        // In progress, completed, cancelled and postponed: the status pill already says it all.
+        if (in_array($t['status'], ['in_progress', 'completed', 'cancelled', 'postponed'], true)) {
             return null;
-        }
-        if ($t['status'] === 'in_progress') {
-            return __('Under way');
         }
         $closes = self::parse($t['registration_closes_at'] ?? null);
         if (($t['registration_is_open'] ?? false) && $closes && $closes->isFuture()) {

@@ -5,7 +5,7 @@ translation yet. Run from the repository root:
     py tools/translations/check_server_strings.py
 
 Arabic covers everything (admin panel + app-facing messages). Kurmanji covers only text players
-can see: business-rule messages from services/controllers and notification texts. The admin
+can see: business-rule messages from services/controllers, notification texts and the player website. The admin
 panel is English/Arabic only (decision D8).
 """
 import json
@@ -37,12 +37,12 @@ def keys_in(paths, pattern):
     return found
 
 
-def enum_labels():
+def enum_labels(only=None):
     """EnumHelpers::label() turns 'registration_open' into 'Registration open'."""
     labels = {}
     for path in (ROOT / 'app' / 'Enums').glob('*.php'):
         text = path.read_text(encoding='utf-8')
-        if 'use EnumHelpers;' not in text:
+        if 'use EnumHelpers;' not in text or (only is not None and path.name not in only):
             continue
         for value in ENUM_CASE.findall(text):
             label = value.replace('_', ' ')
@@ -57,8 +57,12 @@ def main() -> int:
     # Services that answer the app's own requests. Finance, fixtures, points and announcements
     # are staff-only (admin panel: English and Arabic).
     app_services = {'Notifier.php', 'AccountService.php', 'TeamService.php', 'RegistrationService.php', 'ResultService.php', 'ModerationService.php', 'StoreService.php', 'InventoryService.php', 'SellerService.php'}
-    player_facing = [p for p in php if p.parts[-2] == 'V1' or (p.parts[-2] == 'Services' and p.name in app_services)]
-    kmr_keys = keys_in(player_facing, CALL) | keys_in(player_facing, RULE)
+    # The player website (Site controllers, site views and components, sign-in) is player-facing too.
+    website = {'SignInService.php', 'SiteFormat.php', 'PlayerSession.php', 'SetWebLocale.php', 'AccountLinkController.php'}
+    player_facing = [p for p in php if p.parts[-2] == 'V1' or (p.parts[-2] == 'Services' and p.name in app_services)
+                     or p.parts[-2] == 'Site' or 'site' in p.relative_to(ROOT).parts[:4] and 'views' in p.parts or p.name in website]
+    # Tournament status pills and news categories are shown to players (app and website).
+    kmr_keys = keys_in(player_facing, CALL) | keys_in(player_facing, RULE) | enum_labels({'TournamentStatus.php', 'NewsCategory.php'})
 
     ar = json.loads((ROOT / 'lang' / 'ar.json').read_text(encoding='utf-8'))
     kmr = json.loads((ROOT / 'lang' / 'kmr.json').read_text(encoding='utf-8'))
