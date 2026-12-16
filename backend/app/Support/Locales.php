@@ -18,6 +18,12 @@ final class Locales
     /** @var array<string, string> Language names shown in their own language. */
     public const NATIVE_NAMES = ['en' => 'English', 'ar' => 'العربية', 'kmr' => 'Kurdî (Kurmancî)'];
 
+    /** Languages written right to left. */
+    public static function isRtl(string $locale): bool
+    {
+        return $locale === 'ar';
+    }
+
     /** Pick the best supported app locale from an Accept-Language header value. */
     public static function fromAcceptLanguage(?string $header): string
     {

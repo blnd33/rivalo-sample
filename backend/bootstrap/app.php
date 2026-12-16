@@ -3,8 +3,12 @@
 use App\Exceptions\DomainRuleException;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\OptionalSanctumAuth;
+use App\Http\Middleware\PlayerSession;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetApiLocale;
+use App\Http\Middleware\SetWebLocale;
+use App\Http\Middleware\SiteResponseHeaders;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,6 +27,20 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // nosniff, frame denial, referrer policy, HSTS over HTTPS, no-store for signed-in API calls.
         $middleware->append(SecurityHeaders::class);
+
+        // Player website: the "player" session guard, sign-out after a password change on another
+        // device, the website language and private caching for signed-in pages (routes/web.php).
+        $middleware->group('site', [
+            PlayerSession::class,
+            AuthenticateSession::class,
+            SetWebLocale::class,
+            SiteResponseHeaders::class,
+        ]);
+
+        // Signed-out visitors who open a signed-in page go to the website sign-in; signed-in
+        // players who open sign-in or sign-up go home. The admin panel and Seller Hub keep their own.
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(fn () => route('home'));
 
         $middleware->alias([
             'auth.optional' => OptionalSanctumAuth::class,

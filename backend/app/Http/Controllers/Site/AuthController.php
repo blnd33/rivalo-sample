@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Http\Controllers\Site;
+
+use App\Http\Controllers\Controller;
+use App\Services\SignInService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Password;
+use Illuminate\View\View;
+
+/**
+ * Player website sign-up, sign-in, sign-out and "forgot password". Uses the same rules as the
+ * app (SignInService); the website keeps people signed in with a session instead of a token.
+ */
+class AuthController extends Controller
+{
+    public function __construct(private readonly SignInService $signIn) {}
+
+    public function showSignIn(): View
+    {
+        return view('site.auth.sign-in');
+    }
+
+    public function signIn(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'login' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string'],
+        ]);
+
+        $user = $this->signIn->check($data['login'], $data['password']);
+
+        Auth::guard('player')->login($user, remember: $request->boolean('remember'));
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('home'));
+    }
+
+    public function showRegister(): View
+    {
+        return view('site.auth.register');
+    }
+
+    public function register(Request $request): RedirectResponse
+    {
+        $data = $request->validate(SignInService::registrationRules());
+        $data['locale'] = app()->getLocale();
+
+        $user = $this->signIn->register($data);
+
+        Auth::guard('player')->login($user, remember: true);
+        $request->session()->regenerate();
+
+        return redirect()->route('onboarding.sports');
+    }
+
+    public function signOut(Request $request): RedirectResponse
+    {
+        Auth::guard('player')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home');
+    }
+
+    public function showForgotPassword(): View
+    {
+        return view('site.auth.forgot-password');
+    }
+
+    public function sendResetLink(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['email' => ['required', 'email']]);
+
+        // Always the same answer, whether or not the account exists.
+        Password::sendResetLink(['email' => mb_strtolower($data['email'])]);
+
+        return back()->with('status', __('If an account exists for that email, a reset link has been sent.'));
+    }
+}

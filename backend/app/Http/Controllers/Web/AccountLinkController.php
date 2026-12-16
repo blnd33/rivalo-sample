@@ -14,7 +14,7 @@ use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\View\View;
 
 /**
- * Small browser pages for email links (verification, password reset).
+ * Pages for email links (verification, password reset), shown in the player website.
  */
 class AccountLinkController extends Controller
 {
@@ -31,16 +31,17 @@ class AccountLinkController extends Controller
             event(new Verified($user));
         }
 
-        return view('account.message', [
-            'title' => 'Email verified',
-            'message' => 'Your email address is confirmed. Return to the RIVALO app and pull to refresh.',
+        return view('site.auth.message', [
+            'title' => __('Email verified'),
+            'message' => __('Your email address is confirmed. You can now join teams and register for tournaments.'),
             'status' => 'success',
+            'action' => ['label' => __('Continue'), 'url' => route('home')],
         ]);
     }
 
     public function showResetForm(Request $request, string $token): View
     {
-        return view('account.reset-password', [
+        return view('site.auth.reset-password', [
             'token' => $token,
             'email' => (string) $request->query('email', ''),
         ]);
@@ -65,16 +66,17 @@ class AccountLinkController extends Controller
         );
 
         if ($status !== Password::PASSWORD_RESET) {
-            return view('account.reset-password', [
+            return view('site.auth.reset-password', [
                 'token' => $data['token'],
                 'email' => $data['email'],
             ])->withErrors(['email' => __($status)]);
         }
 
-        return view('account.message', [
-            'title' => 'Password updated',
-            'message' => 'Your password has been changed and all devices were signed out. Sign in again in the RIVALO app.',
+        return view('site.auth.message', [
+            'title' => __('Password updated'),
+            'message' => __('Your password has been changed and all devices were signed out. Sign in again with your new password.'),
             'status' => 'success',
+            'action' => ['label' => __('Sign in'), 'url' => route('login')],
         ]);
     }
 }

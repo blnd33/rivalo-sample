@@ -42,6 +42,16 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Player website (rivalo.example, /me, ...). A separate session guard so that signing in
+        // on the website never signs anyone into /admin or /seller, which require an
+        // authenticator code at their own sign-in. Same users table as the app and the panels.
+        // "Keep me signed in" lasts 180 days, like an unused app session (decision D18).
+        'player' => [
+            'driver' => 'session',
+            'provider' => 'users',
+            'remember' => 60 * 24 * (int) env('RIVALO_IDLE_SESSION_DAYS', 180),
+        ],
     ],
 
     /*

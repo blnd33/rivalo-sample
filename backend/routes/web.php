@@ -1,12 +1,65 @@
 <?php
 
+use App\Http\Controllers\Site\AccountController;
+use App\Http\Controllers\Site\AuthController;
+use App\Http\Controllers\Site\HomeController;
+use App\Http\Controllers\Site\LanguageController;
+use App\Http\Controllers\Site\OnboardingController;
+use App\Http\Controllers\Site\PageController;
+use App\Http\Controllers\Site\VerificationController;
 use App\Http\Controllers\Web\AccountLinkController;
 use App\Http\Middleware\SetAdminLocale;
 use App\Support\Locales;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('home'));
+/*
+|--------------------------------------------------------------------------
+| Player website (docs/superpowers/specs/2026-12-15-website-pivot-design.md)
+|--------------------------------------------------------------------------
+| Server-rendered pages on the "player" session guard ('site' middleware group, bootstrap/app.php).
+| Every action calls the same services and policies as the app's API; public pages show only what
+| the API's whitelisted Resources show.
+*/
+Route::middleware('site')->group(function () {
+    Route::get('/', HomeController::class)->name('home');
+    Route::get('/offline', [PageController::class, 'offline'])->name('offline');
+    Route::post('/language', LanguageController::class)->middleware('throttle:30,1')->name('language');
+
+    // Profile tab: what an account unlocks when signed out, the account when signed in.
+    Route::get('/me', [AccountController::class, 'show'])->name('me');
+
+    Route::middleware('guest:player')->group(function () {
+        Route::get('/sign-in', [AuthController::class, 'showSignIn'])->name('login');
+        Route::post('/sign-in', [AuthController::class, 'signIn'])->middleware('throttle:auth-login');
+        Route::get('/sign-up', [AuthController::class, 'showRegister'])->name('register');
+        Route::post('/sign-up', [AuthController::class, 'register'])->middleware('throttle:auth-register');
+        Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
+        Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->middleware('throttle:auth-email')->name('password.email');
+    });
+
+    Route::middleware('auth:player')->group(function () {
+        Route::post('/sign-out', [AuthController::class, 'signOut'])->name('logout');
+        Route::get('/email/verify', [VerificationController::class, 'notice'])->name('verification.notice');
+        Route::post('/email/verification-notification', [VerificationController::class, 'resend'])
+            ->middleware('throttle:auth-email')->name('verification.send');
+        Route::get('/welcome/sports', [OnboardingController::class, 'edit'])->name('onboarding.sports');
+        Route::put('/welcome/sports', [OnboardingController::class, 'update']);
+    });
+
+    // Links opened from emails. They work in any browser without being signed in there.
+    Route::get('/email/verify/{id}/{hash}', [AccountLinkController::class, 'verifyEmail'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
+
+    Route::get('/reset-password/{token}', [AccountLinkController::class, 'showResetForm'])
+        ->middleware('throttle:20,1')
+        ->name('password.reset');
+
+    Route::post('/reset-password', [AccountLinkController::class, 'resetPassword'])
+        ->middleware('throttle:6,1')
+        ->name('password.update');
+});
 
 // Admin panel and Seller Hub language switch (English / Arabic). Only changes the caller's own preference.
 Route::get('/admin-language/{locale}', function (Request $request, string $locale) {
@@ -20,16 +73,3 @@ Route::get('/admin-language/{locale}', function (Request $request, string $local
 
     return redirect()->to($inPanel ? $back : url('/admin'));
 })->whereIn('locale', Locales::ADMIN)->middleware('throttle:30,1')->name('admin.language');
-
-// Links opened from emails. They work in any browser without being signed in there.
-Route::get('/email/verify/{id}/{hash}', [AccountLinkController::class, 'verifyEmail'])
-    ->middleware(['signed', 'throttle:6,1'])
-    ->name('verification.verify');
-
-Route::get('/reset-password/{token}', [AccountLinkController::class, 'showResetForm'])
-    ->middleware('throttle:20,1')
-    ->name('password.reset');
-
-Route::post('/reset-password', [AccountLinkController::class, 'resetPassword'])
-    ->middleware('throttle:6,1')
-    ->name('password.update');

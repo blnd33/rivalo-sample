@@ -39,6 +39,14 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
+    /**
+     * Roles and permissions belong to the "web" guard whichever guard signed the user in: the
+     * app (Sanctum token), the admin panel and Seller Hub ("web" session) or the player website
+     * ("player" session). Without this, spatie/laravel-permission would look for "player" roles
+     * on website requests.
+     */
+    protected string $guard_name = 'web';
+
     public const DEFAULT_PRIVACY = [
         'show_display_name' => true,
         'show_city' => false,
