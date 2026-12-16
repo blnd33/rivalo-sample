@@ -98,12 +98,12 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->brandLogo(fn () => new HtmlString(Blade::render('<x-wordmark :height="22" />')))
             ->brandLogoHeight('1.5rem')
-            ->favicon("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1020'/%3E%3Cpath d='M17 8 L32 52 L47 8' fill='none' stroke='%23C7FF3D' stroke-width='10'/%3E%3C/svg%3E")
+            ->favicon(asset('favicon.svg'))
             ->defaultThemeMode(ThemeMode::Dark)
             ->font('RIVALO System', provider: LocalFontProvider::class)
             ->colors([
-                'primary' => Color::hex('#C7FF3D'),
-                'gray' => self::navyGrayPalette(),
+                'primary' => self::redPalette(),
+                'gray' => self::neutralGrayPalette(),
                 'success' => Color::hex('#35D07F'),
                 'warning' => Color::hex('#FFBF47'),
                 'danger' => Color::hex('#FF626D'),
@@ -122,15 +122,33 @@ class AdminPanelProvider extends PanelProvider
 
     /**
      * Filament renders dark mode from the gray palette: 950 = page background, 900 = cards.
-     * Mapped onto the RIVALO navy tokens (design-system/tokens.json).
+     * Mapped onto the RIVALO neutral tokens (design-system/tokens.json): black background,
+     * near-black surfaces.
      *
      * @return array<int, string>
      */
-    private static function navyGrayPalette(): array
+    private static function neutralGrayPalette(): array
     {
         $hex = [
-            50 => '#F5F7FA', 100 => '#E6EAF1', 200 => '#C9D0DD', 300 => '#A6B0C3', 400 => '#8792A8',
-            500 => '#5F6B85', 600 => '#3A4868', 700 => '#2A3650', 800 => '#1F2B45', 900 => '#182238', 950 => '#0B1020',
+            50 => '#F5F5F5', 100 => '#E8E8E8', 200 => '#CFCFCF', 300 => '#B8B8B8', 400 => '#8F8F8F',
+            500 => '#666666', 600 => '#404040', 700 => '#2B2B2B', 800 => '#1F1F1F', 900 => '#141414', 950 => '#000000',
+        ];
+
+        return array_map(fn (string $c) => Color::convertToOklch($c), $hex);
+    }
+
+    /**
+     * Brand red from the RIVALO palette: 500 = red #FF0000 (accent), 600 = crimson #BC0202
+     * (filled buttons, white text), 700 = maroon #830000 (pressed). Lighter shades are only
+     * used by Filament for tints in light mode.
+     *
+     * @return array<int, string>
+     */
+    private static function redPalette(): array
+    {
+        $hex = [
+            50 => '#FFF0F0', 100 => '#FFDCDC', 200 => '#FFB3B3', 300 => '#FF7A7A', 400 => '#FF3B3B',
+            500 => '#FF0000', 600 => '#BC0202', 700 => '#830000', 800 => '#5C0000', 900 => '#3D0000', 950 => '#240000',
         ];
 
         return array_map(fn (string $c) => Color::convertToOklch($c), $hex);

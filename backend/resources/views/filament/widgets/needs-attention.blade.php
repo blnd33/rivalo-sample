@@ -16,7 +16,7 @@
         @else
             <ul style="display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));list-style:none;margin:0;padding:0">
                 @foreach ($items as $item)
-                    @php $color = $toneColor[$item['tone']] ?? '#C7FF3D'; @endphp
+                    @php $color = $toneColor[$item['tone']] ?? '#FF0000'; @endphp
                     <li>
                         <{{ $item['url'] ? 'a' : 'div' }} @if ($item['url']) href="{{ $item['url'] }}" @endif
                             style="display:flex;gap:.85rem;align-items:center;padding:.75rem .9rem;border-radius:.85rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-decoration:none;color:inherit">

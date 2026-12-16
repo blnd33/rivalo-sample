@@ -26,7 +26,7 @@ const LAUNCH_DATE = "2027-03-15T18:00:00+03:00";  // example format: 6 PM at UTC
 
 ## Edit text and colors
 - **Text:** all wording is in `index.html`. Each section is marked with a numbered comment (`1. HEADER` … `8. FOOTER`).
-- **Colors, fonts, spacing:** edit the tokens under `:root` at the top of `style.css`. For example, `--lime` is the accent and `--bg` is the background.
+- **Colors, fonts, spacing:** edit the tokens under `:root` at the top of `style.css`. For example, `--accent` is the brand red and `--bg` is the background. The values mirror `design-system/tokens.json`.
 - **Wordmark:** the `<symbol id="wordmark">` near the top of `index.html`. It's reused in the header, footer, and phone mockup.
 - **Email sign-up section:** it is preview-only and disabled. Delete everything between `<!-- SIGNUP START -->` and `<!-- SIGNUP END -->` to remove it. To connect a real service later, remove the `disabled` attributes and point the form at that provider.
 

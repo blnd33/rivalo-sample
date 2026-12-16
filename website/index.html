@@ -11,12 +11,12 @@
        ========================================================= -->
   <title>RIVALO — Coming Soon · Play. Win. Rise.</title>
   <meta name="description" content="RIVALO is an upcoming multi-sport tournament and player-ranking app for football, padel, cue sports, and e-sports. Planned for Android and iPhone. Coming soon.">
-  <meta name="theme-color" content="#0B1020">
+  <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
   <meta property="og:title" content="RIVALO — Coming Soon">
   <meta property="og:description" content="Your game. Your rival. A multi-sport tournament and ranking app — coming soon to Android and iPhone.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1020'/%3E%3Cpath d='M17 8 L32 52 L47 8' fill='none' stroke='%23C7FF3D' stroke-width='10' stroke-linejoin='miter'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Cpath d='M17 8 L32 52 L47 8' fill='none' stroke='%23FF0000' stroke-width='10' stroke-linejoin='miter'/%3E%3C/svg%3E">
 
   <link rel="stylesheet" href="style.css">
 
@@ -31,7 +31,7 @@
        All graphics are original and stored locally.
        ========================================================= -->
   <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-    <!-- RIVALO wordmark: monoline geometric letters, the V in electric lime -->
+    <!-- RIVALO wordmark: monoline geometric letters, the V in brand red -->
     <symbol id="wordmark" viewBox="0 0 232 44">
       <g fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt">
         <path d="M4 48 V4 H18 A10 10 0 0 1 18 24 H4 M17 24 L32 48"/>
@@ -40,7 +40,7 @@
         <path d="M157 -4 V40 H178"/>
         <circle cx="208" cy="22" r="18"/>
       </g>
-      <path d="M62 -4 L78 44 L94 -4" fill="none" stroke-width="8" stroke-linejoin="miter" style="stroke: var(--wordmark-accent, #C7FF3D)"/>
+      <path d="M62 -4 L78 44 L94 -4" fill="none" stroke-width="8" stroke-linejoin="miter" style="stroke: var(--wordmark-accent, #FF0000)"/>
     </symbol>
 
     <!-- Sport icons (24px grid, 1.75 stroke) -->
@@ -160,8 +160,8 @@
     <section class="hero" aria-labelledby="hero-title">
       <!-- Decorative background: glows + football pitch in perspective -->
       <div class="hero__bg" aria-hidden="true">
-        <div class="glow glow--lime"></div>
-        <div class="glow glow--blue"></div>
+        <div class="glow glow--accent"></div>
+        <div class="glow glow--crimson"></div>
         <svg class="hero__pitch" viewBox="0 0 1050 680" preserveAspectRatio="none">
           <g fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke">
             <rect x="5" y="5" width="1040" height="670"/>
@@ -212,8 +212,8 @@
             <defs>
               <clipPath id="stripe-clip"><circle cx="0" cy="0" r="42"/></clipPath>
               <radialGradient id="emblem-fade" cx="50%" cy="50%" r="50%">
-                <stop offset="0" stop-color="#182238" stop-opacity=".9"/>
-                <stop offset="1" stop-color="#0B1020" stop-opacity="0"/>
+                <stop offset="0" stop-color="#141414" stop-opacity=".9"/>
+                <stop offset="1" stop-color="#000000" stop-opacity="0"/>
               </radialGradient>
             </defs>
 
@@ -282,7 +282,7 @@
               </g>
             </g>
 
-            <!-- Small lime corner flag accent -->
+            <!-- Small red corner flag accent -->
             <path d="M470 430v-56l34 14-34 14" fill="none" class="emblem__flag" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
           </svg>
         </div>
@@ -463,7 +463,7 @@
 
                 <p class="ph-label">Upcoming tournaments <span>See all</span></p>
                 <div class="ph-cards">
-                  <div class="ph-card ph-card--lime">
+                  <div class="ph-card ph-card--accent">
                     <span class="ph-chip"><svg><use href="#i-padel"/></svg>Padel</span>
                     <p class="ph-card__title">Harbor Padel Open</p>
                     <p class="ph-card__meta">Sat · 16 teams</p>
@@ -504,7 +504,7 @@
               <span><b>Match won</b><small>+40 pts</small></span>
             </div>
             <div class="float-chip float-chip--b" aria-hidden="true">
-              <span class="float-chip__icon float-chip__icon--blue"><svg><use href="#i-flame"/></svg></span>
+              <span class="float-chip__icon float-chip__icon--crimson"><svg><use href="#i-flame"/></svg></span>
               <span><b>New badge</b><small>3-win streak</small></span>
             </div>
           </div>
@@ -540,7 +540,7 @@
             <label class="signup__label" for="signup-email">Email address</label>
             <div class="signup__row">
               <input class="signup__input" id="signup-email" name="email" type="email" placeholder="you@example.com" autocomplete="off" disabled>
-              <button class="btn btn--lime" type="submit" disabled>Notify Me</button>
+              <button class="btn btn--accent" type="submit" disabled>Notify Me</button>
             </div>
             <p class="signup__note" id="signup-note">
               <svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg>

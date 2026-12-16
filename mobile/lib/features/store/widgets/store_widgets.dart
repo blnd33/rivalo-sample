@@ -75,7 +75,7 @@ class ProductArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rnd = math.Random(seed);
-    final hue = [const Color(0xFF1F2B45), const Color(0xFF182238), const Color(0xFF243156)][rnd.nextInt(3)];
+    final hue = [const Color(0xFF1F1F1F), const Color(0xFF141414), const Color(0xFF262626)][rnd.nextInt(3)];
     final shirt = category == 'jerseys' || category == 'apparel';
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -121,7 +121,7 @@ class _ShirtPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: jersey ? [RColors.accent, const Color(0xFF9BD122)] : [const Color(0xFF2A3650), const Color(0xFF1F2B45)],
+          colors: jersey ? [RColors.accent, const Color(0xFF830000)] : [const Color(0xFF2B2B2B), const Color(0xFF1F1F1F)],
         ).createShader(Offset.zero & s),
     );
     if (jersey) {

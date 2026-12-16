@@ -146,7 +146,7 @@ class _SurfacePainter extends CustomPainter {
           canvas.drawCircle(o, 14, pocket);
         }
         canvas.drawLine(Offset(table.left, table.top + table.height * 0.75), Offset(table.right, table.top + table.height * 0.75), line..strokeWidth = 1.5);
-        const colors = [Color(0xFFFFD166), Color(0xFF4DA3FF), Color(0xFFFF626D), Color(0xFF9B5DE5), Color(0xFFFF8C42), Color(0xFF35D07F), Color(0xFF8B2E2E), Color(0xFF0B1020), Color(0xFFFFD166)];
+        const colors = [Color(0xFFFFD166), Color(0xFF4DA3FF), Color(0xFFFF626D), Color(0xFF9B5DE5), Color(0xFFFF8C42), Color(0xFF35D07F), Color(0xFF8B2E2E), Color(0xFF000000), Color(0xFFFFD166)];
         final r = table.width * 0.035;
         var k = 0;
         final apex = Offset(cx, table.top + table.height * 0.3);

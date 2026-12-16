@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="0%" r="90%">
+      <stop offset="0" stop-color="#BC0202" stop-opacity="0.55"/>
+      <stop offset="0.45" stop-color="#830000" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="line" x1="0" x2="1">
+      <stop offset="0" stop-color="#FF0000" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#FF0000"/>
+      <stop offset="1" stop-color="#FF0000" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#000000"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect y="0" width="1200" height="4" fill="url(#line)"/>
+  <g transform="translate(252 226) scale(3)">
+    <g fill="none" stroke="#F5F5F5" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt">
+      <path d="M4 48 V4 H18 A10 10 0 0 1 18 24 H4 M17 24 L32 48"/>
+      <path d="M46 -4 V48"/>
+      <path d="M110 48 L126 0 L142 48 M115 31 H137"/>
+      <path d="M157 -4 V40 H178"/>
+      <circle cx="208" cy="22" r="18"/>
+    </g>
+    <path d="M62 -4 L78 44 L94 -4" fill="none" stroke="#FF0000" stroke-width="8" stroke-linejoin="miter"/>
+  </g>
+  <text x="600" y="470" text-anchor="middle" fill="#B8B8B8" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" letter-spacing="12">PLAY. WIN. RISE.</text>
+</svg>

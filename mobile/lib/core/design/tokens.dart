@@ -4,18 +4,24 @@ import 'package:flutter/widgets.dart';
 /// When a value changes there, update it here in the same commit.
 abstract final class RColors {
   // Brand
-  static const background = Color(0xFF0B1020);
-  static const backgroundDeep = Color(0xFF070B17);
-  static const surface = Color(0xFF182238);
-  static const surfaceRaised = Color(0xFF1F2B45);
-  static const surfaceSunken = Color(0xFF111A2E);
-  static const accent = Color(0xFFC7FF3D);
-  static const onAccent = Color(0xFF0B1020);
-  static const textPrimary = Color(0xFFF5F7FA);
-  static const textSecondary = Color(0xFFA6B0C3);
-  static const textTertiary = Color(0xFF7D88A0);
-  static const border = Color(0xFF2A3650);
-  static const borderStrong = Color(0xFF3A4868);
+  static const background = Color(0xFF000000);
+  static const backgroundDeep = Color(0xFF000000);
+  static const surface = Color(0xFF141414);
+  static const surfaceRaised = Color(0xFF1F1F1F);
+  static const surfaceSunken = Color(0xFF0A0A0A);
+  // Palette: black #000000, maroon #830000, crimson #BC0202, red #FF0000.
+  // Red is the accent (black text on it, 5.25:1). Filled primary buttons on the website use
+  // crimson with white text; the frozen app keeps accent buttons until it is restyled (Phase 8).
+  static const accent = Color(0xFFFF0000);
+  static const onAccent = Color(0xFF000000);
+  static const primary = Color(0xFFBC0202);
+  static const primaryPressed = Color(0xFF830000);
+  static const onPrimary = Color(0xFFFFFFFF);
+  static const textPrimary = Color(0xFFF5F5F5);
+  static const textSecondary = Color(0xFFB8B8B8);
+  static const textTertiary = Color(0xFF8F8F8F);
+  static const border = Color(0xFF2B2B2B);
+  static const borderStrong = Color(0xFF404040);
 
   // Status (always paired with a label or icon, never color alone)
   static const success = Color(0xFF35D07F);
@@ -29,7 +35,7 @@ abstract final class RColors {
   static const bronze = Color(0xFFD99A63);
 
   /// Translucent bar background used under the blur of nav/tab bars (72% opaque).
-  static const barBackground = Color(0xB80B1020);
+  static const barBackground = Color(0xB8000000);
 }
 
 /// 4/8-based spacing scale.

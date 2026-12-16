@@ -74,8 +74,8 @@ class RCover extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: scrim == RCoverScrim.strong
-                    ? [const Color(0x330B1020), const Color(0x000B1020), const Color(0xE60B1020)]
-                    : [const Color(0x000B1020), const Color(0x000B1020), const Color(0xB30B1020)],
+                    ? [const Color(0x33000000), const Color(0x00000000), const Color(0xE6000000)]
+                    : [const Color(0x00000000), const Color(0x00000000), const Color(0xB3000000)],
                 stops: const [0, 0.35, 1],
               ),
             ),

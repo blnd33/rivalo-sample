@@ -223,7 +223,7 @@ class _FeaturedCard extends StatelessWidget {
           ProductImage(url: p.images.firstOrNull, category: p.category, sportIcon: p.sportIcon, seed: seed + 7, radius: 0),
           const DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0xE60B1020)], stops: [0.45, 1]),
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0xE6000000)], stops: [0.45, 1]),
             ),
           ),
           Padding(

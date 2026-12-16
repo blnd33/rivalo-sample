@@ -262,7 +262,7 @@ class RGlassIconButton extends StatelessWidget {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: const Color(0x8C0B1020),
+          color: const Color(0x8C000000),
           shape: BoxShape.circle,
           border: Border.all(color: const Color(0x33FFFFFF), width: 0.5),
         ),

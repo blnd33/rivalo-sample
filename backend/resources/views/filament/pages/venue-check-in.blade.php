@@ -75,17 +75,17 @@
                 <ul style="display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-bottom:1rem">
                     @foreach ($entry->activeMembers as $member)
                         @php($scanned = $member->id === $scannedMemberId)
-                        <li style="display:flex;gap:.75rem;align-items:center;padding:.75rem;border-radius:.75rem;border:1px solid {{ $scanned ? '#C7FF3D' : 'rgba(255,255,255,.1)' }}">
+                        <li style="display:flex;gap:.75rem;align-items:center;padding:.75rem;border-radius:.75rem;border:1px solid {{ $scanned ? '#FF0000' : 'rgba(255,255,255,.1)' }}">
                             @if ($member->user?->avatarUrl())
                                 <img src="{{ $member->user->avatarUrl() }}" alt="{{ __('Photo of :name', ['name' => $member->username_snapshot]) }}" style="width:56px;height:56px;border-radius:999px;object-fit:cover">
                             @else
-                                <div aria-hidden="true" style="width:56px;height:56px;border-radius:999px;display:grid;place-items:center;background:#1F2B45;font-weight:700">{{ mb_strtoupper(mb_substr($member->username_snapshot, 0, 2)) }}</div>
+                                <div aria-hidden="true" style="width:56px;height:56px;border-radius:999px;display:grid;place-items:center;background:#1F1F1F;font-weight:700">{{ mb_strtoupper(mb_substr($member->username_snapshot, 0, 2)) }}</div>
                             @endif
                             <div>
                                 <div style="font-weight:600">{{ $member->display_name_snapshot ?? $member->username_snapshot }}</div>
                                 <div style="font-size:.875rem;opacity:.7">{{ '@'.$member->username_snapshot }} · {{ $member->role->label() }}</div>
                                 @if ($scanned)
-                                    <div style="font-size:.75rem;color:#C7FF3D;font-weight:700">{{ __('Scanned code') }}</div>
+                                    <div style="font-size:.75rem;color:#FF0000;font-weight:700">{{ __('Scanned code') }}</div>
                                 @endif
                             </div>
                         </li>
@@ -157,7 +157,7 @@
                 @forelse ($this->entries as $row)
                     <li>
                         <button type="button" wire:click="openEntry({{ $row->id }})"
-                                style="width:100%;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-radius:.75rem;border:1px solid {{ $row->id === $entryId ? '#C7FF3D' : 'rgba(255,255,255,.1)' }};text-align:start;min-height:44px">
+                                style="width:100%;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-radius:.75rem;border:1px solid {{ $row->id === $entryId ? '#FF0000' : 'rgba(255,255,255,.1)' }};text-align:start;min-height:44px">
                             <span>
                                 <span style="font-weight:600">{{ $row->display_name }}</span>
                                 <span style="font-size:.8rem;opacity:.7"> · {{ $row->activeMembers->pluck('username_snapshot')->implode(', ') }}</span>

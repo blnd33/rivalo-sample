@@ -127,9 +127,9 @@
                                 <tr>
                                     <td style="{{ $td }};font-family:ui-monospace,monospace;opacity:.6">{{ $m->id }}</td>
                                     <td style="{{ $td }};white-space:nowrap">{{ $m->group ? __('Group :name', ['name' => $m->group->name]).' · ' : '' }}{{ $m->displayLabel() }}</td>
-                                    <td style="{{ $td }};{{ $a && $a->tournament_entry_id && $a->tournament_entry_id === $m->winner_entry_id ? 'font-weight:700;color:#C7FF3D' : '' }}">{{ $a?->entry?->display_name ?? __('TBD') }}</td>
+                                    <td style="{{ $td }};{{ $a && $a->tournament_entry_id && $a->tournament_entry_id === $m->winner_entry_id ? 'font-weight:700;color:#FF0000' : '' }}">{{ $a?->entry?->display_name ?? __('TBD') }}</td>
                                     <td style="{{ $td }};font-weight:700;white-space:nowrap">{{ $m->approvedResult?->scoreLine() ?? '—' }}</td>
-                                    <td style="{{ $td }};{{ $b && $b->tournament_entry_id && $b->tournament_entry_id === $m->winner_entry_id ? 'font-weight:700;color:#C7FF3D' : '' }}">{{ $b?->entry?->display_name ?? ($m->status === MatchStatus::Bye ? __('Bye') : __('TBD')) }}</td>
+                                    <td style="{{ $td }};{{ $b && $b->tournament_entry_id && $b->tournament_entry_id === $m->winner_entry_id ? 'font-weight:700;color:#FF0000' : '' }}">{{ $b?->entry?->display_name ?? ($m->status === MatchStatus::Bye ? __('Bye') : __('TBD')) }}</td>
                                     <td style="{{ $td }}"><x-filament::badge :color="$statusColor($m->status)">{{ $m->status->label() }}</x-filament::badge></td>
                                     <td style="{{ $td }};white-space:nowrap">{{ $m->scheduled_at?->timezone($tournament->timezone)->format('d M H:i') ?? '—' }}{{ $m->location ? ' · '.$m->location : '' }}</td>
                                 </tr>

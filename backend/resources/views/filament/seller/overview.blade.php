@@ -23,7 +23,7 @@
             <div style="display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
                 <a href="{{ $d['statementUrl'] }}" style="{{ $card }}">
                     <div style="font-size:.75rem;opacity:.7">{{ $d['owedNegative'] ? __('You owe RIVALO') : __('RIVALO owes you') }}</div>
-                    <div style="font-size:1.35rem;font-weight:800;color:{{ $d['owedNegative'] ? '#FF626D' : '#C7FF3D' }}">{{ $d['owed'] }}</div>
+                    <div style="font-size:1.35rem;font-weight:800;color:{{ $d['owedNegative'] ? '#FF626D' : '#F5F5F5' }}">{{ $d['owed'] }}</div>
                     <div style="font-size:.75rem;opacity:.7">{{ __('Paid to you so far: :amount', ['amount' => $d['paid']]) }}</div>
                 </a>
                 <a href="{{ $d['statementUrl'] }}" style="{{ $card }}">

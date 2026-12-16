@@ -107,7 +107,7 @@ abstract final class RivaloTheme {
       ),
       textSelectionTheme: const TextSelectionThemeData(
         cursorColor: RColors.accent,
-        selectionColor: Color(0x55C7FF3D),
+        selectionColor: Color(0x55FF0000),
         selectionHandleColor: RColors.accent,
       ),
       switchTheme: SwitchThemeData(

@@ -69,7 +69,7 @@ class TournamentCard extends StatelessWidget {
                         Container(
                           width: 34,
                           height: 34,
-                          decoration: BoxDecoration(color: const Color(0x990B1020), shape: BoxShape.circle, border: Border.all(color: const Color(0x33FFFFFF), width: 0.5)),
+                          decoration: BoxDecoration(color: const Color(0x99000000), shape: BoxShape.circle, border: Border.all(color: const Color(0x33FFFFFF), width: 0.5)),
                           alignment: Alignment.center,
                           child: SportGlyph(t.sportIcon, size: 20, color: RColors.accent),
                         ),

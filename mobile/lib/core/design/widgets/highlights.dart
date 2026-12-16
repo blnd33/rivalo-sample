@@ -55,7 +55,7 @@ class RSectionTitle extends StatelessWidget {
 }
 
 /// How full a tournament is: animated bar plus "3 of 8" and a places-left note.
-/// Lime while places remain, amber when nearly full, and amber with a full bar when full.
+/// Red (accent) while places remain, amber when nearly full, and amber with a full bar when full.
 class RCapacityBar extends StatelessWidget {
   const RCapacityBar({super.key, required this.taken, required this.capacity, required this.label, this.trailing, this.compact = false});
 
@@ -213,7 +213,7 @@ class RGlassChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: RSpace.sm + 2, vertical: RSpace.xs + 1),
       decoration: BoxDecoration(
-        color: background ?? const Color(0x990B1020),
+        color: background ?? const Color(0x99000000),
         borderRadius: BorderRadius.circular(RRadius.pill),
         border: Border.all(color: const Color(0x33FFFFFF), width: 0.5),
       ),
