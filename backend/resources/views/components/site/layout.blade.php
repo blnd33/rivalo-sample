@@ -29,8 +29,13 @@
         ['route' => 'tournaments.index', 'match' => 'tournaments.*', 'icon' => 'trophy', 'label' => __('Tournaments')],
         ['route' => 'rankings', 'match' => 'rankings', 'icon' => 'rankings', 'label' => __('Rankings')],
         ['route' => 'news.index', 'match' => 'news.*', 'icon' => 'news', 'label' => __('News')],
+        // The store is a header link on wide screens; on phones the bag button reaches it.
+        ['route' => 'store.index', 'match' => ['store.*', 'bag', 'checkout', 'orders.*'], 'icon' => 'bag', 'label' => __('Store'), 'wide_only' => true],
         ['route' => 'me', 'match' => 'me*', 'icon' => 'user', 'label' => __('Profile')],
-    ], fn ($t) => Route::has($t['route'])));
+    ], fn ($t) => Route::has($t['route']) && ($t['route'] !== 'store.index' || \App\Http\Controllers\Site\StoreController::open())));
+    $phoneTabs = array_values(array_filter($tabs, fn ($t) => ! ($t['wide_only'] ?? false)));
+    $storeOpen = ! $anonymous && \App\Http\Controllers\Site\StoreController::open();
+    $bagCount = $storeOpen && $user ? (int) \App\Models\CartItem::where('user_id', $user->id)->sum('quantity') : 0;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $siteLocale === 'kmr' ? 'ku' : $siteLocale }}" dir="{{ $siteDir }}">
@@ -106,6 +111,16 @@
         </nav>
 
         <div class="ms-auto flex items-center gap-1">
+            @if ($storeOpen)
+                <a href="{{ $user ? route('bag') : route('store.index') }}" class="relative inline-flex size-11 items-center justify-center rounded-full text-text hover:bg-surface-raised"
+                   aria-label="{{ $bagCount ? trans_choice('{1} Bag, 1 item|[2,*] Bag, :count items', $bagCount, ['count' => $bagCount]) : ($user ? __('Bag') : __('Store')) }}"
+                   @if (request()->routeIs('bag')) aria-current="page" @endif>
+                    <x-site.icon name="bag" class="size-6" />
+                    @if ($bagCount)
+                        <span class="absolute end-1 top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold leading-5 text-on-accent" aria-hidden="true">{{ $bagCount > 99 ? '99+' : $bagCount }}</span>
+                    @endif
+                </a>
+            @endif
             <x-site.language-menu />
             @if ($user)
                 <a href="{{ route('me') }}" class="hidden items-center gap-2 rounded-full py-1 pe-3 ps-1 hover:bg-surface-raised md:inline-flex" @if (request()->routeIs('me*')) aria-current="page" @endif>
@@ -182,8 +197,8 @@
 
 {{-- Tab bar on phones and small tablets --}}
 <nav class="frosted fixed inset-x-0 bottom-0 z-40 border-t border-line safe-bottom md:hidden" aria-label="{{ __('Main') }}">
-    <ul class="mx-auto grid h-14 max-w-xl" style="grid-template-columns: repeat({{ count($tabs) }}, minmax(0, 1fr))">
-        @foreach ($tabs as $tab)
+    <ul class="mx-auto grid h-14 max-w-xl" style="grid-template-columns: repeat({{ count($phoneTabs) }}, minmax(0, 1fr))">
+        @foreach ($phoneTabs as $tab)
             @php $active = request()->routeIs($tab['match']); @endphp
             <li>
                 <a href="{{ route($tab['route']) }}" @if ($active) aria-current="page" @endif

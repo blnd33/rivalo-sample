@@ -168,4 +168,22 @@ final class SiteFormat
             default => __('Played'),
         };
     }
+
+    /**
+     * Order status for the customer: label and pill tone.
+     *
+     * @return array{0: string, 1: string}
+     */
+    public static function orderStatus(string $status, string $fulfillment): array
+    {
+        return match ($status) {
+            'placed' => [__('Placed'), 'info'],
+            'confirmed' => [__('Confirmed'), 'info'],
+            'ready' => [__('Ready for pickup'), 'accent'],
+            'out_for_delivery' => [__('On its way'), 'accent'],
+            'completed' => [$fulfillment === 'pickup' ? __('Picked up') : __('Delivered'), 'success'],
+            'cancelled' => [__('Cancelled'), 'neutral'],
+            default => [$status, 'neutral'],
+        };
+    }
 }

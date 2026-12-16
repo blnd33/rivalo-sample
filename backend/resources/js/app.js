@@ -170,3 +170,47 @@ document.querySelectorAll('[data-share]').forEach((button) => {
         setTimeout(() => { label.textContent = original; }, 2500);
     });
 });
+
+// ---------------------------------------------------------------- Store
+// Bag: change a quantity and it saves (the Update button stays for keyboards without JavaScript).
+document.querySelectorAll('[data-autosubmit]').forEach((form) => {
+    form.querySelector('[data-autosubmit-button]')?.classList.add('sr-only');
+    form.querySelector('select')?.addEventListener('change', () => form.requestSubmit());
+});
+
+// Checkout: show only the fields for pickup or delivery, and keep the total in step. The total
+// the player saw is sent along, so the order is refused if a price changed meanwhile.
+document.querySelectorAll('[data-checkout]').forEach((form) => {
+    const subtotal = Number(form.dataset.subtotal);
+    const currency = form.dataset.currency;
+    const format = (minor) => `${new Intl.NumberFormat('en-US').format(minor)} ${currency}`;
+    const update = () => {
+        const chosen = form.querySelector('input[name="fulfillment"]:checked');
+        const mode = chosen?.value;
+        form.querySelectorAll('[data-when]').forEach((el) => { el.hidden = el.dataset.when !== mode; });
+        let fee = 0;
+        let known = true;
+        if (mode === 'delivery') {
+            const zone = form.querySelector('[data-zone]');
+            const raw = zone ? zone.selectedOptions[0]?.dataset.fee : chosen.dataset.fee;
+            known = raw !== undefined && raw !== '';
+            fee = known ? Number(raw) : 0;
+        }
+        const feeLabel = form.querySelector('[data-fee-label]');
+        if (feeLabel) feeLabel.textContent = !mode || !known ? '—' : (fee > 0 ? format(fee) : (feeLabel.dataset.freeText || feeLabel.textContent));
+        const totalLabel = form.querySelector('[data-total-label]');
+        if (totalLabel) totalLabel.textContent = format(subtotal + fee);
+        const expected = form.querySelector('[data-expected-total]');
+        if (expected) expected.value = mode && known ? String(subtotal + fee) : '';
+    };
+    form.addEventListener('change', update);
+    update();
+});
+
+// After "Order on WhatsApp": open WhatsApp once for this order (not again when coming back).
+document.querySelectorAll('[data-whatsapp-auto]').forEach((el) => {
+    const key = `rivalo.whatsappSent.${el.dataset.order}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+    setTimeout(() => { window.location.href = el.dataset.whatsappAuto; }, 900);
+});

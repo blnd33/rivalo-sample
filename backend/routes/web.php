@@ -5,8 +5,10 @@ use App\Http\Controllers\Site\AuthController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\LanguageController;
 use App\Http\Controllers\Site\OnboardingController;
+use App\Http\Controllers\Site\OrderController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\RegistrationController;
+use App\Http\Controllers\Site\StoreController;
 use App\Http\Controllers\Site\TournamentController;
 use App\Http\Controllers\Site\VerificationController;
 use App\Http\Controllers\Web\AccountLinkController;
@@ -33,6 +35,11 @@ Route::middleware('site')->group(function () {
     Route::get('/tournaments/{tournament}', [TournamentController::class, 'show'])->name('tournaments.show');
     Route::get('/tournaments/{tournament}/fixtures', [TournamentController::class, 'fixtures'])->name('tournaments.fixtures');
 
+    // Store (Phase 5): behind store_enabled; shops also behind marketplace_enabled.
+    Route::get('/store', [StoreController::class, 'index'])->name('store.index');
+    Route::get('/store/p/{product:slug}', [StoreController::class, 'product'])->name('store.product');
+    Route::get('/store/s/{seller:slug}', [StoreController::class, 'shop'])->name('store.shop');
+
     // Profile tab: what an account unlocks when signed out, the account when signed in.
     Route::get('/me', [AccountController::class, 'show'])->name('me');
 
@@ -56,6 +63,14 @@ Route::middleware('site')->group(function () {
         Route::get('/tournaments/{tournament}/register', [RegistrationController::class, 'create'])->name('tournaments.register');
         Route::post('/tournaments/{tournament}/register', [RegistrationController::class, 'store'])->middleware('throttle:20,1');
         Route::post('/me/entries/{entry}/cancel', [RegistrationController::class, 'cancel'])->middleware('throttle:20,1')->name('entries.cancel');
+        Route::post('/store/bag', [StoreController::class, 'add'])->middleware('throttle:60,1')->name('store.bag.add');
+        Route::get('/me/bag', [OrderController::class, 'bag'])->name('bag');
+        Route::post('/me/bag/{variant}', [OrderController::class, 'updateBag'])->middleware('throttle:60,1')->name('bag.update');
+        Route::get('/me/checkout', [OrderController::class, 'checkout'])->name('checkout');
+        Route::post('/me/checkout', [OrderController::class, 'placeOrder'])->middleware('throttle:orders');
+        Route::get('/me/orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('/me/orders/{order:number}', [OrderController::class, 'show'])->name('orders.show');
+        Route::post('/me/orders/{order:number}/cancel', [OrderController::class, 'cancel'])->middleware('throttle:20,1')->name('orders.cancel');
         Route::put('/welcome/sports', [OnboardingController::class, 'update']);
     });
 
