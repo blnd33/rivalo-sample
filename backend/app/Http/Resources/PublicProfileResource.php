@@ -36,7 +36,7 @@ class PublicProfileResource extends JsonResource
                     ->map(fn ($m) => [
                         'slug' => $m->team->slug,
                         'name' => $m->team->name,
-                        'sport' => $m->team->sport->name,
+                        'sport' => $m->team->sport->localizedName(),
                         'logo_url' => $m->team->logoUrl(),
                         'role' => $m->role->value,
                     ])->values()
@@ -53,7 +53,7 @@ class PublicProfileResource extends JsonResource
                     ->map(fn ($m) => [
                         'tournament_slug' => $m->tournament->slug,
                         'tournament_name' => $m->tournament->name,
-                        'discipline' => $m->tournament->discipline->name,
+                        'discipline' => $m->tournament->discipline->localizedName(),
                         'ended_at' => $m->tournament->ends_at?->toIso8601String(),
                     ])->values()
                 : null,

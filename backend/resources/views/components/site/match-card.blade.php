@@ -15,7 +15,11 @@
     $outcome = $result && $result['outcome'] !== 'normal' ? SiteFormat::outcome($result['outcome']) : null;
     $isBye = $m['status'] === 'bye';
 @endphp
-<article {{ $attributes->class(['card overflow-hidden', 'border-accent/60' => $m['my_slot']]) }}>
+<article {{ $attributes->class(['card relative overflow-hidden', 'card-link' => ! $isBye, 'border-accent/60' => $m['my_slot']]) }}>
+    @unless ($isBye)
+        {{-- The whole card opens the match page. --}}
+        <a href="{{ route('matches.show', $m['id']) }}" class="absolute inset-0 z-10"><span class="sr-only">{{ __('Match details') }}: {{ implode(' – ', array_map(fn ($s) => $s['name'] ?? __('To be decided'), $m['slots'])) }}</span></a>
+    @endunless
     <ol>
         @foreach ($m['slots'] as $side)
             @php $winner = $side['is_winner']; $mine = $m['my_slot'] === $side['slot']; @endphp

@@ -2,7 +2,8 @@
 @php
     $url ??= $user?->avatarUrl();
     $name ??= $user?->username ?? '?';
-    $initials = mb_strtoupper(mb_substr(ltrim((string) $name, '@'), 0, 2));
+    // Letters and digits only, so "[SAMPLE] Pair" or "@ana" still give readable initials.
+    $initials = mb_strtoupper(mb_substr(preg_replace('/[^\p{L}\p{N}]/u', '', (string) $name) ?: '?', 0, 2));
 @endphp
 @if ($url)
     <img src="{{ $url }}" alt="" width="{{ $size }}" height="{{ $size }}" loading="lazy" decoding="async"

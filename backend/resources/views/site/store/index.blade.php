@@ -64,21 +64,7 @@
                     <li class="flex"><x-site.product-card :p="$p" class="w-full" /></li>
                 @endforeach
             </ul>
-            @if ($page->hasPages())
-                <nav aria-label="{{ __('Pages') }}" class="mt-10 flex items-center justify-between gap-4">
-                    @if ($page->onFirstPage())
-                        <span class="btn btn-secondary btn-compact pointer-events-none opacity-40" aria-disabled="true"><x-site.icon name="chevron-left" class="size-4 flip-rtl" />{{ __('Previous') }}</span>
-                    @else
-                        <a href="{{ $page->previousPageUrl() }}" rel="prev" class="btn btn-secondary btn-compact"><x-site.icon name="chevron-left" class="size-4 flip-rtl" />{{ __('Previous') }}</a>
-                    @endif
-                    <span class="t-footnote text-text-2">{{ __('Page :current of :total', ['current' => $page->currentPage(), 'total' => $page->lastPage()]) }}</span>
-                    @if ($page->hasMorePages())
-                        <a href="{{ $page->nextPageUrl() }}" rel="next" class="btn btn-secondary btn-compact">{{ __('Next') }}<x-site.icon name="chevron-right" class="size-4 flip-rtl" /></a>
-                    @else
-                        <span class="btn btn-secondary btn-compact pointer-events-none opacity-40" aria-disabled="true">{{ __('Next') }}<x-site.icon name="chevron-right" class="size-4 flip-rtl" /></span>
-                    @endif
-                </nav>
-            @endif
+            <x-site.pager :page="$page" />
         @else
             <x-site.empty-state icon="bag" :title="$category || $shop ? __('Nothing here yet') : __('The store is empty for now')"
                 :body="$category || $shop ? __('Try another category or show everything.') : __('Products appear here as soon as they are on sale.')">

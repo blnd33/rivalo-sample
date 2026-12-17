@@ -23,12 +23,7 @@
                     </li>
                 @endforeach
             </ul>
-            @if ($page->hasPages())
-                <nav aria-label="{{ __('Pages') }}" class="mt-6 flex justify-between gap-4">
-                    @if (! $page->onFirstPage())<a href="{{ $page->previousPageUrl() }}" rel="prev" class="btn btn-secondary btn-compact">{{ __('Previous') }}</a>@else<span></span>@endif
-                    @if ($page->hasMorePages())<a href="{{ $page->nextPageUrl() }}" rel="next" class="btn btn-secondary btn-compact">{{ __('Next') }}</a>@endif
-                </nav>
-            @endif
+            <x-site.pager :page="$page" />
         @else
             <x-site.empty-state icon="bag" class="mt-6" :title="__('No orders yet')" :body="__('Orders you place appear here, with their status.')">
                 <a href="{{ route('store.index') }}" class="btn btn-primary btn-compact">{{ __('Go to the store') }}</a>

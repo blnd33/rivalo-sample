@@ -1,0 +1,371 @@
+<?php
+
+namespace Tests\Feature\Site;
+
+use App\Enums\MatchStatus;
+use App\Enums\RoleName;
+use App\Enums\StaffRole;
+use App\Enums\TournamentStatus;
+use App\Enums\UserStatus;
+use App\Models\NewsArticle;
+use App\Models\Page;
+use App\Models\PointsRuleSet;
+use App\Models\Tournament;
+use App\Models\TournamentMatch;
+use App\Models\User;
+use App\Services\FixtureService;
+use App\Services\PageService;
+use App\Services\PointsService;
+use App\Services\RegistrationService;
+use App\Services\ResultService;
+use App\Services\TeamService;
+use App\Services\TournamentService;
+use App\Services\VenueService;
+use Tests\TestCase;
+
+/**
+ * Public website pages from Phase 3: news, policy pages, match, rankings, team and player
+ * profile, plus sitemap.xml and robots.txt. Each works signed out, shows only what the app's
+ * whitelisted API shows, and never puts a private field in the HTML or the preview-card tags.
+ */
+class PublicPagesTest extends TestCase
+{
+    // ---------------------------------------------------------------- News
+
+    public function test_news_lists_published_articles_and_filters_by_category(): void
+    {
+        $this->article(['title' => 'Pilot weekend announced', 'category' => 'announcement']);
+        $this->article(['title' => 'How check-in works', 'category' => 'guide']);
+        $this->article(['title' => 'Unreleased draft', 'status' => 'draft']);
+        $this->article(['title' => 'Scheduled for later', 'published_at' => now()->addDay()]);
+        $this->article(['title' => 'Arabic only story', 'locale' => 'ar']);
+
+        $this->get('/news')->assertOk()
+            ->assertSee('Pilot weekend announced')
+            ->assertSee('How check-in works')
+            ->assertDontSee('Unreleased draft')
+            ->assertDontSee('Scheduled for later')
+            ->assertDontSee('Arabic only story');
+
+        $this->get('/news?category=guide')->assertOk()->assertSee('How check-in works')->assertDontSee('Pilot weekend announced');
+        $this->get('/news?lang=ar')->assertOk()->assertSee('Arabic only story');
+    }
+
+    public function test_an_article_has_a_preview_card_and_no_staff_fields(): void
+    {
+        $author = $this->staff(RoleName::ContentEditor, ['display_name' => 'Hidden Editor', 'email' => 'editor-private@example.test']);
+        $t = $this->tournament(['name' => 'Linked Open']);
+        $a = $this->article([
+            'title' => 'Results are in',
+            'summary' => 'Who won the Linked Open.',
+            'body' => "Final day\nThe final went to five racks.\n• Fair play award: everyone",
+            'tournament_id' => $t->id,
+        ]);
+        $a->forceFill(['author_id' => $author->id])->save();
+
+        $html = $this->get("/news/{$a->slug}")->assertOk()
+            ->assertSee('<meta property="og:title" content="Results are in">', false)
+            ->assertSee('<meta property="og:type" content="article">', false)
+            ->assertSee('<meta property="og:description" content="Who won the Linked Open.">', false)
+            ->assertSee('<h2 class="t-headline mb-2">Final day</h2>', false)
+            ->assertSee('Fair play award: everyone')
+            ->assertSee(route('tournaments.show', $t->slug), false)
+            ->getContent();
+
+        $this->assertStringNotContainsString('Hidden Editor', $html);
+        $this->assertStringNotContainsString('editor-private@example.test', $html);
+    }
+
+    public function test_unpublished_articles_answer_not_found_and_links_to_draft_tournaments_are_left_out(): void
+    {
+        $draft = $this->article(['status' => 'draft']);
+        $future = $this->article(['published_at' => now()->addDay()]);
+        $this->get("/news/{$draft->slug}")->assertNotFound();
+        $this->get("/news/{$future->slug}")->assertNotFound();
+
+        $hidden = $this->tournament(['name' => 'Secret Draft Cup'], TournamentStatus::Draft);
+        $a = $this->article(['tournament_id' => $hidden->id]);
+        $this->get("/news/{$a->slug}")->assertOk()->assertDontSee('Secret Draft Cup')->assertDontSee($hidden->slug);
+    }
+
+    public function test_article_text_is_escaped(): void
+    {
+        $a = $this->article(['body' => 'Look <script>alert(1)</script> here.']);
+
+        $this->get("/news/{$a->slug}")->assertOk()
+            ->assertDontSee('<script>alert(1)</script>', false)
+            ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false);
+    }
+
+    // ---------------------------------------------------------------- Policy pages
+
+    public function test_policy_pages_show_only_the_published_version_with_its_review_status(): void
+    {
+        $terms = Page::where('slug', Page::TERMS)->firstOrFail();
+        $this->get('/legal/terms')->assertNotFound()->assertSee('Not published yet');
+        $this->get('/legal/anything-else')->assertNotFound();
+
+        $editor = $this->staff(RoleName::ContentEditor);
+        app(PageService::class)->publish($terms, $editor, 'First draft for the pilot.');
+        app(PageService::class)->saveDraft($terms->fresh(), $editor, [
+            'title_translations' => ['en' => 'Terms of use'],
+            'body_translations' => ['en' => 'Unpublished staff wording.'],
+        ]);
+
+        $this->get('/legal/terms')->assertOk()
+            ->assertSee('Draft: pending legal review')
+            ->assertSee('Version 1')
+            ->assertDontSee('Unpublished staff wording.');
+        $this->get('/legal/terms?lang=ar')->assertOk()
+            ->assertSee(__('Not translated yet. Showing the English text.', [], 'ar'))
+            ->assertSee('dir="ltr" lang="en"', false);
+
+        app(PageService::class)->recordLegalReview($terms->fresh(), $this->staff(RoleName::SuperAdmin), 'A. Lawyer', 'Written approval');
+        $this->get('/legal/terms')->assertOk()->assertDontSee('Draft: pending legal review');
+    }
+
+    public function test_sign_up_and_the_footer_link_to_the_policy_pages(): void
+    {
+        $this->get('/sign-up')->assertOk()
+            ->assertSee(route('legal.show', 'terms'), false)
+            ->assertSee(route('legal.show', 'privacy'), false)
+            ->assertSee(route('legal.show', 'community-guidelines'), false);
+        $this->get('/')->assertOk()
+            ->assertSee(route('legal.show', 'privacy'), false)
+            ->assertSee(route('rankings'), false)
+            ->assertSee(route('news.index'), false);
+    }
+
+    // ---------------------------------------------------------------- Match and rankings
+
+    public function test_a_match_page_shows_the_approved_score_and_drafts_stay_hidden(): void
+    {
+        [$t, $match] = $this->playedTournament();
+
+        $html = $this->get("/matches/{$match->id}")->assertOk()
+            ->assertSee('Approved by a referee.')
+            ->assertSee($t->name)
+            ->assertSee('Winner')
+            ->assertSee(route('tournaments.fixtures', $t->slug), false)
+            ->getContent();
+        foreach ($this->privateBits() as $private) {
+            $this->assertStringNotContainsString($private, $html);
+        }
+
+        // Fixture cards open the match page.
+        $this->get("/tournaments/{$t->slug}/fixtures")->assertOk()->assertSee(route('matches.show', $match->id), false);
+
+        $t->forceFill(['status' => TournamentStatus::Draft])->save();
+        $this->get("/matches/{$match->id}")->assertNotFound();
+        $this->get('/matches/999999')->assertNotFound();
+    }
+
+    public function test_rankings_list_points_with_names_as_each_player_allows(): void
+    {
+        [$t] = $this->playedTournament();
+        $winner = User::where('display_name', 'Ranked Winner')->firstOrFail();
+        $discipline = $t->discipline()->with('sport')->first();
+        $query = ['sport' => $discipline->sport->slug, 'discipline' => $discipline->slug];
+
+        $html = $this->get(route('rankings', $query))->assertOk()
+            ->assertSee('Ranked Winner')
+            ->assertSee(route('profile.show', $winner->username), false)
+            ->assertDontSee('No points table is published')
+            ->getContent();
+        foreach ($this->privateBits() as $private) {
+            $this->assertStringNotContainsString($private, $html);
+        }
+
+        // A player who hides their display name appears by username only.
+        $winner->forceFill(['privacy' => ['show_display_name' => false] + User::DEFAULT_PRIVACY])->save();
+        $this->get(route('rankings', $query))->assertOk()->assertDontSee('Ranked Winner')->assertSee($winner->username);
+
+        $this->get(route('rankings', $query + ['season' => 'all']))->assertOk()->assertSee($winner->username);
+        $this->actingAs($winner, 'player')->get(route('rankings', $query))->assertOk()->assertSee('bg-accent/10', false);
+    }
+
+    public function test_rankings_say_so_when_no_points_table_is_published(): void
+    {
+        $this->get('/rankings')->assertOk()
+            ->assertSee('No points table is published for this discipline yet.')
+            ->assertSee('No points yet');
+    }
+
+    // ---------------------------------------------------------------- Teams and profiles
+
+    public function test_a_team_page_shows_the_roster_but_no_invitations_or_contacts(): void
+    {
+        $captain = $this->player(['display_name' => 'Cap Tain', 'email' => 'cap-private@example.test']);
+        $team = $this->teamWithMembers('padel', 1, $captain);
+        $invited = $this->player(['display_name' => 'Still Invited']);
+        app(TeamService::class)->invite($team, $captain, $invited);
+
+        foreach ([null, $captain] as $viewer) {
+            $request = $viewer ? $this->actingAs($viewer, 'player') : $this;
+            $html = $request->get("/teams/{$team->slug}")->assertOk()
+                ->assertSee($team->name)
+                ->assertSee('Cap Tain')
+                ->assertSee('Captain')
+                ->assertSee(route('profile.show', $captain->username), false)
+                ->assertDontSee('Still Invited')
+                ->getContent();
+            $this->assertStringNotContainsString('cap-private@example.test', $html);
+        }
+        $this->get('/teams/no-such-team')->assertNotFound();
+    }
+
+    public function test_a_profile_follows_the_players_privacy_settings(): void
+    {
+        $player = $this->player([
+            'username' => 'pubpro',
+            'display_name' => 'Public Pro',
+            'city' => 'Erbil Hidden City',
+            'email' => 'pro-private@example.test',
+            'phone' => '+9647501234567',
+        ]);
+        $team = app(TeamService::class)->create($player, $this->sport('padel'), 'Pro Pair');
+
+        $html = $this->get('/u/pubpro')->assertOk()
+            ->assertSee('Public Pro')
+            ->assertSee('<meta property="og:type" content="profile">', false)
+            ->assertSee('Pro Pair')
+            ->assertSee(route('teams.show', $team->slug), false)
+            ->getContent();
+        // City is hidden by default; contact details never show.
+        foreach (['Erbil Hidden City', 'pro-private@example.test', '+9647501234567', '7501234567'] as $private) {
+            $this->assertStringNotContainsString($private, $html);
+        }
+
+        $player->forceFill(['privacy' => ['show_display_name' => false, 'show_city' => true, 'show_teams' => false, 'show_tournament_history' => false]])->save();
+        $this->get('/u/pubpro')->assertOk()
+            ->assertDontSee('Public Pro')
+            ->assertSee('Erbil Hidden City')
+            ->assertDontSee('Pro Pair')
+            ->assertSee("Hidden by this player's privacy settings.")
+            ->assertDontSee('>Points<', false);
+
+        $this->actingAs($player, 'player')->get('/u/pubpro')->assertOk()->assertSee('This is how other people see your profile.');
+    }
+
+    public function test_suspended_and_deleted_accounts_have_no_profile(): void
+    {
+        $this->player(['username' => 'gone_one', 'status' => UserStatus::Suspended]);
+        $this->get('/u/gone_one')->assertNotFound();
+        $this->get('/u/nobody_by_that_name')->assertNotFound();
+    }
+
+    // ---------------------------------------------------------------- Search engines
+
+    public function test_robots_keeps_private_areas_out_and_points_to_the_sitemap(): void
+    {
+        $robots = $this->get('/robots.txt')->assertOk()->assertHeader('Content-Type', 'text/plain; charset=utf-8')->getContent();
+
+        foreach (['Disallow: /admin', 'Disallow: /seller', 'Disallow: /me', 'Disallow: /api/'] as $line) {
+            $this->assertStringContainsString($line, $robots);
+        }
+        $this->assertStringContainsString('Sitemap: '.route('sitemap'), $robots);
+    }
+
+    public function test_the_sitemap_lists_public_pages_only(): void
+    {
+        $open = $this->tournament(['name' => 'Listed Open']);
+        $draft = $this->tournament(['name' => 'Draft Cup'], TournamentStatus::Draft);
+        $sample = $this->tournament(['name' => 'Sample Cup']);
+        $sample->forceFill(['is_sample_data' => true])->save();
+        $article = $this->article();
+        $hidden = $this->article(['status' => 'draft']);
+        app(PageService::class)->publish(Page::where('slug', Page::PRIVACY)->firstOrFail(), $this->staff(RoleName::ContentEditor), 'Pilot');
+
+        $xml = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=utf-8')->getContent();
+
+        $this->assertNotFalse(simplexml_load_string($xml));
+        $this->assertStringContainsString(route('tournaments.show', $open->slug), $xml);
+        $this->assertStringContainsString(route('news.show', $article->slug), $xml);
+        $this->assertStringContainsString(route('legal.show', 'privacy'), $xml);
+        $this->assertStringContainsString(route('rankings'), $xml);
+        $this->assertStringNotContainsString($draft->slug, $xml);
+        $this->assertStringNotContainsString($sample->slug, $xml);
+        $this->assertStringNotContainsString($hidden->slug, $xml);
+        $this->assertStringNotContainsString(route('legal.show', 'terms'), $xml);
+        $this->assertStringNotContainsString('/u/', $xml);
+    }
+
+    public function test_new_pages_render_in_arabic_and_kurmanji(): void
+    {
+        $this->article(['title' => 'Bilingual story']);
+        $this->player(['username' => 'lang_user']);
+
+        foreach (['/news', '/rankings', '/u/lang_user'] as $path) {
+            $this->get($path.'?lang=ar')->assertOk()->assertSee('<html lang="ar" dir="rtl">', false);
+            $this->get($path.'?lang=kmr')->assertOk()->assertSee('<html lang="ku" dir="ltr">', false);
+        }
+        $this->get('/rankings?lang=ar')->assertSee(__('How rankings work', [], 'ar'));
+    }
+
+    // ---------------------------------------------------------------- Helpers
+
+    private function article(array $overrides = []): NewsArticle
+    {
+        $article = new NewsArticle(array_merge([
+            'title' => 'Story '.uniqid(),
+            'summary' => 'Short summary',
+            'body' => 'First paragraph.'."\n\n".'Second paragraph.',
+            'category' => 'announcement',
+            'status' => 'published',
+            'published_at' => now()->subHour(),
+        ], $overrides));
+        $article->save();
+
+        return $article;
+    }
+
+    /**
+     * A 9-ball knockout of two checked-in players under a published points table, with the
+     * only match approved: "Ranked Winner" beat "Ranked Runner-up" 5–2.
+     *
+     * @return array{0: Tournament, 1: TournamentMatch}
+     */
+    private function playedTournament(): array
+    {
+        $admin = $this->staff(RoleName::SuperAdmin);
+        $organizer = $this->staff(RoleName::TournamentOrganizer);
+        $referee = $this->staff(RoleName::Referee);
+        $t = $this->tournament(['name' => 'Ranking Night', 'format' => 'single_elimination', 'max_entrants' => 8, 'min_entrants' => 2, 'ranking_eligible' => true], organizer: $organizer);
+        app(TournamentService::class)->assignStaff($t, $referee, $admin, StaffRole::Referee);
+
+        foreach ([
+            ['display_name' => 'Ranked Winner', 'email' => 'winner-private@example.test', 'phone' => '+9647700000001'],
+            ['display_name' => 'Ranked Runner-up', 'email' => 'runner-private@example.test', 'phone' => '+9647700000002'],
+        ] as $attributes) {
+            app(VenueService::class)->checkIn(app(RegistrationService::class)->register($t->fresh(), $this->player($attributes)), $organizer);
+        }
+        $t = app(TournamentService::class)->transition($t->fresh(), $admin, TournamentStatus::RegistrationClosed);
+
+        $set = PointsRuleSet::create(['name' => 'Test table', 'discipline_id' => $t->discipline_id]);
+        $set->rules()->create(['trigger' => 'match_win', 'points' => 10, 'eligible_outcomes' => ['normal']]);
+        app(PointsService::class)->publish($set, $admin, 'Owner approved test table');
+        app(PointsService::class)->assignToTournament($t, $set, $admin);
+
+        app(FixtureService::class)->generate($t, $organizer);
+        app(FixtureService::class)->publish($t, $organizer);
+        $match = TournamentMatch::where('tournament_id', $t->id)->where('status', MatchStatus::Ready->value)->firstOrFail();
+
+        // The winner is whoever sits in slot 1; name the players after the result.
+        $slot1 = $match->participants()->where('slot', 1)->first()->entry->activeMembers()->first()->user;
+        $slot2 = $match->participants()->where('slot', 2)->first()->entry->activeMembers()->first()->user;
+        if ($slot1->display_name !== 'Ranked Winner') {
+            [$a, $b] = [$slot1->display_name, $slot2->display_name];
+            $slot1->forceFill(['display_name' => $b])->save();
+            $slot2->forceFill(['display_name' => $a])->save();
+        }
+        app(ResultService::class)->submit($match->fresh(), $referee, ['outcome' => 'normal', 'slot1' => 5, 'slot2' => 2, 'approve' => true]);
+
+        return [$t->fresh(), $match->fresh()];
+    }
+
+    /** @return list<string> */
+    private function privateBits(): array
+    {
+        return ['winner-private@example.test', 'runner-private@example.test', '+9647700000001', '+9647700000002', '7700000001'];
+    }
+}

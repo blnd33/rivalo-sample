@@ -4,11 +4,17 @@ use App\Http\Controllers\Site\AccountController;
 use App\Http\Controllers\Site\AuthController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\LanguageController;
+use App\Http\Controllers\Site\MatchController;
+use App\Http\Controllers\Site\NewsController;
 use App\Http\Controllers\Site\OnboardingController;
 use App\Http\Controllers\Site\OrderController;
 use App\Http\Controllers\Site\PageController;
+use App\Http\Controllers\Site\ProfileController;
+use App\Http\Controllers\Site\RankingsController;
 use App\Http\Controllers\Site\RegistrationController;
+use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\StoreController;
+use App\Http\Controllers\Site\TeamController;
 use App\Http\Controllers\Site\TournamentController;
 use App\Http\Controllers\Site\VerificationController;
 use App\Http\Controllers\Web\AccountLinkController;
@@ -16,6 +22,10 @@ use App\Http\Middleware\SetAdminLocale;
 use App\Support\Locales;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+// Search engines. Outside the 'site' group: no session or cookies needed.
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 /*
 |--------------------------------------------------------------------------
@@ -34,6 +44,17 @@ Route::middleware('site')->group(function () {
     Route::get('/tournaments', [TournamentController::class, 'index'])->name('tournaments.index');
     Route::get('/tournaments/{tournament}', [TournamentController::class, 'show'])->name('tournaments.show');
     Route::get('/tournaments/{tournament}/fixtures', [TournamentController::class, 'fixtures'])->name('tournaments.fixtures');
+
+    // Matches, rankings, teams and player profiles. Public; same whitelists and privacy rules as the app.
+    Route::get('/matches/{match}', [MatchController::class, 'show'])->whereNumber('match')->name('matches.show');
+    Route::get('/rankings', RankingsController::class)->name('rankings');
+    Route::get('/teams/{team}', [TeamController::class, 'show'])->name('teams.show');
+    Route::get('/u/{username}', [ProfileController::class, 'show'])->where('username', '[A-Za-z0-9_.]+')->name('profile.show');
+
+    // News and policy pages. Public; only published text for the reader's language.
+    Route::get('/news', [NewsController::class, 'index'])->name('news.index');
+    Route::get('/news/{article:slug}', [NewsController::class, 'show'])->name('news.show');
+    Route::get('/legal/{slug}', [PageController::class, 'legal'])->where('slug', '[a-z0-9-]+')->name('legal.show');
 
     // Store (Phase 5): behind store_enabled; shops also behind marketplace_enabled.
     Route::get('/store', [StoreController::class, 'index'])->name('store.index');

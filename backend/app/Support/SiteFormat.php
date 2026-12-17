@@ -66,6 +66,18 @@ final class SiteFormat
         return self::dateTime($iso, $timezone, withTime: false);
     }
 
+    /** "October 2026" from "2026-10" (Kurmanji: "10.2026", see dateTime()). */
+    public static function month(?string $yearMonth): ?string
+    {
+        if (! $yearMonth || ! preg_match('/^\d{4}-\d{2}$/', $yearMonth)) {
+            return null;
+        }
+        $date = CarbonImmutable::createFromFormat('!Y-m', $yearMonth);
+        $locale = app()->getLocale();
+
+        return $locale === 'kmr' ? $date->format('m.Y') : $date->locale($locale)->translatedFormat('F Y');
+    }
+
     /** Short duration until a moment: "3 d", "5 h", "20 min". */
     public static function until(CarbonImmutable $moment): string
     {
