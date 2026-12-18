@@ -12,6 +12,7 @@ use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\ProfileController;
 use App\Http\Controllers\Site\RankingsController;
 use App\Http\Controllers\Site\RegistrationController;
+use App\Http\Controllers\Site\SellController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\StoreController;
 use App\Http\Controllers\Site\TeamController;
@@ -60,6 +61,7 @@ Route::middleware('site')->group(function () {
     Route::get('/store', [StoreController::class, 'index'])->name('store.index');
     Route::get('/store/p/{product:slug}', [StoreController::class, 'product'])->name('store.product');
     Route::get('/store/s/{seller:slug}', [StoreController::class, 'shop'])->name('store.shop');
+    Route::get('/sell', [SellController::class, 'show'])->name('sell');
 
     // Profile tab: what an account unlocks when signed out, the account when signed in.
     Route::get('/me', [AccountController::class, 'show'])->name('me');
@@ -93,6 +95,8 @@ Route::middleware('site')->group(function () {
         Route::get('/me/orders/{order:number}', [OrderController::class, 'show'])->name('orders.show');
         Route::post('/me/orders/{order:number}/cancel', [OrderController::class, 'cancel'])->middleware('throttle:20,1')->name('orders.cancel');
         Route::put('/welcome/sports', [OnboardingController::class, 'update']);
+        Route::post('/sell', [SellController::class, 'apply'])->middleware('throttle:6,1');
+        Route::post('/sell/withdraw', [SellController::class, 'withdraw'])->middleware('throttle:6,1')->name('sell.withdraw');
     });
 
     // Links opened from emails. They work in any browser without being signed in there.

@@ -40,6 +40,7 @@
 - [x] Admin: Marketplace → Seller applications and Sellers; listing review on Products; "Needs your attention" shows applications, listings to review, sellers waiting for a payout and paused or closed shops still holding stock.
 - [x] Pausing hides a shop's products at once; closing archives them. Deleting the seller's account closes the shop and removes contact details, bio and logo but keeps the statement.
 - [x] App: "Sell on RIVALO" (apply, status, withdraw, reason when not approved, Seller Hub address for approved sellers), shop pages, "Sold by". English, Arabic and Kurdish; seller messages in the inbox.
+- [x] Website: "Sell on RIVALO" at `/sell` (what a shop gets and pays, no amounts; apply, status, withdraw, reason when not approved, Seller Hub link for sellers), linked from the store, the account page and the footer. Same SellerService rules as the app.
 - [x] `rivalo:launch-check` covers the marketplace (store on, seller terms published without placeholders, sample sellers).
 - [ ] **Owner and legal decisions before switching it on (D23, D24):** commission per seller, payout schedule, return period, who bears refunds without a return, seller requirements, and a lawyer's review of the "Selling on RIVALO" terms (draft with [BRACKETED] items).
 - [ ] Not built: several staff accounts per shop, sellers shipping orders themselves, card payments, automatic payouts.

@@ -30,6 +30,20 @@
                     </div>
                     <x-site.icon name="chevron-right" class="size-5 text-text-3" />
                 </a>
+                @if (\App\Http\Controllers\Site\StoreController::open())
+                    <a href="{{ route('orders.index') }}" class="flex items-center gap-3 px-5 py-4 hover:bg-surface-raised">
+                        <x-site.icon name="list" class="size-5 text-text-2" />
+                        <p class="min-w-0 flex-1 truncate">{{ __('My orders') }}</p>
+                        <x-site.icon name="chevron-right" class="size-5 text-text-3 flip-rtl" />
+                    </a>
+                @endif
+                @if (\App\Services\SellerService::marketplaceOpen())
+                    <a href="{{ route('sell') }}" class="flex items-center gap-3 px-5 py-4 hover:bg-surface-raised">
+                        <x-site.icon name="bag" class="size-5 text-text-2" />
+                        <p class="min-w-0 flex-1 truncate">{{ __('Sell on RIVALO') }}</p>
+                        <x-site.icon name="chevron-right" class="size-5 text-text-3 flip-rtl" />
+                    </a>
+                @endif
             </section>
 
             <x-site.alert tone="info">{{ __('Editing your profile, settings, teams, points and badges is coming to the website next. You can do these in the RIVALO app meanwhile.') }}</x-site.alert>

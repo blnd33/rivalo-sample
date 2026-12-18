@@ -73,5 +73,16 @@
                 @endif
             </x-site.empty-state>
         @endif
+
+        @if (\App\Services\SellerService::marketplaceOpen())
+            <a href="{{ route('sell') }}" class="card mt-10 flex items-center gap-4 p-5 hover:border-line-strong">
+                <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-raised text-accent"><x-site.icon name="bag" class="size-6" /></span>
+                <span class="min-w-0 flex-1">
+                    <span class="t-headline block">{{ __('Own a sports shop?') }}</span>
+                    <span class="t-subhead block text-text-2">{{ __('Sell on RIVALO. Customers order on the website or on your WhatsApp.') }}</span>
+                </span>
+                <x-site.icon name="chevron-right" class="size-5 shrink-0 text-text-3 flip-rtl" />
+            </a>
+        @endif
     </div>
 </x-site.layout>

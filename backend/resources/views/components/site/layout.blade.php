@@ -166,6 +166,9 @@
     <div class="page flex flex-wrap items-center gap-x-6 gap-y-3 py-8 text-[15px] text-text-2">
         <x-wordmark :height="16" aria-hidden="true" />
         <span>{{ __('Play. Win. Rise.') }}</span>
+        @if (! $anonymous && \App\Services\SellerService::marketplaceOpen())
+            <a href="{{ route('sell') }}" class="hover:text-text hover:underline">{{ __('Sell on RIVALO') }}</a>
+        @endif
         <nav class="ms-auto flex flex-wrap gap-x-5 gap-y-2" aria-label="{{ __('Legal') }}">
             @foreach (['terms' => __('Terms of use'), 'privacy' => __('Privacy policy'), 'community-guidelines' => __('Community guidelines')] as $slug => $label)
                 @if (Route::has('legal.show'))
