@@ -174,4 +174,33 @@ class StorePagesTest extends TestCase
         $this->get('/me/orders')->assertRedirect('/sign-in');
         $this->post('/store/bag', ['variant' => 1, 'quantity' => 1])->assertRedirect('/sign-in');
     }
+
+    public function test_the_home_page_shows_products_from_the_store_while_it_is_open(): void
+    {
+        $shop = $this->shop();
+        $grip = $this->product($shop, 'Overgrip', 6000);
+        $cap = $this->product(null, 'RIVALO cap');
+        $draft = Product::create([
+            'slug' => 'draft-ball', 'name_translations' => ['en' => 'Draft ball'], 'category' => 'equipment',
+            'price_minor' => 2000, 'currency' => StoreService::currency(), 'status' => 'draft',
+        ]);
+
+        $html = $this->get('/')->assertOk()
+            ->assertSee('From the store')
+            ->assertSee(route('store.product', $grip->product->slug), false)
+            ->assertSee(route('store.product', $cap->product->slug), false)
+            ->assertSee('6,000 IQD')
+            ->assertDontSee('Draft ball')
+            ->getContent();
+        foreach (['45,000', '9647501234567', 'AGR-1'] as $private) {
+            $this->assertStringNotContainsString($private, $html);
+        }
+
+        // A shop that stops taking orders leaves the home page with its products.
+        app(SellerService::class)->suspend($shop, $this->manager, 'Paused for a stock check.');
+        $this->get('/')->assertDontSee(route('store.product', $grip->product->slug), false)->assertSee('RIVALO cap');
+
+        $this->flags(false, false);
+        $this->get('/')->assertOk()->assertDontSee('From the store')->assertDontSee('RIVALO cap');
+    }
 }

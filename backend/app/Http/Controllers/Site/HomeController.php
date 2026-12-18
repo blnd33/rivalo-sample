@@ -6,8 +6,10 @@ use App\Enums\RegistrationStatus;
 use App\Enums\TournamentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\NewsArticleResource;
+use App\Http\Resources\ProductResource;
 use App\Http\Resources\TournamentResource;
 use App\Models\NewsArticle;
+use App\Models\Product;
 use App\Models\Sport;
 use App\Models\TournamentEntry;
 use App\Queries\TournamentListing;
@@ -16,13 +18,16 @@ use Illuminate\View\View;
 
 /**
  * Website home, laid out like the app's Home tab: featured news, the player's next tournament,
- * sport shortcuts, tournaments with registration open, upcoming tournaments and the latest news.
+ * sport shortcuts, tournaments with registration open, upcoming tournaments, products from the
+ * store (RIVALO's and the shops', while the store is open) and the latest news.
  *
  * Everything shown comes from the same whitelisted API Resources as the app
- * (TournamentResource, NewsArticleResource), so no private field can reach the page.
+ * (TournamentResource, NewsArticleResource, ProductResource), so no private field can reach the page.
  */
 class HomeController extends Controller
 {
+    private const STORE_PRODUCTS = 10;
+
     public function __invoke(Request $request): View
     {
         $user = $request->user();
@@ -60,6 +65,13 @@ class HomeController extends Controller
             ->orderBy('sort_order')
             ->get(['id', 'slug', 'name', 'name_translations', 'icon']);
 
+        // Same order as the store page: featured first. Only products customers can order now.
+        $products = StoreController::open()
+            ? Product::onSale()->with(['variants', 'images', 'sport', 'seller'])
+                ->orderByDesc('is_featured')->orderBy('sort_order')->orderBy('id')
+                ->limit(self::STORE_PRODUCTS)->get()
+            : collect();
+
         return view('site.home', [
             'user' => $user,
             'hasSports' => $hasSports,
@@ -69,6 +81,7 @@ class HomeController extends Controller
             'openNow' => TournamentResource::collection($openNow)->resolve($request),
             'upcoming' => TournamentResource::collection($upcoming)->resolve($request),
             'sports' => $sports,
+            'products' => ProductResource::collection($products)->resolve($request),
         ]);
     }
 

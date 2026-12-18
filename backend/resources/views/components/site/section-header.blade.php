@@ -6,7 +6,7 @@
     </div>
     @if ($href)
         <a href="{{ $href }}" class="-mb-2.5 -me-2 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-2 text-[15px] font-semibold text-accent hover:underline">
-            {{ $linkLabel ?? __('See all') }}<x-site.icon name="chevron-right" class="size-4" />
+            {{ $linkLabel ?? __('See all') }}<x-site.icon name="chevron-right" class="size-4 flip-rtl" />
         </a>
     @endif
 </div>

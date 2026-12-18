@@ -141,6 +141,18 @@
             @endif
         </section>
 
+        {{-- From the store: RIVALO's products and the shops' (hidden while the store is closed or empty) --}}
+        @if (count($products))
+            <section>
+                <x-site.section-header :title="__('From the store')" :subtitle="__('Jerseys and gear from RIVALO and local shops. Pay in cash.')" :href="route('store.index')" />
+                <ul class="rail -mx-4 scroll-px-4 px-4 sm:mx-0 sm:scroll-px-0 sm:px-0">
+                    @foreach ($products as $p)
+                        <li class="flex w-40 sm:w-52"><x-site.product-card :p="$p" class="w-full" /></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         {{-- Latest news --}}
         @if (count($latestNews))
             <section>
