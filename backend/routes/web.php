@@ -13,6 +13,7 @@ use App\Http\Controllers\Site\ProfileController;
 use App\Http\Controllers\Site\RankingsController;
 use App\Http\Controllers\Site\RegistrationController;
 use App\Http\Controllers\Site\SellController;
+use App\Http\Controllers\Site\SettingsController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\StoreController;
 use App\Http\Controllers\Site\TeamController;
@@ -97,6 +98,17 @@ Route::middleware('site')->group(function () {
         Route::put('/welcome/sports', [OnboardingController::class, 'update']);
         Route::post('/sell', [SellController::class, 'apply'])->middleware('throttle:6,1');
         Route::post('/sell/withdraw', [SellController::class, 'withdraw'])->middleware('throttle:6,1')->name('sell.withdraw');
+
+        // Account settings (same rules as the app's /api/v1/me routes).
+        Route::get('/me/settings', [SettingsController::class, 'show'])->name('me.settings');
+        Route::put('/me/profile', [SettingsController::class, 'updateProfile'])->middleware('throttle:30,1')->name('me.profile');
+        Route::post('/me/photo', [SettingsController::class, 'uploadPhoto'])->middleware('throttle:10,1')->name('me.photo');
+        Route::delete('/me/photo', [SettingsController::class, 'removePhoto'])->middleware('throttle:10,1');
+        Route::put('/me/privacy', [SettingsController::class, 'updatePrivacy'])->middleware('throttle:30,1')->name('me.privacy');
+        Route::put('/me/notifications', [SettingsController::class, 'updateNotifications'])->middleware('throttle:30,1')->name('me.notifications');
+        Route::put('/me/password', [SettingsController::class, 'updatePassword'])->middleware('throttle:6,1')->name('me.password');
+        Route::post('/me/delete', [SettingsController::class, 'requestDeletion'])->middleware('throttle:6,1')->name('me.delete');
+        Route::post('/me/delete/cancel', [SettingsController::class, 'cancelDeletion'])->middleware('throttle:6,1')->name('me.delete.cancel');
     });
 
     // Links opened from emails. They work in any browser without being signed in there.

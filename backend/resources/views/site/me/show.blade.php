@@ -28,7 +28,15 @@
                         <p class="t-footnote text-text-3">{{ __('Sports & games') }}</p>
                         <p class="truncate">{{ $disciplines->isEmpty() ? __('No sports selected yet.') : $disciplines->map->localizedName()->join(', ') }}</p>
                     </div>
-                    <x-site.icon name="chevron-right" class="size-5 text-text-3" />
+                    <x-site.icon name="chevron-right" class="size-5 text-text-3 flip-rtl" />
+                </a>
+                <a href="{{ route('me.settings') }}" class="flex items-center gap-3 px-5 py-4 hover:bg-surface-raised">
+                    <x-site.icon name="user" class="size-5 text-text-2" />
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate">{{ __('Settings') }}</p>
+                        <p class="t-footnote truncate text-text-3">{{ __('Profile, photo, privacy, notifications, password') }}</p>
+                    </div>
+                    <x-site.icon name="chevron-right" class="size-5 text-text-3 flip-rtl" />
                 </a>
                 @if (\App\Http\Controllers\Site\StoreController::open())
                     <a href="{{ route('orders.index') }}" class="flex items-center gap-3 px-5 py-4 hover:bg-surface-raised">
@@ -46,7 +54,9 @@
                 @endif
             </section>
 
-            <x-site.alert tone="info">{{ __('Editing your profile, settings, teams, points and badges is coming to the website next. You can do these in the RIVALO app meanwhile.') }}</x-site.alert>
+            @if ($user->status === \App\Enums\UserStatus::PendingDeletion)
+                <x-site.alert tone="warning">{{ __('Your account is scheduled for deletion.') }} <a href="{{ route('me.settings') }}#delete" class="font-semibold underline">{{ __('Keep my account') }}</a></x-site.alert>
+            @endif
 
             <form method="POST" action="{{ route('logout') }}" data-sign-out>
                 @csrf
