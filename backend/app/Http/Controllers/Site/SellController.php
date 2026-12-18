@@ -7,6 +7,7 @@ use App\Enums\SellerApplicationStatus;
 use App\Enums\SellerStatus;
 use App\Exceptions\DomainRuleException;
 use App\Http\Controllers\Controller;
+use App\Models\Page;
 use App\Models\Seller;
 use App\Models\SellerApplication;
 use App\Services\SellerService;
@@ -43,6 +44,8 @@ class SellController extends Controller
             'canApply' => $user && ! $seller && ! $pending,
             'verified' => (bool) $user?->hasVerifiedEmail(),
             'categories' => ProductCategory::values(),
+            // Linked only once published; the legal page answers 404 before that.
+            'sellerTerms' => Page::where('slug', Page::SELLER_TERMS)->where('current_version', '>', 0)->exists(),
         ]);
     }
 

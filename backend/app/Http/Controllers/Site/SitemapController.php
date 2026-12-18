@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\NewsArticle;
 use App\Models\Page;
 use App\Models\Tournament;
+use App\Services\SellerService;
 use Illuminate\Http\Response;
 
 /**
@@ -27,6 +28,9 @@ class SitemapController extends Controller
             ['loc' => route('rankings'), 'changefreq' => 'daily'],
             ['loc' => route('news.index'), 'changefreq' => 'daily'],
         ]);
+        if (SellerService::marketplaceOpen()) {
+            $urls->push(['loc' => route('sell'), 'changefreq' => 'monthly']);
+        }
 
         Tournament::query()
             ->where('status', '!=', TournamentStatus::Draft->value)

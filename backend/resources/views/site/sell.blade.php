@@ -50,6 +50,9 @@
                 <section aria-labelledby="privacy-title" class="mt-8">
                     <h2 id="privacy-title" class="t-title3 mb-3">{{ __('Customer details') }}</h2>
                     <p class="t-subhead max-w-2xl text-text-2">{{ __('When a customer orders from you, they agree that you receive their name, phone number and address. Use them only to hand over that order.') }}</p>
+                    @if ($sellerTerms)
+                        <a href="{{ route('legal.show', \App\Models\Page::SELLER_TERMS) }}" class="t-subhead mt-3 inline-flex min-h-11 items-center gap-1 font-semibold text-accent underline">{{ __('Read the terms for selling on RIVALO') }}</a>
+                    @endif
                 </section>
             </div>
 

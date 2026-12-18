@@ -5,7 +5,9 @@ namespace Tests\Feature\Site;
 use App\Enums\RoleName;
 use App\Enums\SellerApplicationStatus;
 use App\Models\FeatureFlag;
+use App\Models\Page;
 use App\Models\SellerApplication;
+use App\Services\PageService;
 use App\Services\SellerService;
 use App\Support\FeatureFlags;
 use Tests\TestCase;
@@ -120,5 +122,18 @@ class SellPageTest extends TestCase
             ->assertSee(url('/seller'), false)
             ->assertDontSee('name="business_name"', false);
         $this->get('/me')->assertSee(route('sell'), false);
+    }
+
+    public function test_seller_terms_are_linked_once_published_and_the_page_is_in_the_sitemap(): void
+    {
+        $this->get('/sell')->assertDontSee('/legal/seller-terms', false);
+        $this->get('/sitemap.xml')->assertOk()->assertSee(route('sell'), false);
+
+        $page = Page::where('slug', Page::SELLER_TERMS)->firstOrFail();
+        app(PageService::class)->publish($page, $this->staff(RoleName::ContentEditor), 'Draft seller terms for the pilot.');
+        $this->get('/sell')->assertSee(route('legal.show', Page::SELLER_TERMS), false)->assertSee('Read the terms for selling on RIVALO');
+
+        $this->flags(true, false);
+        $this->get('/sitemap.xml')->assertOk()->assertDontSee(route('sell'), false);
     }
 }
