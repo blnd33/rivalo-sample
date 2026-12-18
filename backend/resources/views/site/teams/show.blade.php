@@ -25,6 +25,24 @@
             </div>
         </header>
 
+        @error('team')<x-site.alert tone="error" class="mt-6">{{ $message }}</x-site.alert>@enderror
+
+        @if (! $disbanded && $team['viewer']['is_captain'])
+            <div class="mt-6">
+                <a href="{{ route('teams.manage', $team['slug']) }}" class="btn btn-primary">
+                    <x-site.icon name="users" class="size-5" />{{ __('Manage team') }}
+                </a>
+            </div>
+        @elseif (! $disbanded && $team['viewer']['is_member'])
+            <form method="POST" action="{{ route('teams.leave', $team['slug']) }}" class="mt-6"
+                  onsubmit="return confirm(@js(__('Leave :team?', ['team' => $team['name']])))">
+                @csrf
+                <button class="btn btn-secondary">
+                    <x-site.icon name="log-out" class="size-5 flip-rtl" />{{ __('Leave team') }}
+                </button>
+            </form>
+        @endif
+
         <section aria-labelledby="members" class="mt-8">
             <h2 id="members" class="t-title2 mb-3">
                 {{ __('Members') }}
@@ -38,7 +56,7 @@
                                 <x-site.avatar :url="$m['user']['avatar_url']" :name="$m['user']['name']" size="40" />
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate font-semibold">{{ $m['user']['name'] }}</span>
-                                    <span class="t-footnote block truncate text-text-3">{{ '@'.$m['user']['username'] }}</span>
+                                    <span class="t-footnote block truncate text-text-3"><bdi>{{ '@'.$m['user']['username'] }}</bdi></span>
                                 </span>
                                 <span @class(['pill', 'pill-accent' => $m['role'] === 'captain', 'pill-neutral' => $m['role'] !== 'captain'])>{{ $roles[$m['role']] ?? $m['role'] }}</span>
                             </a>

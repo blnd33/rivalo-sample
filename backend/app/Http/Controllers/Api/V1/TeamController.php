@@ -12,11 +12,8 @@ use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\User;
 use App\Services\TeamService;
-use App\Support\ImageSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class TeamController extends Controller
@@ -59,15 +56,7 @@ class TeamController extends Controller
             'logo' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072', 'dimensions:min_width=64,min_height=64,max_width=4000,max_height=4000'],
         ]);
 
-        // Re-encoded like avatars: strips photo metadata such as GPS location before it goes public.
-        $file = $request->file('logo');
-        $clean = ImageSanitizer::reencode($file);
-        $path = 'team-logos/'.$team->id.'/'.Str::uuid().'.'.($clean === null ? $file->extension() : 'jpg');
-        Storage::disk('public')->put($path, $clean ?? $file->get());
-        if ($team->logo_path) {
-            Storage::disk('public')->delete($team->logo_path);
-        }
-        $team->forceFill(['logo_path' => $path])->save();
+        $this->teams->updateLogo($team, $request->user(), $request->file('logo'));
 
         return TeamResource::make($this->loadTeam($team));
     }

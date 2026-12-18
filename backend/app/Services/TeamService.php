@@ -16,7 +16,10 @@ use App\Models\TeamMembership;
 use App\Models\User;
 use App\Models\UserBlock;
 use App\Support\Audit;
+use App\Support\ImageSanitizer;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -80,6 +83,28 @@ class TeamService
         Audit::record('team.renamed', $team, ['name' => $old], ['name' => $team->name], actorId: $actor->id);
 
         return $team;
+    }
+
+    /**
+     * Re-encoded like avatars: strips photo metadata such as GPS location before it goes public.
+     * Authorization (captain only) is TeamPolicy::manage, checked by the caller.
+     */
+    public function updateLogo(Team $team, User $actor, UploadedFile $file): string
+    {
+        $this->assertActive($team);
+
+        $clean = ImageSanitizer::reencode($file);
+        $path = 'team-logos/'.$team->id.'/'.Str::uuid().'.'.($clean === null ? $file->extension() : 'jpg');
+        Storage::disk('public')->put($path, $clean ?? $file->get());
+
+        $old = $team->logo_path;
+        $team->forceFill(['logo_path' => $path])->save();
+        if ($old) {
+            Storage::disk('public')->delete($old);
+        }
+        Audit::record('team.logo_changed', $team, ['logo_path' => $old], ['logo_path' => $path], actorId: $actor->id);
+
+        return $path;
     }
 
     public function invite(Team $team, User $actor, User $invitee, TeamRole $role = TeamRole::Member): TeamInvitation

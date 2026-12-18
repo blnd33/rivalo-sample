@@ -5,6 +5,7 @@ use App\Http\Controllers\Site\AuthController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\LanguageController;
 use App\Http\Controllers\Site\MatchController;
+use App\Http\Controllers\Site\MyTeamsController;
 use App\Http\Controllers\Site\NewsController;
 use App\Http\Controllers\Site\OnboardingController;
 use App\Http\Controllers\Site\OrderController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Site\SettingsController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\StoreController;
 use App\Http\Controllers\Site\TeamController;
+use App\Http\Controllers\Site\TeamManageController;
 use App\Http\Controllers\Site\TournamentController;
 use App\Http\Controllers\Site\VerificationController;
 use App\Http\Controllers\Web\AccountLinkController;
@@ -109,6 +111,27 @@ Route::middleware('site')->group(function () {
         Route::put('/me/password', [SettingsController::class, 'updatePassword'])->middleware('throttle:6,1')->name('me.password');
         Route::post('/me/delete', [SettingsController::class, 'requestDeletion'])->middleware('throttle:6,1')->name('me.delete');
         Route::post('/me/delete/cancel', [SettingsController::class, 'cancelDeletion'])->middleware('throttle:6,1')->name('me.delete.cancel');
+
+        // Teams (same rules as the app: TeamService and TeamPolicy). Changing a team needs a
+        // verified email, as in the app.
+        Route::get('/me/teams', [MyTeamsController::class, 'index'])->name('me.teams');
+        Route::get('/teams/{team}/manage', [TeamManageController::class, 'show'])->name('teams.manage');
+        Route::middleware(['verified', 'throttle:30,1'])->group(function () {
+            Route::post('/me/teams', [MyTeamsController::class, 'store'])->name('me.teams.store');
+            Route::post('/me/invitations/{invitation}/accept', [MyTeamsController::class, 'accept'])->name('invitations.accept');
+            Route::post('/me/invitations/{invitation}/decline', [MyTeamsController::class, 'decline'])->name('invitations.decline');
+            Route::post('/me/captain-transfers/{transfer}', [MyTeamsController::class, 'respondTransfer'])->name('captain-transfers.respond');
+            Route::put('/teams/{team}/name', [TeamManageController::class, 'rename'])->name('teams.rename');
+            Route::post('/teams/{team}/logo', [TeamManageController::class, 'logo'])->name('teams.logo');
+            Route::post('/teams/{team}/invitations', [TeamManageController::class, 'invite'])->name('teams.invite');
+            Route::delete('/teams/{team}/invitations/{invitation}', [TeamManageController::class, 'revoke'])->name('teams.invitations.revoke');
+            Route::put('/teams/{team}/members/{member}', [TeamManageController::class, 'changeRole'])->whereNumber('member')->name('teams.members.role');
+            Route::delete('/teams/{team}/members/{member}', [TeamManageController::class, 'remove'])->whereNumber('member')->name('teams.members.remove');
+            Route::post('/teams/{team}/captain-transfer', [TeamManageController::class, 'transfer'])->name('teams.transfer');
+            Route::delete('/teams/{team}/captain-transfer/{transfer}', [TeamManageController::class, 'cancelTransfer'])->name('teams.transfer.cancel');
+            Route::post('/teams/{team}/disband', [TeamManageController::class, 'disband'])->name('teams.disband');
+            Route::post('/teams/{team}/leave', [TeamManageController::class, 'leave'])->name('teams.leave');
+        });
     });
 
     // Links opened from emails. They work in any browser without being signed in there.
