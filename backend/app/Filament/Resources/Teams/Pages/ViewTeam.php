@@ -7,12 +7,17 @@ use App\Filament\Resources\Teams\TeamResource;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\TeamService;
+use App\Support\Audit;
+use App\Support\ImageSanitizer;
 use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class ViewTeam extends ViewRecord
 {
@@ -23,6 +28,40 @@ class ViewTeam extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            // Real teams own their logo (the captain changes it in the app). Staff can replace
+            // only sample teams' logos, and remove any logo for moderation (audited).
+            Action::make('changeLogo')
+                ->label(__('Change logo'))
+                ->icon(Heroicon::OutlinedPhoto)
+                ->color('gray')
+                ->visible(fn (Team $record) => $record->is_sample_data && auth()->user()->can('moderate', $record))
+                ->schema([
+                    FileUpload::make('logo')->label(__('Logo'))->image()->avatar()->disk('public')->directory('team-logos')->maxSize(4096)->required()
+                        ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file) => ImageSanitizer::store($file, 'team-logos', 512)),
+                ])
+                ->action(function (Team $record, array $data) {
+                    $old = $record->logo_path;
+                    $record->forceFill(['logo_path' => $data['logo']])->save();
+                    if ($old && $old !== $data['logo']) {
+                        Storage::disk('public')->delete($old);
+                    }
+                    Audit::record('team.logo_changed', $record, ['logo_path' => $old], ['logo_path' => $data['logo']]);
+                    Notification::make()->success()->title(__('Logo updated'))->send();
+                }),
+            Action::make('removeLogo')
+                ->label(__('Remove logo'))
+                ->icon(Heroicon::OutlinedTrash)
+                ->color('danger')
+                ->visible(fn (Team $record) => filled($record->logo_path) && auth()->user()->can('moderate', $record))
+                ->requiresConfirmation()
+                ->schema([Textarea::make('reason')->required()->label(__('Reason (audited)'))])
+                ->action(function (Team $record, array $data) {
+                    $old = $record->logo_path;
+                    Storage::disk('public')->delete($old);
+                    $record->forceFill(['logo_path' => null])->save();
+                    Audit::record('team.logo_removed', $record, ['logo_path' => $old], ['logo_path' => null], $data['reason']);
+                    Notification::make()->success()->title(__('Logo removed'))->send();
+                }),
             Action::make('forceCaptain')
                 ->label(__('Force captain transfer'))
                 ->icon(Heroicon::OutlinedArrowsRightLeft)

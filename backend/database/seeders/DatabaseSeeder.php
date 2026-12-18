@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         if (app()->environment('local')) {
-            $this->call([SampleDataSeeder::class, SampleNewsSeeder::class, SampleFinanceSeeder::class, SampleCompetitionSeeder::class, SampleEngagementSeeder::class, SampleSafetySeeder::class, SampleStoreSeeder::class, SampleMarketplaceSeeder::class]);
+            $this->call([SampleDataSeeder::class, SampleNewsSeeder::class, SampleFinanceSeeder::class, SampleCompetitionSeeder::class, SampleEngagementSeeder::class, SampleSafetySeeder::class, SampleStoreSeeder::class, SampleMarketplaceSeeder::class, SampleImagesSeeder::class]);
         }
     }
 }

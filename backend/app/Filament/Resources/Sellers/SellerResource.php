@@ -13,9 +13,11 @@ use App\Filament\Resources\Sellers\RelationManagers\StatementRelationManager;
 use App\Models\Seller;
 use App\Services\SellerLedgerService;
 use App\Services\StoreService;
+use App\Support\ImageSanitizer;
 use App\Support\Money;
 use BackedEnum;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
@@ -29,6 +31,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\HtmlString;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use UnitEnum;
 
 /**
@@ -66,6 +69,9 @@ class SellerResource extends Resource
                 TextInput::make('name')->label(__('Shop name'))->required()->maxLength(120),
                 TextInput::make('slug')->required()->maxLength(80)->alphaDash()->unique(ignoreRecord: true)
                     ->helperText(__('Part of the shop link. Letters, numbers and dashes.')),
+                FileUpload::make('logo_path')->label(__('Logo'))->image()->avatar()->disk('public')->directory('sellers')->maxSize(4096)
+                    ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file) => ImageSanitizer::store($file, 'sellers', 800))
+                    ->helperText(__('Use only images you own.')),
                 Tabs::make('bio')->label(__('About the shop'))->tabs([$bio('en', 'English'), $bio('ar', 'العربية'), $bio('kmr', 'Kurdî (Badînî)')]),
             ]),
             Section::make(__('Private contact details'))->schema([
