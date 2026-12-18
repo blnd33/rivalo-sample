@@ -8,8 +8,8 @@ php artisan storage:link
 php artisan db:seed --class=SampleImagesSeeder
 ```
 
-Made so far: the tournament and news covers (AI-generated in Canva) and the two shop logos (drawn
-as vector art, not AI). Product, team, sponsor and player photos are still to make; until then
+Made so far: the tournament and news covers (AI-generated in Canva) the two shop logos and the two
+team badges (drawn as vector art, not AI). Product, sponsor and player photos are still to make; until then
 those records show the RIVALO artwork.
 
 Every file is a JPEG named `<folder>/<key>.jpg`. Use only pictures you made or own: no real people,
