@@ -39,7 +39,7 @@ class SellerPanelProvider extends PanelProvider
             ->profile(isSimple: false)
             ->multiFactorAuthentication(
                 AppAuthentication::make()->brandName('RIVALO Seller Hub')->recoverable(),
-                isRequired: true,
+                isRequired: AdminPanelProvider::requiresMfa(),
             )
             ->brandName('RIVALO Seller Hub')
             ->discoverResources(in: app_path('Filament/Seller/Resources'), for: 'App\Filament\Seller\Resources')

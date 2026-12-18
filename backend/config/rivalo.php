@@ -2,6 +2,13 @@
 
 return [
     /*
+    | Two-step sign-in (authenticator app) for the admin panel and the Seller Hub. Always required
+    | in production, whatever this says. Set RIVALO_REQUIRE_MFA=false only on a developer's own
+    | machine to skip enrolment while trying things out.
+    */
+    'require_staff_mfa' => (bool) env('RIVALO_REQUIRE_MFA', true),
+
+    /*
     | Public support contact shown in the app and policy pages. Must be a monitored inbox.
     */
     'support_email' => env('RIVALO_SUPPORT_EMAIL'),

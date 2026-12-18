@@ -50,7 +50,7 @@ class AdminPanelProvider extends PanelProvider
             ->profile(isSimple: false)
             ->multiFactorAuthentication(
                 AppAuthentication::make()->brandName('RIVALO Admin')->recoverable(),
-                isRequired: true,
+                isRequired: self::requiresMfa(),
             )
             ->brandName('RIVALO Admin')
             ->sidebarCollapsibleOnDesktop()
@@ -90,7 +90,16 @@ class AdminPanelProvider extends PanelProvider
     }
 
     /**
-     * RIVALO look shared by the admin panel and the Seller Hub: navy and lime, dark mode,
+     * Two-step sign-in is required for staff and sellers. Production ignores the switch; on a
+     * developer's machine RIVALO_REQUIRE_MFA=false skips enrolment (config/rivalo.php).
+     */
+    public static function requiresMfa(): bool
+    {
+        return app()->isProduction() || config('rivalo.require_staff_mfa', true);
+    }
+
+    /**
+     * RIVALO look shared by the admin panel and the Seller Hub: black and red, dark mode,
      * system font, and the English / Arabic switch (Arabic switches the panel to right-to-left).
      */
     public static function brand(Panel $panel): Panel

@@ -67,6 +67,8 @@ php artisan rivalo:make-admin you@example.com your_username
 
 You'll be asked for a password, which is never stored in code. At your first admin sign-in you must enroll an authenticator app (Google Authenticator, 1Password, Microsoft Authenticator and so on). Save the recovery codes.
 
+Trying things out on your own machine? Add `RIVALO_REQUIRE_MFA=false` to `.env` and restart `php artisan serve`: `/admin` and `/seller` then sign in with the password only. Production always requires the authenticator app, whatever `.env` says.
+
 ### Background processes (separate terminals)
 
 ```bash
