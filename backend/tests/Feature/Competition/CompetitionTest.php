@@ -10,6 +10,7 @@ use App\Exceptions\DomainRuleException;
 use App\Filament\Pages\TournamentFixtures;
 use App\Filament\Resources\PointsRuleSets\Pages\EditPointsRuleSet;
 use App\Filament\Resources\PointsRuleSets\PointsRuleSetResource;
+use App\Filament\Widgets\NeedsAttention;
 use App\Models\PointsLedgerEntry;
 use App\Models\PointsRuleSet;
 use App\Models\Tournament;
@@ -211,6 +212,24 @@ class CompetitionTest extends TestCase
         $loser = $semi->entryIdInSlot(2);
         $this->assertSame($loser, TournamentMatch::find($semi->loser_next_match_id)->participants()->where('slot', $semi->loser_next_slot)->value('tournament_entry_id'));
         $this->expectRule('already_decided', fn () => $this->results()->submit($semi->fresh(), $p1, ['outcome' => 'normal', 'slot1' => 1, 'slot2' => 0]));
+    }
+
+    public function test_the_dashboard_lists_results_waiting_for_approval_and_open_disputes(): void
+    {
+        $t = $this->draw($this->ready(4));
+        [$first, $second] = $this->readyMatches($t)->take(2)->values()->all();
+        $player = fn (TournamentMatch $m, int $slot) => $m->participants()->where('slot', $slot)->first()->entry->activeMembers()->first()->user;
+
+        $this->results()->submit($first, $player($first, 1), ['outcome' => 'normal', 'slot1' => 5, 'slot2' => 3]);
+        $this->play($second);
+        $this->results()->dispute($second->fresh()->approvedResult, $player($second, 2), 'The score was 2-3, not 2-0');
+
+        // Both queries join matches, which has its own status column (ambiguous on SQLite before).
+        $this->actingAs($this->admin);
+        $items = collect((new NeedsAttention)->items())->keyBy('label');
+        $this->assertSame(1, $items[__('Results waiting for approval')]['count']);
+        $this->assertSame(1, $items[__('Open result disputes')]['count']);
+        $this->assertSame($t->name, $items[__('Results waiting for approval')]['detail']);
     }
 
     public function test_sets_decide_the_winner_and_league_matches_can_be_drawn(): void

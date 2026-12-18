@@ -143,10 +143,11 @@ class NeedsAttention extends Widget
     /** @return iterable<Tournament> tournaments with results this person may approve */
     private function reviewableTournaments(User $user): iterable
     {
-        $ids = MatchResult::where('status', ResultStatus::Submitted->value)
+        // Table-qualified: matches has a status column too, which SQLite refuses to guess.
+        $ids = MatchResult::where('match_results.status', ResultStatus::Submitted->value)
             ->join('matches', 'matches.id', '=', 'match_results.match_id')
             ->pluck('matches.tournament_id')
-            ->merge(ResultDispute::where('status', DisputeStatus::Open->value)->join('matches', 'matches.id', '=', 'result_disputes.match_id')->pluck('matches.tournament_id'))
+            ->merge(ResultDispute::where('result_disputes.status', DisputeStatus::Open->value)->join('matches', 'matches.id', '=', 'result_disputes.match_id')->pluck('matches.tournament_id'))
             ->unique();
         if ($ids->isEmpty()) {
             return [];
