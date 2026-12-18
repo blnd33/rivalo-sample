@@ -8,6 +8,9 @@ php artisan storage:link
 php artisan db:seed --class=SampleImagesSeeder
 ```
 
+Made so far: the tournament and news covers (AI-generated in Canva). Products, logos and player
+photos are still to make; until then those records show the RIVALO artwork.
+
 Every file is a JPEG named `<folder>/<key>.jpg`. Use only pictures you made or own: no real people,
 no real brands, logos or club crests. Every prompt below adds: *no text, no logos, no watermark*.
 
@@ -27,8 +30,8 @@ no real brands, logos or club crests. Every prompt below adds: *no text, no logo
 | `welcome.jpg` | Group of friends with padel rackets, a cue and a football celebrating at a sports venue, warm evening light (used by the English and Arabic welcome articles) |
 | `padel-registration.jpg` | Padel rackets and balls on a bench next to a court |
 | `check-in.jpg` | Venue front desk with a phone showing a QR code being scanned |
-| `nine-ball-waitlist.jpg` | Player chalking a cue beside a pool table, shallow depth of field |
-| `building-your-team.jpg` | Five amateur football players huddling on a pitch |
+| `nine-ball-waitlist.jpg` | For now a copy of the 9-Ball Night cover |
+| `building-your-team.jpg` | For now a copy of the 7v7 League Cup cover |
 
 ## products/ (1:1, about 1200×1200, plain dark background)
 
