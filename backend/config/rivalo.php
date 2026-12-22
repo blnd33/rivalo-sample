@@ -14,6 +14,12 @@ return [
     'support_email' => env('RIVALO_SUPPORT_EMAIL'),
 
     /*
+    | Time zone for website times that belong to no tournament (inbox messages). Tournament times
+    | always use the tournament's own time zone.
+    */
+    'display_timezone' => env('RIVALO_DISPLAY_TIMEZONE', 'Asia/Baghdad'),
+
+    /*
     | Push notifications provider (Milestone 6). "log" writes notifications to the log only.
     | Planned: "fcm" (Firebase Cloud Messaging, which also delivers to iOS via APNs).
     */

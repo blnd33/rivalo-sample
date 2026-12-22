@@ -36,6 +36,7 @@
     $phoneTabs = array_values(array_filter($tabs, fn ($t) => ! ($t['wide_only'] ?? false)));
     $storeOpen = ! $anonymous && \App\Http\Controllers\Site\StoreController::open();
     $bagCount = $storeOpen && $user ? (int) \App\Models\CartItem::where('user_id', $user->id)->sum('quantity') : 0;
+    $unread = $user ? \App\Models\UserNotification::where('user_id', $user->id)->whereNull('read_at')->count() : 0;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $siteLocale === 'kmr' ? 'ku' : $siteLocale }}" dir="{{ $siteDir }}">
@@ -111,6 +112,16 @@
         </nav>
 
         <div class="ms-auto flex items-center gap-1">
+            @if ($user)
+                <a href="{{ route('inbox') }}" class="relative inline-flex size-11 items-center justify-center rounded-full text-text hover:bg-surface-raised"
+                   aria-label="{{ $unread ? trans_choice('{1} Inbox, 1 unread|[2,*] Inbox, :count unread', $unread, ['count' => $unread]) : __('Inbox') }}"
+                   @if (request()->routeIs('inbox')) aria-current="page" @endif>
+                    <x-site.icon name="bell" class="size-6" />
+                    @if ($unread)
+                        <span class="absolute end-1 top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold leading-5 text-on-accent" aria-hidden="true">{{ $unread > 99 ? '99+' : $unread }}</span>
+                    @endif
+                </a>
+            @endif
             @if ($storeOpen)
                 <a href="{{ $user ? route('bag') : route('store.index') }}" class="relative inline-flex size-11 items-center justify-center rounded-full text-text hover:bg-surface-raised"
                    aria-label="{{ $bagCount ? trans_choice('{1} Bag, 1 item|[2,*] Bag, :count items', $bagCount, ['count' => $bagCount]) : ($user ? __('Bag') : __('Store')) }}"

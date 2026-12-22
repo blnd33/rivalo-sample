@@ -30,6 +30,23 @@
                     </div>
                     <x-site.icon name="chevron-right" class="size-5 text-text-3 flip-rtl" />
                 </a>
+                <a href="{{ route('me.tournaments') }}" class="flex items-center gap-3 px-5 py-4 hover:bg-surface-raised">
+                    <x-site.icon name="trophy" class="size-5 text-text-2" />
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate">{{ __('My tournaments') }}</p>
+                        <p class="t-footnote truncate text-text-3">{{ __('Registrations and check-in codes') }}</p>
+                    </div>
+                    <x-site.icon name="chevron-right" class="size-5 text-text-3 flip-rtl" />
+                </a>
+                @php $inboxUnread = \App\Models\UserNotification::where('user_id', $user->id)->whereNull('read_at')->count(); @endphp
+                <a href="{{ route('inbox') }}" class="flex items-center gap-3 px-5 py-4 hover:bg-surface-raised">
+                    <x-site.icon name="bell" class="size-5 text-text-2" />
+                    <p class="min-w-0 flex-1 truncate">{{ __('Inbox') }}</p>
+                    @if ($inboxUnread > 0)
+                        <span class="pill pill-accent">{{ trans_choice(':count unread|:count unread', $inboxUnread, ['count' => $inboxUnread]) }}</span>
+                    @endif
+                    <x-site.icon name="chevron-right" class="size-5 text-text-3 flip-rtl" />
+                </a>
                 @php
                     $teamInvites = $user->teamInvitations()->where('status', \App\Enums\InvitationStatus::Pending->value)->where('expires_at', '>', now())->count()
                         + \App\Models\CaptainTransfer::query()->where('to_user_id', $user->id)->where('status', \App\Enums\CaptainTransferStatus::Pending->value)->count();

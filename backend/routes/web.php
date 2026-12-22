@@ -3,9 +3,11 @@
 use App\Http\Controllers\Site\AccountController;
 use App\Http\Controllers\Site\AuthController;
 use App\Http\Controllers\Site\HomeController;
+use App\Http\Controllers\Site\InboxController;
 use App\Http\Controllers\Site\LanguageController;
 use App\Http\Controllers\Site\MatchController;
 use App\Http\Controllers\Site\MyTeamsController;
+use App\Http\Controllers\Site\MyTournamentsController;
 use App\Http\Controllers\Site\NewsController;
 use App\Http\Controllers\Site\OnboardingController;
 use App\Http\Controllers\Site\OrderController;
@@ -114,6 +116,11 @@ Route::middleware('site')->group(function () {
 
         // Teams (same rules as the app: TeamService and TeamPolicy). Changing a team needs a
         // verified email, as in the app.
+        Route::get('/me/inbox', [InboxController::class, 'index'])->name('inbox');
+        Route::post('/me/inbox/read-all', [InboxController::class, 'readAll'])->middleware('throttle:30,1')->name('inbox.read-all');
+        Route::post('/me/inbox/{id}', [InboxController::class, 'open'])->whereNumber('id')->middleware('throttle:120,1')->name('inbox.open');
+        Route::get('/me/tournaments', [MyTournamentsController::class, 'index'])->name('me.tournaments');
+        Route::get('/me/tournaments/{entry}', [MyTournamentsController::class, 'ticket'])->whereNumber('entry')->name('me.ticket');
         Route::get('/me/teams', [MyTeamsController::class, 'index'])->name('me.teams');
         Route::get('/teams/{team}/manage', [TeamManageController::class, 'show'])->name('teams.manage');
         Route::middleware(['verified', 'throttle:30,1'])->group(function () {

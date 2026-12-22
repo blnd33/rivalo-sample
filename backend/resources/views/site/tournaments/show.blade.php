@@ -87,6 +87,9 @@
                             <p class="t-subhead mt-3 text-text-2">
                                 {{ $fee['is_paid'] ? __('Next: pay :fee in person and check in with staff before check-in closes.', ['fee' => $fee['formatted']]) : __('Next: check in with staff at the venue before check-in closes.') }}
                             </p>
+                            @if (auth()->check() && collect($myEntry['members'])->contains('user_id', auth()->id()))
+                                <a href="{{ route('me.ticket', $myEntry['id']) }}" class="btn btn-primary btn-block mt-4"><x-site.icon name="check-circle" class="size-5" />{{ __('Show check-in code') }}</a>
+                            @endif
                         @elseif ($myEntry['registration_status'] !== 'reserved')
                             <p class="t-subhead mt-3 text-text-2">{{ __('If a place opens up, it goes to the next player on the waitlist. We’ll let you know.') }}</p>
                         @endif
