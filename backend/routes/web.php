@@ -6,6 +6,7 @@ use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\InboxController;
 use App\Http\Controllers\Site\LanguageController;
 use App\Http\Controllers\Site\MatchController;
+use App\Http\Controllers\Site\MatchResultController;
 use App\Http\Controllers\Site\MyTeamsController;
 use App\Http\Controllers\Site\MyTournamentsController;
 use App\Http\Controllers\Site\NewsController;
@@ -116,6 +117,8 @@ Route::middleware('site')->group(function () {
 
         // Teams (same rules as the app: TeamService and TeamPolicy). Changing a team needs a
         // verified email, as in the app.
+        Route::post('/matches/{match}/result', [MatchResultController::class, 'submit'])->whereNumber('match')->middleware('throttle:uploads')->name('matches.result');
+        Route::post('/matches/{match}/dispute', [MatchResultController::class, 'dispute'])->whereNumber('match')->middleware('throttle:uploads')->name('matches.dispute');
         Route::get('/me/inbox', [InboxController::class, 'index'])->name('inbox');
         Route::post('/me/inbox/read-all', [InboxController::class, 'readAll'])->middleware('throttle:30,1')->name('inbox.read-all');
         Route::post('/me/inbox/{id}', [InboxController::class, 'open'])->whereNumber('id')->middleware('throttle:120,1')->name('inbox.open');

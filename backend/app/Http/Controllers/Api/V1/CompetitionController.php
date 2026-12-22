@@ -11,6 +11,7 @@ use App\Models\Season;
 use App\Models\Tournament;
 use App\Models\TournamentMatch;
 use App\Queries\TournamentFixtures;
+use App\Services\EvidenceService;
 use App\Services\PointsService;
 use App\Services\ResultService;
 use Illuminate\Http\JsonResponse;
@@ -55,16 +56,17 @@ class CompetitionController extends Controller
             'sets.*.*' => ['integer', 'min:0', 'max:999'],
             'winner_slot' => ['nullable', Rule::in([1, 2])],
             'note' => ['nullable', 'string', 'max:500'],
+            ...EvidenceService::rules(),
         ]);
-        $this->results->submit($match, $request->user(), $data);
+        $this->results->submit($match, $request->user(), $data, $request->file('photos', []));
 
         return $this->match($request, $match->fresh());
     }
 
     public function dispute(Request $request, MatchResult $result): JsonResponse
     {
-        $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:1000']]);
-        $dispute = $this->results->dispute($result, $request->user(), $data['reason']);
+        $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:1000'], ...EvidenceService::rules()]);
+        $dispute = $this->results->dispute($result, $request->user(), $data['reason'], $request->file('photos', []));
 
         return response()->json(['data' => ['id' => $dispute->id, 'status' => $dispute->status->value]], 201);
     }

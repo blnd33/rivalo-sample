@@ -20,6 +20,12 @@ return [
     'display_timezone' => env('RIVALO_DISPLAY_TIMEZONE', 'Asia/Baghdad'),
 
     /*
+    | Result photos (scoreboards) are private: stored on this disk and shown only through short-lived
+    | signed links. "local" is storage/app/private; in production use a private S3-compatible bucket.
+    */
+    'evidence_disk' => env('RIVALO_EVIDENCE_DISK', 'local'),
+
+    /*
     | Push notifications provider (Milestone 6). "log" writes notifications to the log only.
     | Planned: "fcm" (Firebase Cloud Messaging, which also delivers to iOS via APNs).
     */

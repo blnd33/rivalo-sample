@@ -60,6 +60,22 @@
             @endif
         </x-filament::section>
 
+        @if (auth()->user()->can('reviewResults', $tournament) && $this->pendingResults->isNotEmpty())
+            <x-filament::section>
+                <x-slot name="heading">{{ __('Waiting for review') }}</x-slot>
+                <x-slot name="description">{{ __('Check the photos, then use "Review submitted results".') }}</x-slot>
+                <ul style="display:grid;gap:.5rem">
+                    @foreach ($this->pendingResults as $r)
+                        <li style="padding:.6rem .8rem;border-radius:.6rem;border:1px solid rgba(255,255,255,.12)">
+                            <div style="font-weight:600">{{ $this->matchName($r->match) }} · {{ $r->scoreLine() }}</div>
+                            <div style="font-size:.8rem;opacity:.7">{{ __('by :user', ['user' => '@'.($r->submittedBy?->username ?? '—')]) }} · {{ $r->created_at->diffForHumans() }}@if ($r->note) · {{ $r->note }}@endif</div>
+                            @include('filament.pages.partials.evidence', ['photos' => $r->evidence])
+                        </li>
+                    @endforeach
+                </ul>
+            </x-filament::section>
+        @endif
+
         @if ($this->openDisputes->isNotEmpty())
             <x-filament::section>
                 <x-slot name="heading">{{ __('Open disputes') }}</x-slot>
@@ -69,6 +85,8 @@
                             <div style="font-weight:600">{{ $this->matchName($d->match) }}</div>
                             <div style="font-size:.85rem;opacity:.8">{{ $d->entry?->display_name }} ({{ '@'.$d->raisedBy?->username }}): {{ $d->reason }}</div>
                             <div style="font-size:.8rem;opacity:.6">{{ __('Approved result: :score', ['score' => $d->result->scoreLine()]) }} · {{ $d->created_at->diffForHumans() }}</div>
+                            @include('filament.pages.partials.evidence', ['photos' => $d->evidence, 'label' => __('Photos with the dispute')])
+                            @include('filament.pages.partials.evidence', ['photos' => $d->result->evidence->whereNull('result_dispute_id'), 'label' => __('Photos with the result')])
                         </li>
                     @endforeach
                 </ul>

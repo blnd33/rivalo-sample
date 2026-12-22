@@ -99,6 +99,8 @@
             <x-site.alert tone="warning" class="mt-4">{{ __('Your dispute is being reviewed by a referee.') }}</x-site.alert>
         @endif
 
+        @include('site.matches.partials.result-forms')
+
         @if ($m['scheduled_at'] || $m['location'])
             <dl class="card mt-4 divide-y divide-line">
                 @if ($m['scheduled_at'])

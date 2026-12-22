@@ -102,7 +102,8 @@
 - [x] Leaderboards per discipline, per season or all time; ties share a rank; only active users. Public API exposes names and usernames only.
 - [x] Admin: Competition → Fixtures and results (draw, publish, schedule, enter/review/correct results, disputes, knockout from groups, finalize) and Points tables, in English and Arabic.
 - [x] App: fixtures on the tournament page (bracket with connector lines, league/group tables, matches by round, final standings), match screen (score, submit result with steppers or sets, dispute), real leaderboards with podium and ties, points history, points total on profile.
-- [ ] Not built yet: result evidence uploads (photos), team leaderboards, head-to-head tiebreakers, leaderboard snapshots. Each needs an owner decision or is planned for later.
+- [x] Result photos: players attach up to 3 photos (scoreboard, score sheet) when they send a result or a dispute (API `photos[]`, website match page). Re-encoded, private disk, signed links that expire; only the players in the match and the tournament's staff see them. Referees see them in Fixtures and results ("Waiting for review", open disputes). The phone app does not send photos yet.
+- [ ] Not built yet: team leaderboards, head-to-head tiebreakers, leaderboard snapshots. Each needs an owner decision or is planned for later.
 
 ### M4B
 - [x] Sponsors (admin only; contact details private). A sponsor appears in the app only with display consent (`is_public`) and an active contribution; sponsorship amounts are never sent to the app.

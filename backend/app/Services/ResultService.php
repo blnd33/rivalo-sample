@@ -14,6 +14,7 @@ use App\Models\Tournament;
 use App\Models\TournamentMatch;
 use App\Models\User;
 use App\Support\Audit;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -37,11 +38,25 @@ class ResultService
     public function __construct(
         private readonly FixtureService $fixtures,
         private readonly PointsService $points,
+        private readonly EvidenceService $evidence,
     ) {}
 
-    public function submit(TournamentMatch $match, User $user, array $data): MatchResult
+    /** Runs $work with photos stored first; the photos are removed again if $work fails. */
+    private function withPhotos(array $photos, callable $work): mixed
     {
-        return DB::transaction(function () use ($match, $user, $data) {
+        $stored = $this->evidence->store($photos);
+        try {
+            return $work($stored);
+        } catch (\Throwable $e) {
+            $this->evidence->discard($stored);
+            throw $e;
+        }
+    }
+
+    /** @param  array<UploadedFile>  $photos  optional scoreboard photos (EvidenceService) */
+    public function submit(TournamentMatch $match, User $user, array $data, array $photos = []): MatchResult
+    {
+        return $this->withPhotos($photos, fn (array $stored) => DB::transaction(function () use ($match, $user, $data, $stored) {
             $match = $this->lockMatch($match);
             $tournament = $match->tournament;
             $isStaff = $user->can('manageFixtures', $tournament) || $user->can('reviewResults', $tournament);
@@ -72,10 +87,11 @@ class ResultService
                 'submitted_as' => $isStaff ? 'staff' : 'participant',
                 'note' => $data['note'] ?? null,
             ]);
+            $this->evidence->attach($stored, $match, $user, result: $result);
 
             Audit::record('result.submitted', $tournament, new: [
                 'match_id' => $match->id, 'version' => $result->version, 'outcome' => $outcome->value,
-                'scores' => $scores, 'winner_slot' => $winnerSlot, 'as' => $result->submitted_as,
+                'scores' => $scores, 'winner_slot' => $winnerSlot, 'as' => $result->submitted_as, 'photos' => count($stored),
             ], actorId: $user->id);
 
             if (($data['approve'] ?? false) && $user->can('reviewResults', $tournament)) {
@@ -83,7 +99,7 @@ class ResultService
             }
 
             return $result;
-        });
+        }));
     }
 
     public function approve(MatchResult $result, User $reviewer, ?string $note = null): MatchResult
@@ -194,11 +210,12 @@ class ResultService
         });
     }
 
-    public function dispute(MatchResult $result, User $user, string $reason): ResultDispute
+    /** @param  array<UploadedFile>  $photos  optional photos backing the dispute (EvidenceService) */
+    public function dispute(MatchResult $result, User $user, string $reason, array $photos = []): ResultDispute
     {
         $this->assertNote($reason, 'Explain what is wrong with the result.');
 
-        return DB::transaction(function () use ($result, $user, $reason) {
+        return $this->withPhotos($photos, fn (array $stored) => DB::transaction(function () use ($result, $user, $reason, $stored) {
             $match = $this->lockMatch($result->match);
             $result = MatchResult::whereKey($result->id)->lockForUpdate()->firstOrFail();
             $slot = $match->slotForUser($user);
@@ -225,10 +242,11 @@ class ResultService
                 'reason' => $reason,
                 'status' => DisputeStatus::Open,
             ]);
-            Audit::record('result.disputed', $match->tournament, new: ['match_id' => $match->id, 'dispute_id' => $dispute->id], reason: $reason, actorId: $user->id);
+            $this->evidence->attach($stored, $match, $user, result: $result, dispute: $dispute);
+            Audit::record('result.disputed', $match->tournament, new: ['match_id' => $match->id, 'dispute_id' => $dispute->id, 'photos' => count($stored)], reason: $reason, actorId: $user->id);
 
             return $dispute;
-        });
+        }));
     }
 
     /** Reject a dispute, or uphold it with the corrected result. */

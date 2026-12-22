@@ -7,6 +7,7 @@ use App\Enums\MatchStatus;
 use App\Enums\RegistrationStatus;
 use App\Enums\ResultStatus;
 use App\Enums\StageStatus;
+use App\Models\ResultEvidence;
 use App\Models\Stage;
 use App\Models\Tournament;
 use App\Models\TournamentEntryMember;
@@ -172,9 +173,20 @@ final class TournamentFixtures
             $json['dispute_window_hours'] = $window;
             $json['tournament'] = ['slug' => $m->tournament->slug, 'name' => $m->tournament->name];
             $json['open_dispute'] = $result && $mySlot ? $result->disputes()->where('status', DisputeStatus::Open->value)->exists() : false;
+            // Result photos are private: only players in this match and the tournament's staff see them.
+            $json['photos'] = ($mySlot || $isStaff) ? [
+                'pending' => $pending ? $this->photoUrls($pending->evidence()->get()) : [],
+                'result' => $result ? $this->photoUrls($result->evidence()->whereNull('result_dispute_id')->get()) : [],
+            ] : null;
         }
 
         return $json;
+    }
+
+    /** @return list<string> */
+    private function photoUrls($evidence): array
+    {
+        return $evidence->map(fn (ResultEvidence $e) => $e->temporaryUrl())->values()->all();
     }
 
     /** @return list<int> */

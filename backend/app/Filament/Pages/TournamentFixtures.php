@@ -120,7 +120,7 @@ class TournamentFixtures extends Page
     public function pendingResults(): Collection
     {
         return $this->tournament
-            ? MatchResult::with(['match.participants.entry', 'submittedBy'])->where('status', ResultStatus::Submitted->value)
+            ? MatchResult::with(['match.participants.entry', 'submittedBy', 'evidence'])->where('status', ResultStatus::Submitted->value)
                 ->whereHas('match', fn ($q) => $q->where('tournament_id', $this->tournament->id))->get()
             : collect();
     }
@@ -130,7 +130,7 @@ class TournamentFixtures extends Page
     public function openDisputes(): Collection
     {
         return $this->tournament
-            ? ResultDispute::with(['match.participants.entry', 'result', 'raisedBy', 'entry'])->where('status', DisputeStatus::Open->value)
+            ? ResultDispute::with(['match.participants.entry', 'result', 'raisedBy', 'entry', 'evidence', 'result.evidence'])->where('status', DisputeStatus::Open->value)
                 ->whereHas('match', fn ($q) => $q->where('tournament_id', $this->tournament->id))->get()
             : collect();
     }

@@ -47,6 +47,11 @@ class MatchResult extends Model
         return $this->hasMany(ResultDispute::class);
     }
 
+    public function evidence(): HasMany
+    {
+        return $this->hasMany(ResultEvidence::class);
+    }
+
     public function isDraw(): bool
     {
         return $this->winner_slot === null && $this->outcome !== MatchOutcome::Cancelled;
