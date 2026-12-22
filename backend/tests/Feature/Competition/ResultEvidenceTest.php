@@ -6,6 +6,7 @@ use App\Enums\MatchStatus;
 use App\Enums\RoleName;
 use App\Enums\StaffRole;
 use App\Enums\TournamentStatus;
+use App\Filament\Pages\TournamentFixtures;
 use App\Models\AuditLog;
 use App\Models\MatchResult;
 use App\Models\ResultEvidence;
@@ -20,6 +21,7 @@ use App\Services\VenueService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /** Result photos: attached when players send a result or a dispute; private to the match. */
@@ -168,5 +170,16 @@ class ResultEvidenceTest extends TestCase
         $this->assertNotNull($e->result_dispute_id);
         $this->assertSame($match->fresh()->approvedResult->id, $e->match_result_id);
         $this->get(route('matches.show', $match))->assertSee('Your dispute is being reviewed by a referee.');
+    }
+
+    public function test_referees_see_the_photos_in_fixtures_and_results(): void
+    {
+        $match = $this->readyMatch();
+        app(ResultService::class)->submit($match, $this->players[0], ['outcome' => 'normal', 'slot1' => 2, 'slot2' => 0], [$this->photo()]);
+
+        $this->actingAs($this->referee);
+        Livewire::test(TournamentFixtures::class, ['tournamentId' => $match->tournament_id])
+            ->assertSee('Waiting for review')
+            ->assertSee('alt="Result photo 1"', false);
     }
 }
