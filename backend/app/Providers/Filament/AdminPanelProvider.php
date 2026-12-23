@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Enums\AdminNavigationGroup;
+use App\Filament\Pages\Auth\AdminLogin;
 use App\Filament\Widgets\NeedsAttention;
 use App\Filament\Widgets\PlatformOverview;
 use App\Filament\Widgets\PlayersPerSportChart;
@@ -48,7 +49,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(AdminLogin::class)
             ->passwordReset()
             ->profile(isSimple: false)
             ->multiFactorAuthentication(
