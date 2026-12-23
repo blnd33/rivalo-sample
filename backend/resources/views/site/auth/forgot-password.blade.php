@@ -6,7 +6,7 @@
             <button type="submit" class="btn btn-primary btn-block">{{ __('Send reset link') }}</button>
         </form>
         <p class="t-callout mt-8 text-center">
-            <a href="{{ route('login') }}" class="font-semibold text-accent hover:underline">{{ __('Back to sign in') }}</a>
+            <a href="{{ route('login') }}" class="font-semibold text-tint hover:underline">{{ __('Back to sign in') }}</a>
         </p>
     </x-site.auth-card>
 </x-site.layout>

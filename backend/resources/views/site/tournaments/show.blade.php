@@ -27,6 +27,21 @@
         [__('Starts'), $t['starts_at']],
         [__('Ends'), $t['ends_at']],
     ], fn ($row) => $row[1]);
+
+    // Phones keep the next step in a frosted bar at the bottom (the same action as the registration panel).
+    $cta = null;
+    if ($myEntry) {
+        if ($myEntry['registration_status'] === 'reserved' && ! $myEntry['checked_in_at'] && ! $finished && auth()->check() && collect($myEntry['members'])->contains('user_id', auth()->id())) {
+            $cta = ['label' => __('Show check-in code'), 'href' => route('me.ticket', $myEntry['id']), 'title' => __('Your registration'), 'sub' => SiteFormat::entryStatus($myEntry['registration_status'], $myEntry['waitlist_position'])['label']];
+        }
+    } elseif ($t['registration_is_open']) {
+        $sub = $cap['places_left'] > 0 ? SiteFormat::placesLeft($cap['places_left']) : __('Full. New registrations join the waitlist.');
+        $href = ! $user ? route('register', ['return' => $returnPath])
+            : (! $user->hasVerifiedEmail() ? route('verification.notice') : route('tournaments.register', $t['slug']));
+        $cta = ['label' => $cap['places_left'] > 0 ? __('Register') : __('Join waitlist'), 'href' => $href, 'title' => $fee['is_paid'] ? $fee['formatted'] : __('Free'), 'sub' => $sub];
+    } elseif ($finished && $hasFixtures) {
+        $cta = ['label' => __('See results'), 'href' => route('tournaments.fixtures', $t['slug']), 'title' => $t['status'] === 'cancelled' ? __('This tournament was cancelled.') : __('This tournament has finished.'), 'sub' => null];
+    }
 @endphp
 <x-site.layout :title="$t['name']" :description="$description" :image="$t['cover_url']" :image-alt="$t['name']" type="article">
     <div class="page py-6 sm:py-8">
@@ -39,25 +54,25 @@
         @endif
 
         {{-- Key facts --}}
-        <dl class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div class="card p-4">
+        <dl class="mt-5 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+            <div class="card rounded-[16px] px-4 py-3">
                 <dt class="t-footnote text-text-3">{{ __('Starts') }}</dt>
-                <dd class="t-headline mt-1">{{ $starts ?? __('To be announced') }}</dd>
+                <dd class="t-headline mt-0.5">{{ $starts ?? __('To be announced') }}</dd>
             </div>
-            <div class="card p-4">
+            <div class="card rounded-[16px] px-4 py-3">
                 <dt class="t-footnote text-text-3">{{ __('Entry') }}</dt>
-                <dd @class(['t-headline mt-1', 'text-success' => ! $fee['is_paid']])>{{ $fee['is_paid'] ? __(':fee · paid in person', ['fee' => $fee['formatted']]) : __('Free') }}</dd>
+                <dd @class(['t-headline mt-0.5', 'text-success' => ! $fee['is_paid']])>{{ $fee['is_paid'] ? __(':fee · paid in person', ['fee' => $fee['formatted']]) : __('Free') }}</dd>
             </div>
-            <div class="card p-4">
+            <div class="card rounded-[16px] px-4 py-3">
                 <dt class="t-footnote text-text-3">{{ __('Entrants') }}</dt>
-                <dd class="t-headline mt-1">{{ __(':reserved of :max places taken', ['reserved' => $cap['reserved'], 'max' => $cap['max_entrants']]) }}</dd>
+                <dd class="t-headline mt-0.5">{{ __(':reserved of :max places taken', ['reserved' => $cap['reserved'], 'max' => $cap['max_entrants']]) }}</dd>
                 @if ($cap['waitlisted'] > 0)
                     <dd class="t-footnote mt-0.5 text-text-2">{{ __(':count on waitlist', ['count' => $cap['waitlisted']]) }}</dd>
                 @endif
             </div>
-            <div class="card p-4">
+            <div class="card rounded-[16px] px-4 py-3">
                 <dt class="t-footnote text-text-3">{{ __('Format') }}</dt>
-                <dd class="t-headline mt-1">{{ SiteFormat::format($t['format']) }}</dd>
+                <dd class="t-headline mt-0.5">{{ SiteFormat::format($t['format']) }}</dd>
                 <dd class="t-footnote mt-0.5 text-text-2">{{ SiteFormat::registrationType($t['registration_type']) }}</dd>
             </div>
         </dl>
@@ -65,7 +80,7 @@
         <div class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
             {{-- Registration panel: first on phones, beside the details on wide screens. --}}
             <aside class="lg:sticky lg:top-24 lg:order-2" aria-labelledby="registration-title">
-                <section class="card p-5">
+                <section class="card rounded-[20px] p-5">
                     <h2 id="registration-title" class="t-title3">{{ $myEntry ? __('Your registration') : __('Registration') }}</h2>
 
                     @error('registration')
@@ -96,7 +111,7 @@
 
                         @if ($canCancel)
                             {{-- Two steps, no JavaScript needed: open, then confirm. --}}
-                            <details class="group mt-5 border-t border-line pt-4">
+                            <details class="group mt-5 border-t border-separator pt-4">
                                 <summary class="btn btn-ghost btn-compact -ms-2 cursor-pointer list-none text-error [&::-webkit-details-marker]:hidden">{{ __('Cancel registration') }}</summary>
                                 <form method="POST" action="{{ route('entries.cancel', $myEntry['id']) }}" class="mt-3">
                                     @csrf
@@ -144,11 +159,6 @@
                         <p class="t-footnote mt-4 flex gap-2 text-text-2"><x-site.icon name="info" class="mt-0.5 size-4 shrink-0" />{{ __('Entry fees are paid in person at the venue to authorized staff. There is no online payment.') }}</p>
                     @endif
 
-                    <div class="mt-5 border-t border-line pt-4">
-                        <button type="button" hidden class="btn btn-ghost btn-compact -ms-2" data-share data-share-title="{{ $t['name'] }}" data-share-url="{{ route('tournaments.show', $t['slug']) }}" data-share-done="{{ __('Link copied') }}">
-                            <x-site.icon name="share" class="size-5" /><span data-share-label>{{ __('Share') }}</span>
-                        </button>
-                    </div>
                 </section>
             </aside>
 
@@ -167,9 +177,9 @@
                 @if ($schedule)
                     <section aria-labelledby="schedule">
                         <h2 id="schedule" class="t-title2 mb-3">{{ __('Schedule') }}</h2>
-                        <dl class="card divide-y divide-line">
+                        <dl class="group-list">
                             @foreach ($schedule as [$label, $iso])
-                                <div class="flex items-center justify-between gap-4 px-4 py-3">
+                                <div class="list-row justify-between gap-4">
                                     <dt class="text-text-2">{{ $label }}</dt>
                                     <dd class="text-end font-semibold">{{ SiteFormat::dateTime($iso, $tz) }}</dd>
                                 </div>
@@ -181,8 +191,8 @@
                 @if ($t['venue_name'] || $t['venue_address'] || $t['city'] || $t['online_region'])
                     <section aria-labelledby="venue">
                         <h2 id="venue" class="t-title2 mb-3">{{ $t['online_region'] && ! $t['venue_name'] ? __('Online region') : __('Venue') }}</h2>
-                        <div class="card flex items-start gap-4 p-4">
-                            <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-raised text-accent">
+                        <div class="card flex items-start gap-4 rounded-[14px] p-4">
+                            <span class="icon-tile tile-red size-10 rounded-[10px]">
                                 <x-site.icon :name="$t['online_region'] && ! $t['venue_name'] ? 'globe' : 'map-pin'" class="size-5" />
                             </span>
                             <div class="min-w-0 flex-1">
@@ -192,7 +202,7 @@
                                 @if ($t['online_region'] && $t['venue_name'])<p class="t-subhead text-text-2">{{ __('Online region') }}: {{ $t['online_region'] }}</p>@endif
                                 @if ($mapsQuery && $t['venue_name'])
                                     <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($mapsQuery) }}" target="_blank" rel="noopener noreferrer"
-                                       class="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-accent hover:underline">
+                                       class="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-tint hover:underline">
                                         {{ __('Open in Maps') }}<x-site.icon name="external" class="size-4" />
                                     </a>
                                 @endif
@@ -211,13 +221,13 @@
                     <section aria-labelledby="prizes">
                         <h2 id="prizes" class="t-title2 mb-3">{{ __('Prizes') }}</h2>
                         @if (count($t['prizes']))
-                            <ol class="card divide-y divide-line">
+                            <ol class="group-list">
                                 @foreach ($t['prizes'] as $prize)
                                     @php $label = SiteFormat::prizeLabel($prize['label']); @endphp
-                                    <li class="flex items-center gap-4 px-4 py-3">
+                                    <li class="list-row gap-4">
                                         <span @class(['inline-flex size-10 shrink-0 items-center justify-center rounded-full font-bold',
                                             'bg-gold/15 text-gold' => $prize['place'] === 1, 'bg-silver/15 text-silver' => $prize['place'] === 2,
-                                            'bg-bronze/15 text-bronze' => $prize['place'] === 3, 'bg-surface-raised text-text-2' => $prize['place'] > 3])
+                                            'bg-bronze/15 text-bronze' => $prize['place'] === 3, 'bg-fill text-text-2' => $prize['place'] > 3])
                                               aria-label="{{ __('Place :place', ['place' => $prize['place']]) }}">{{ $prize['place'] }}</span>
                                         <div class="min-w-0 flex-1">
                                             <p class="font-semibold">{{ $prize['title'] ?: __('Place :place', ['place' => $prize['place']]) }}</p>
@@ -251,7 +261,7 @@
                                         @if ($sponsor['logo_url'])
                                             <img src="{{ $sponsor['logo_url'] }}" alt="" loading="lazy" class="h-12 w-auto max-w-full object-contain">
                                         @else
-                                            <span class="inline-flex size-12 items-center justify-center rounded-full bg-surface-raised text-lg font-bold text-text-2">{{ preg_match('/[\p{L}\p{N}]/u', $sponsor['name'], $initial) ? mb_strtoupper($initial[0]) : '·' }}</span>
+                                            <span class="inline-flex size-12 items-center justify-center rounded-full bg-fill text-lg font-bold text-text-2">{{ preg_match('/[\p{L}\p{N}]/u', $sponsor['name'], $initial) ? mb_strtoupper($initial[0]) : '·' }}</span>
                                         @endif
                                         <span class="t-subhead font-semibold">{{ $sponsor['name'] }}</span>
                                         @if ($sponsor['is_sample_data'])<span class="pill pill-warning">{{ __('Sample') }}</span>@endif
@@ -264,14 +274,14 @@
 
                 <section aria-labelledby="rules">
                     <h2 id="rules" class="t-title2 mb-3">{{ __('Rules') }}</h2>
-                    <ul class="card divide-y divide-line">
-                        <li class="flex gap-3 px-4 py-3"><x-site.icon name="bracket" class="mt-0.5 size-5 shrink-0 text-text-2" />{{ SiteFormat::format($t['format']) }} · {{ SiteFormat::registrationType($t['registration_type']) }}</li>
+                    <ul class="group-list">
+                        <li class="list-row items-start gap-3"><x-site.icon name="bracket" class="mt-0.5 size-5 shrink-0 text-text-2" />{{ SiteFormat::format($t['format']) }} · {{ SiteFormat::registrationType($t['registration_type']) }}</li>
                         @if ($t['registration_type'] === 'team')
-                            <li class="flex gap-3 px-4 py-3"><x-site.icon name="users" class="mt-0.5 size-5 shrink-0 text-text-2" />{{ __(':min–:max players, up to :subs substitutes', ['min' => $t['roster']['min'], 'max' => $t['roster']['max'], 'subs' => $t['roster']['substitutes_max'] ?? 0]) }}</li>
+                            <li class="list-row items-start gap-3"><x-site.icon name="users" class="mt-0.5 size-5 shrink-0 text-text-2" />{{ __(':min–:max players, up to :subs substitutes', ['min' => $t['roster']['min'], 'max' => $t['roster']['max'], 'subs' => $t['roster']['substitutes_max'] ?? 0]) }}</li>
                         @endif
-                        <li class="flex gap-3 px-4 py-3"><x-site.icon name="rankings" class="mt-0.5 size-5 shrink-0 text-text-2" />{{ $t['ranking_eligible'] ? __('Counts toward rankings once points rules are published') : __('Does not count toward rankings') }}</li>
+                        <li class="list-row items-start gap-3"><x-site.icon name="rankings" class="mt-0.5 size-5 shrink-0 text-text-2" />{{ $t['ranking_eligible'] ? __('Counts toward rankings once points rules are published') : __('Does not count toward rankings') }}</li>
                         @if ($t['season'])
-                            <li class="flex gap-3 px-4 py-3"><x-site.icon name="calendar" class="mt-0.5 size-5 shrink-0 text-text-2" />{{ __('Season') }}: {{ $t['season']['name'] }}</li>
+                            <li class="list-row items-start gap-3"><x-site.icon name="calendar" class="mt-0.5 size-5 shrink-0 text-text-2" />{{ __('Season') }}: {{ $t['season']['name'] }}</li>
                         @endif
                     </ul>
                     @if ($t['rules'])
@@ -289,9 +299,9 @@
                     <x-site.section-header :title="__('Entrants')" :subtitle="__(':reserved of :max places taken', ['reserved' => $cap['reserved'], 'max' => $cap['max_entrants']])" />
                     @if ($reserved || $waitlist)
                         @if ($reserved)
-                            <ol class="card grid divide-y divide-line sm:grid-cols-2 sm:divide-y-0">
+                            <ol class="card grid divide-y divide-separator rounded-[14px] sm:grid-cols-2 sm:divide-y-0">
                                 @foreach ($reserved as $i => $e)
-                                    <li class="flex min-h-12 items-center gap-3 px-4 py-2 sm:border-b sm:border-line">
+                                    <li class="flex min-h-12 items-center gap-3 px-4 py-2 sm:border-b sm:border-separator">
                                         <span class="w-6 text-end text-[13px] font-semibold text-text-3">{{ $i + 1 }}</span>
                                         <span class="truncate font-medium">{{ $e['name'] }}</span>
                                     </li>
@@ -300,9 +310,9 @@
                         @endif
                         @if ($waitlist)
                             <h3 class="t-headline mb-2 mt-6">{{ __('Waitlist') }}</h3>
-                            <ol class="card divide-y divide-line">
+                            <ol class="group-list">
                                 @foreach ($waitlist as $e)
-                                    <li class="flex min-h-12 items-center gap-3 px-4 py-2">
+                                    <li class="list-row min-h-12 py-2">
                                         <span class="w-6 text-end text-[13px] font-semibold text-text-3">#{{ $e['waitlist_position'] }}</span>
                                         <span class="truncate font-medium">{{ $e['name'] }}</span>
                                     </li>
@@ -315,5 +325,18 @@
                 </section>
             </div>
         </div>
+
+        @if ($cta)
+            <div class="h-24 lg:hidden" aria-hidden="true"></div>
+            <div class="frosted hairline-t fixed inset-x-0 bottom-[calc(50px+env(safe-area-inset-bottom))] z-30 md:bottom-0 md:pb-[env(safe-area-inset-bottom)] lg:hidden">
+                <div class="page flex items-center gap-4 py-3">
+                    <div class="min-w-0 flex-1">
+                        <p class="t-headline truncate">{{ $cta['title'] }}</p>
+                        @if ($cta['sub'])<p class="t-footnote truncate text-text-2">{{ $cta['sub'] }}</p>@endif
+                    </div>
+                    <a href="{{ $cta['href'] }}" class="btn btn-primary btn-pill min-h-12 shrink-0 px-7">{{ $cta['label'] }}</a>
+                </div>
+            </div>
+        @endif
     </div>
 </x-site.layout>

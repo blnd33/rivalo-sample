@@ -13,22 +13,22 @@
 <x-site.layout :title="$title" :description="__('Jerseys, equipment and accessories from RIVALO and local sports shops. Pick up or get it delivered, and pay in cash.')"
     :noindex="$page->currentPage() > 1">
     <div class="page py-6 sm:py-10">
-        <header class="mb-6">
-            <h1 class="t-title1">{{ __('Store') }}</h1>
-            <p class="t-subhead mt-2 text-text-2">{{ __('From RIVALO and local sports shops. Pick up or get it delivered, and pay in cash when you receive it.') }}</p>
+        <header class="mb-5">
+            <h1 class="t-large-title md:text-[44px] md:leading-[1.05]">{{ __('Store') }}</h1>
+            <p class="t-subhead mt-1 max-w-2xl text-text-2">{{ __('From RIVALO and local sports shops. Pick up or get it delivered, and pay in cash when you receive it.') }}</p>
         </header>
 
         @if (count($shops))
             <section aria-labelledby="shops-title" class="mb-8">
-                <h2 id="shops-title" class="t-title3 mb-3">{{ __('Shops') }}</h2>
+                <h2 id="shops-title" class="t-title2 mb-3">{{ __('Shops') }}</h2>
                 <ul class="rail -mx-4 flex scroll-px-4 gap-3 overflow-x-auto px-4 sm:mx-0 sm:scroll-px-0 sm:px-0">
                     @foreach ($shops as $s)
-                        <li class="w-60 shrink-0">
-                            <a href="{{ route('store.shop', $s['slug']) }}" class="card flex h-full items-center gap-3 p-3 hover:border-line-strong">
+                        <li class="w-64 shrink-0">
+                            <a href="{{ route('store.shop', $s['slug']) }}" class="card card-link flex h-full items-center gap-3 rounded-[18px] p-3">
                                 @if ($s['logo_url'])
                                     <img src="{{ $s['logo_url'] }}" alt="" class="size-12 shrink-0 rounded-full object-cover" loading="lazy">
                                 @else
-                                    <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-raised text-text-2"><x-site.icon name="bag" class="size-6" /></span>
+                                    <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-fill text-text-2"><x-site.icon name="bag" class="size-6" /></span>
                                 @endif
                                 <span class="min-w-0">
                                     <span class="t-callout block truncate font-semibold">{{ $s['name'] }}</span>
@@ -59,7 +59,7 @@
         </div>
 
         @if (count($products))
-            <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            <ul class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
                 @foreach ($products as $p)
                     <li class="flex"><x-site.product-card :p="$p" class="w-full" /></li>
                 @endforeach
@@ -75,8 +75,8 @@
         @endif
 
         @if (\App\Services\SellerService::marketplaceOpen())
-            <a href="{{ route('sell') }}" class="card mt-10 flex items-center gap-4 p-5 hover:border-line-strong">
-                <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-raised text-accent"><x-site.icon name="bag" class="size-6" /></span>
+            <a href="{{ route('sell') }}" class="card card-link mt-10 flex items-center gap-4 rounded-[20px] p-5">
+                <span class="icon-tile tile-purple size-12 rounded-[12px]"><x-site.icon name="bag" class="!size-6" /></span>
                 <span class="min-w-0 flex-1">
                     <span class="t-headline block">{{ __('Own a sports shop?') }}</span>
                     <span class="t-subhead block text-text-2">{{ __('Sell on RIVALO. Customers order on the website or on your WhatsApp.') }}</span>

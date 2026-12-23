@@ -23,7 +23,7 @@
     <ol>
         @foreach ($m['slots'] as $side)
             @php $winner = $side['is_winner']; $mine = $m['my_slot'] === $side['slot']; @endphp
-            <li @class(['flex min-h-11 items-center gap-3 px-3 py-2', 'border-t border-line' => $side['slot'] === 2, 'bg-accent/10' => $mine])>
+            <li @class(['flex min-h-11 items-center gap-3 px-3 py-2', 'border-t border-separator' => $side['slot'] === 2, 'bg-accent/10' => $mine])>
                 <span @class(['min-w-0 flex-1 truncate', 'font-bold text-text' => $winner, 'text-text-2' => $result && ! $winner && ! ($result['is_draw'] ?? false), 'italic text-text-3' => ! $side['name']])>
                     {{ $side['name'] ?? ($isBye ? __('Bye') : __('To be decided')) }}
                     @if ($mine)<span class="sr-only">({{ __('You') }})</span>@endif
@@ -36,7 +36,7 @@
         @endforeach
     </ol>
     @if ($outcome || $m['scheduled_at'] || $m['location'] || ($m['pending_submission'] ?? null))
-        <footer class="t-footnote flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line bg-surface-sunken px-3 py-2 text-text-2">
+        <footer class="t-footnote flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-separator bg-surface-sunken px-3 py-2 text-text-2">
             @if ($outcome)<span class="font-semibold text-warning">{{ $outcome }}</span>@endif
             @if (! $result && $m['scheduled_at'])
                 <span class="inline-flex items-center gap-1"><x-site.icon name="clock" class="size-3.5" />{{ SiteFormat::dateTime($m['scheduled_at'], $tz) }}</span>

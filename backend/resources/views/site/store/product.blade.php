@@ -12,8 +12,8 @@
 <x-site.layout :title="$p['name']" :description="$p['description'] ? \Illuminate\Support\Str::limit($p['description'], 180) : __(':product from :shop on RIVALO.', ['product' => $p['name'], 'shop' => $from])"
     :image="$images[0]['url'] ?? null" type="product" :back="route('store.index')">
     <div class="page py-6 sm:py-10">
-        <a href="{{ route('store.index') }}" class="t-subhead -ms-2 mb-3 hidden min-h-11 items-center gap-1 rounded-full px-2 font-semibold text-text-2 hover:text-text md:inline-flex">
-            <x-site.icon name="chevron-left" class="size-4 flip-rtl" />{{ __('Store') }}
+        <a href="{{ route('store.index') }}" class="-ms-2 mb-2 hidden min-h-11 items-center gap-0.5 rounded-full px-2 text-[17px] text-tint hover:opacity-80 md:inline-flex">
+            <x-site.icon name="chevron-left" class="size-5 flip-rtl" stroke-width="2.2" />{{ __('Store') }}
         </a>
 
         <div class="grid gap-8 md:grid-cols-2 md:gap-10">
@@ -23,12 +23,12 @@
                     <ul class="rail -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0" aria-label="{{ __('Photos') }}">
                         @foreach ($images as $i => $img)
                             <li class="w-[85%] shrink-0 snap-center md:w-auto {{ $i === 0 ? 'md:col-span-2' : '' }}">
-                                <img src="{{ $img['url'] }}" alt="{{ $img['alt'] ?? ($i === 0 ? $p['name'] : '') }}" class="aspect-square w-full rounded-[var(--radius-lg)] bg-surface-raised object-cover" @if ($i > 0) loading="lazy" @endif>
+                                <img src="{{ $img['url'] }}" alt="{{ $img['alt'] ?? ($i === 0 ? $p['name'] : '') }}" class="aspect-square w-full rounded-[var(--radius-lg)] bg-fill object-cover" @if ($i > 0) loading="lazy" @endif>
                             </li>
                         @endforeach
                     </ul>
                 @else
-                    <div class="flex aspect-square items-center justify-center rounded-[var(--radius-lg)] bg-surface-raised text-text-3"><x-site.icon name="bag" class="size-16" /></div>
+                    <div class="flex aspect-square items-center justify-center rounded-[var(--radius-lg)] bg-fill text-text-3"><x-site.icon name="bag" class="size-16" /></div>
                 @endif
             </div>
 
@@ -57,7 +57,7 @@
                             <div class="flex flex-wrap gap-2">
                                 @foreach ($p['variants'] as $v)
                                     @php $out = $v['availability'] === 'sold_out'; @endphp
-                                    <label class="chip cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent has-[:checked]:text-on-accent has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-40 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
+                                    <label class="chip cursor-pointer has-[:checked]:bg-white has-[:checked]:text-black has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-40 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
                                         <input type="radio" name="variant" value="{{ $v['id'] }}" class="sr-only" required @checked((string) $selected === (string) $v['id']) @disabled($out)>
                                         {{ $v['label'] }}
                                         @if ($v['price_minor'] !== $p['price_minor']) · {{ Money::format($v['price_minor'], $p['currency']) }}@endif

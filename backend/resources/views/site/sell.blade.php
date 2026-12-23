@@ -12,7 +12,7 @@
     <div class="page py-6 sm:py-10">
         <div class="grid gap-10 lg:grid-cols-[1fr_420px]">
             <div class="min-w-0">
-                <h1 class="t-title1">{{ __('Sell on RIVALO') }}</h1>
+                <h1 class="t-large-title">{{ __('Sell on RIVALO') }}</h1>
                 <p class="t-body mt-3 max-w-2xl text-text-2">{{ __('Put your sports shop in front of RIVALO players. Customers order on the website or on your WhatsApp, and you hand over the order and keep the cash.') }}</p>
                 {{-- Phones: the form is below the explanation, so offer a jump to it. --}}
                 <a href="#apply" class="btn btn-primary btn-block mt-5 lg:hidden">
@@ -21,14 +21,14 @@
 
                 <section aria-labelledby="how-title" class="mt-8">
                     <h2 id="how-title" class="t-title3 mb-3">{{ __('How it works') }}</h2>
-                    <ol class="card divide-y divide-line">
+                    <ol class="card divide-y divide-separator">
                         @foreach ([
                             ['bag', __('List your products'), __('Add photos, sizes, prices and stock in the Seller Hub. RIVALO checks each product before it goes on sale.')],
                             ['bell', __('Customers order'), __('They order on the RIVALO website or app, or send the order to your WhatsApp. Every order gets a RIVALO order number.')],
                             ['map-pin', __('You hand it over'), __('Customers pick up at your shop or you deliver in your area. They pay you in cash, and you mark the order done in the Seller Hub.')],
                         ] as $i => [$icon, $title, $body])
                             <li class="flex items-start gap-4 px-5 py-4">
-                                <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-raised text-accent"><x-site.icon :name="$icon" class="size-5" /></span>
+                                <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-fill text-tint"><x-site.icon :name="$icon" class="size-5" /></span>
                                 <span class="min-w-0">
                                     <span class="t-headline block">{{ $i + 1 }}. {{ $title }}</span>
                                     <span class="t-subhead mt-1 block text-text-2">{{ $body }}</span>
@@ -43,7 +43,7 @@
                     <div class="card space-y-3 p-5">
                         <p class="t-callout flex gap-3"><x-site.icon name="calendar" class="mt-0.5 size-5 shrink-0 text-text-2" /><span><strong class="font-semibold">{{ __('A monthly subscription') }}</strong> <span class="text-text-2">{{ __('for having your shop on RIVALO.') }}</span></span></p>
                         <p class="t-callout flex gap-3"><x-site.icon name="star" class="mt-0.5 size-5 shrink-0 text-text-2" /><span><strong class="font-semibold">{{ __('A commission on each sale') }}</strong> <span class="text-text-2">{{ __('counted when you mark an order handed over.') }}</span></span></p>
-                        <p class="t-footnote border-t border-line pt-3 text-text-2">{{ __('The amounts are agreed with you before your shop opens. Your statement in the Seller Hub shows what you owe RIVALO at any time.') }}</p>
+                        <p class="t-footnote border-t border-separator pt-3 text-text-2">{{ __('The amounts are agreed with you before your shop opens. Your statement in the Seller Hub shows what you owe RIVALO at any time.') }}</p>
                     </div>
                 </section>
 
@@ -51,7 +51,7 @@
                     <h2 id="privacy-title" class="t-title3 mb-3">{{ __('Customer details') }}</h2>
                     <p class="t-subhead max-w-2xl text-text-2">{{ __('When a customer orders from you, they agree that you receive their name, phone number and address. Use them only to hand over that order.') }}</p>
                     @if ($sellerTerms)
-                        <a href="{{ route('legal.show', \App\Models\Page::SELLER_TERMS) }}" class="t-subhead mt-3 inline-flex min-h-11 items-center gap-1 font-semibold text-accent underline">{{ __('Read the terms for selling on RIVALO') }}</a>
+                        <a href="{{ route('legal.show', \App\Models\Page::SELLER_TERMS) }}" class="t-subhead mt-3 inline-flex min-h-11 items-center gap-1 font-semibold text-tint underline">{{ __('Read the terms for selling on RIVALO') }}</a>
                     @endif
                 </section>
             </div>
@@ -135,7 +135,7 @@
                             <legend class="field-label mb-2">{{ __('What would you sell?') }}</legend>
                             <div class="flex flex-wrap gap-2">
                                 @foreach ($categories as $c)
-                                    <label class="chip cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent has-[:checked]:text-on-accent has-[:focus-visible]:outline-2">
+                                    <label class="chip cursor-pointer has-[:checked]:bg-white has-[:checked]:text-black has-[:focus-visible]:outline-2">
                                         <input type="checkbox" name="categories[]" value="{{ $c }}" class="sr-only" @checked(in_array($c, $chosen, true))>
                                         {{ $labels[$c] ?? $c }}
                                     </label>
@@ -157,7 +157,7 @@
                         </div>
                         <x-site.field name="link" :label="__('Instagram, Facebook or website (optional)')" maxlength="255" autocomplete="url" />
                         <label class="flex cursor-pointer items-start gap-3">
-                            <input type="checkbox" name="terms" value="1" required class="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]" @checked(old('terms'))>
+                            <input type="checkbox" name="terms" value="1" required class="mt-0.5 size-5 shrink-0 accent-[var(--color-tint)]" @checked(old('terms'))>
                             <span class="t-subhead">{{ __('I understand that RIVALO charges a monthly subscription and a commission on each sale, and that I use customers\' details only to hand over their orders.') }}</span>
                         </label>
                         @error('terms')

@@ -4,13 +4,13 @@
 @endphp
 <x-site.layout :title="__('My orders')" :noindex="true">
     <div class="page max-w-3xl py-6 sm:py-10">
-        <h1 class="t-title1">{{ __('My orders') }}</h1>
+        <h1 class="t-large-title">{{ __('My orders') }}</h1>
         @if (count($orders))
-            <ul class="card mt-6 divide-y divide-line">
+            <ul class="card mt-6 divide-y divide-separator">
                 @foreach ($orders as $o)
                     @php [$label, $tone] = SiteFormat::orderStatus($o['status'], $o['fulfillment']); @endphp
                     <li>
-                        <a href="{{ route('orders.show', $o['number']) }}" class="flex items-center gap-3 px-4 py-4 hover:bg-surface-raised">
+                        <a href="{{ route('orders.show', $o['number']) }}" class="flex items-center gap-3 px-4 py-4 hover:bg-white/5">
                             <div class="min-w-0 flex-1">
                                 <p class="t-callout font-semibold">{{ $o['number'] }} <span class="font-normal text-text-2">· {{ $o['shop']['name'] ?? 'RIVALO' }}</span></p>
                                 <p class="t-footnote mt-0.5 text-text-2">

@@ -6,20 +6,20 @@
     $price = Money::format($p['price_minor'], $p['currency']);
 @endphp
 {{-- A product in a grid: photo, name, who sells it, price. The whole card is one link. --}}
-<a href="{{ route('store.product', $p['slug']) }}" {{ $attributes->class('card group flex flex-col overflow-hidden transition-colors hover:border-line-strong') }}>
-    <div class="relative aspect-square overflow-hidden bg-surface-raised">
+<a href="{{ route('store.product', $p['slug']) }}" {{ $attributes->class('card card-link group flex flex-col overflow-hidden rounded-[18px] border-0') }}>
+    <div class="relative aspect-square overflow-hidden bg-[radial-gradient(90%_90%_at_50%_30%,#2C2C2E,#141414)]">
         @if ($image)
             <img src="{{ $image['url'] }}" alt="{{ $image['alt'] ?? '' }}" loading="lazy" decoding="async" class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
         @else
-            <span class="flex size-full items-center justify-center text-text-3"><x-site.icon name="bag" class="size-10" /></span>
+            <span class="flex size-full items-center justify-center text-white/25"><x-site.icon name="bag" class="size-12" stroke-width="1.4" /></span>
         @endif
         @if ($p['sold_out'])
-            <x-site.pill tone="neutral" class="absolute start-2 top-2">{{ __('Sold out') }}</x-site.pill>
+            <x-site.pill tone="neutral" class="absolute start-2 top-2 bg-black/60 backdrop-blur">{{ __('Sold out') }}</x-site.pill>
         @endif
     </div>
-    <div class="flex flex-1 flex-col gap-1 p-3">
-        <p class="t-footnote truncate text-text-2">{{ $p['seller']['name'] ?? 'RIVALO' }}</p>
-        <h3 class="t-callout line-clamp-2 font-semibold">{{ $p['name'] }}</h3>
-        <p class="t-headline mt-auto pt-1">{{ $p['price_varies'] ? __('From :price', ['price' => $price]) : $price }}</p>
+    <div class="flex flex-1 flex-col px-3 pb-3 pt-2.5">
+        <h3 class="line-clamp-2 text-[15px] font-semibold leading-5">{{ $p['name'] }}</h3>
+        <p class="t-footnote mt-0.5 truncate text-text-2">{{ $p['seller']['name'] ?? 'RIVALO' }}</p>
+        <p class="mt-auto pt-2 text-[15px] font-bold">{{ $p['price_varies'] ? __('From :price', ['price' => $price]) : $price }}</p>
     </div>
 </a>

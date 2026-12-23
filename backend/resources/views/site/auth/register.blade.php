@@ -1,6 +1,6 @@
 <x-site.layout :title="__('Create account')" :description="__('Create a free RIVALO account to register for tournaments, join teams and earn points from approved results.')">
     <x-site.auth-card :title="__('Create account')" :subtitle="__('Free. Register for tournaments, join teams and earn points from approved results.')">
-        <form method="POST" action="{{ route('register') }}" class="space-y-5" novalidate>
+        <form method="POST" action="{{ route('register') }}" class="space-y-4" novalidate>
             @csrf
             <x-site.field name="username" :label="__('Username')" :hint="__('3–30 characters: letters, numbers, _ and . This is public.')"
                           autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="30" pattern="[A-Za-z0-9_.]+" required autofocus />
@@ -28,7 +28,7 @@
 
         <p class="t-callout mt-8 text-center text-text-2">
             {{ __('Already have an account?') }}
-            <a href="{{ route('login') }}" class="font-semibold text-accent hover:underline">{{ __('Sign in') }}</a>
+            <a href="{{ route('login') }}" class="font-semibold text-tint hover:underline">{{ __('Sign in') }}</a>
         </p>
     </x-site.auth-card>
 </x-site.layout>

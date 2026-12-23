@@ -9,9 +9,9 @@
     <div class="page max-w-3xl py-6 sm:py-10">
         <header class="flex items-center gap-4">
             @if ($team['logo_url'])
-                <img src="{{ $team['logo_url'] }}" alt="" width="80" height="80" class="size-20 shrink-0 rounded-[20px] border border-line object-cover">
+                <img src="{{ $team['logo_url'] }}" alt="" width="80" height="80" class="size-20 shrink-0 rounded-[20px] border border-separator object-cover">
             @else
-                <span class="inline-flex size-20 shrink-0 items-center justify-center rounded-[20px] border border-line-strong bg-surface-raised text-text-2" aria-hidden="true">
+                <span class="inline-flex size-20 shrink-0 items-center justify-center rounded-[20px] border border-line-strong bg-fill text-text-2" aria-hidden="true">
                     <x-site.icon name="users" class="size-9" />
                 </span>
             @endif
@@ -49,10 +49,10 @@
                 @if ($team['sport']['team_member_limit'])<span class="t-subhead text-text-2">({{ $members->count() }}/{{ $team['sport']['team_member_limit'] }})</span>@endif
             </h2>
             @if ($members->isNotEmpty())
-                <ul class="card divide-y divide-line">
+                <ul class="card divide-y divide-separator">
                     @foreach ($members as $m)
                         <li>
-                            <a href="{{ route('profile.show', $m['user']['username']) }}" class="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-surface-raised">
+                            <a href="{{ route('profile.show', $m['user']['username']) }}" class="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-white/5">
                                 <x-site.avatar :url="$m['user']['avatar_url']" :name="$m['user']['name']" size="40" />
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate font-semibold">{{ $m['user']['name'] }}</span>

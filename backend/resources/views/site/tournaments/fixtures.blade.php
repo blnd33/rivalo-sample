@@ -13,10 +13,10 @@
         @if ($fixtures['placements_final'] && count($fixtures['placements']))
             <section aria-labelledby="final" class="mt-8">
                 <h2 id="final" class="t-title2 mb-3">{{ __('Final standings') }}</h2>
-                <ol class="card divide-y divide-line">
+                <ol class="card divide-y divide-separator">
                     @foreach ($fixtures['placements'] as $p)
                         <li @class(['flex min-h-12 items-center gap-3 px-4 py-2', 'bg-accent/10' => $p['is_mine']])>
-                            <span class="inline-flex size-8 items-center justify-center rounded-full text-[15px] font-bold {{ $medal[$p['place']] ?? 'bg-surface-raised text-text-2' }}">{{ $p['place'] }}</span>
+                            <span class="inline-flex size-8 items-center justify-center rounded-full text-[15px] font-bold {{ $medal[$p['place']] ?? 'bg-fill text-text-2' }}">{{ $p['place'] }}</span>
                             <span class="truncate font-semibold">{{ $p['name'] }}</span>
                             @if ($p['place'] <= 3)<x-site.icon name="medal" class="ms-auto size-5 {{ explode(' ', $medal[$p['place']])[0] }}" />@endif
                         </li>

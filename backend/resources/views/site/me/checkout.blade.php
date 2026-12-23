@@ -13,10 +13,10 @@
 @endphp
 <x-site.layout :title="__('Checkout')" :noindex="true" :back="route('bag')">
     <div class="page max-w-2xl py-6 sm:py-10">
-        <a href="{{ route('bag') }}" class="t-subhead -ms-2 mb-3 hidden min-h-11 items-center gap-1 rounded-full px-2 font-semibold text-text-2 hover:text-text md:inline-flex">
-            <x-site.icon name="chevron-left" class="size-4 flip-rtl" />{{ __('Bag') }}
+        <a href="{{ route('bag') }}" class="-ms-2 mb-2 hidden min-h-11 items-center gap-0.5 rounded-full px-2 text-[17px] text-tint hover:opacity-80 md:inline-flex">
+            <x-site.icon name="chevron-left" class="size-5 flip-rtl" stroke-width="2.2" />{{ __('Bag') }}
         </a>
-        <h1 class="t-title1">{{ __('Checkout') }}</h1>
+        <h1 class="t-large-title">{{ __('Checkout') }}</h1>
         <p class="t-subhead mt-2 text-text-2">{{ $shop ? __(':shop hands over this order. You pay the shop in cash when you receive it.', ['shop' => $name]) : __('RIVALO hands over this order. You pay in cash when you receive it.') }}</p>
 
         @error('checkout')
@@ -29,7 +29,7 @@
             </x-site.alert>
         @endif
 
-        <section class="card mt-6 divide-y divide-line" aria-label="{{ __('Items') }}">
+        <section class="card mt-6 divide-y divide-separator" aria-label="{{ __('Items') }}">
             @foreach ($lines as $line)
                 <div class="flex items-center gap-3 px-4 py-3">
                     <span class="t-callout min-w-0 flex-1 truncate">{{ $line['quantity'] }} × {{ $line['product_name'] }} <span class="text-text-2">· {{ $line['option_label'] }}</span></span>
@@ -48,10 +48,10 @@
                 @if (! $canPickup && ! $canDeliver)
                     <x-site.alert tone="warning">{{ __('Pickup and delivery are not available right now.') }}</x-site.alert>
                 @endif
-                <div class="card divide-y divide-line">
+                <div class="card divide-y divide-separator">
                     @if ($canPickup)
                         <label class="flex min-h-14 cursor-pointer items-start gap-3 px-4 py-3 has-[:checked]:bg-accent/10">
-                            <input type="radio" name="fulfillment" value="pickup" class="mt-0.5 size-5 accent-[var(--color-accent)]" data-fee="0" @checked($fulfillment === 'pickup')>
+                            <input type="radio" name="fulfillment" value="pickup" class="mt-0.5 size-5 accent-[var(--color-tint)]" data-fee="0" @checked($fulfillment === 'pickup')>
                             <span class="min-w-0 flex-1">
                                 <span class="t-callout block font-semibold">{{ __('Pickup') }} · {{ __('Free') }}</span>
                                 <span class="t-footnote block text-text-2">
@@ -62,7 +62,7 @@
                     @endif
                     @if ($canDeliver)
                         <label class="flex min-h-14 cursor-pointer items-start gap-3 px-4 py-3 has-[:checked]:bg-accent/10">
-                            <input type="radio" name="fulfillment" value="delivery" class="mt-0.5 size-5 accent-[var(--color-accent)]" data-fee="{{ $shop ? $shopFee : '' }}" @checked($fulfillment === 'delivery')>
+                            <input type="radio" name="fulfillment" value="delivery" class="mt-0.5 size-5 accent-[var(--color-tint)]" data-fee="{{ $shop ? $shopFee : '' }}" @checked($fulfillment === 'delivery')>
                             <span class="min-w-0 flex-1">
                                 <span class="t-callout block font-semibold">{{ __('Delivery') }}@if ($shop) · {{ $shopFee > 0 ? $m($shopFee) : __('Free') }}@endif</span>
                                 <span class="t-footnote block text-text-2">
@@ -77,10 +77,10 @@
             @if (! $shop && $canPickup)
                 <fieldset data-when="pickup">
                     <legend class="t-headline mb-3">{{ __('Pickup point') }}</legend>
-                    <div class="card divide-y divide-line">
+                    <div class="card divide-y divide-separator">
                         @foreach ($pickupLocations as $loc)
                             <label class="flex min-h-14 cursor-pointer items-start gap-3 px-4 py-3 has-[:checked]:bg-accent/10">
-                                <input type="radio" name="pickup_location_id" value="{{ $loc->id }}" class="mt-0.5 size-5 accent-[var(--color-accent)]" @checked((int) old('pickup_location_id', $pickupLocations->count() === 1 ? $loc->id : 0) === $loc->id)>
+                                <input type="radio" name="pickup_location_id" value="{{ $loc->id }}" class="mt-0.5 size-5 accent-[var(--color-tint)]" @checked((int) old('pickup_location_id', $pickupLocations->count() === 1 ? $loc->id : 0) === $loc->id)>
                                 <span class="min-w-0 flex-1">
                                     <span class="t-callout block font-semibold">{{ $loc->name }}</span>
                                     <span class="t-footnote block text-text-2">{{ $loc->address }}@if ($loc->opening_hours) · {{ $loc->opening_hours }}@endif</span>
@@ -124,7 +124,7 @@
 
             @if ($shop)
                 <label class="card flex cursor-pointer items-start gap-3 p-4">
-                    <input type="checkbox" name="share_contact" value="1" required class="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]" @checked(old('share_contact'))>
+                    <input type="checkbox" name="share_contact" value="1" required class="mt-0.5 size-5 shrink-0 accent-[var(--color-tint)]" @checked(old('share_contact'))>
                     <span class="t-subhead">{{ __('I agree that :shop receives my name, phone number and address to hand over this order.', ['shop' => $name]) }}</span>
                 </label>
             @endif
@@ -132,7 +132,7 @@
             <section class="card p-4" aria-label="{{ __('Total') }}">
                 <div class="t-subhead flex justify-between text-text-2"><span>{{ __('Subtotal') }}</span><span>{{ $m($sub) }}</span></div>
                 <div class="t-subhead mt-1 flex justify-between text-text-2"><span>{{ __('Delivery') }}</span><span data-fee-label data-free-text="{{ __('Free') }}">{{ $fulfillment === 'delivery' && $shop ? ($shopFee > 0 ? $m($shopFee) : __('Free')) : ($fulfillment === 'pickup' ? __('Free') : '—') }}</span></div>
-                <div class="t-headline mt-3 flex justify-between border-t border-line pt-3"><span>{{ __('Total, in cash') }}</span><span data-total-label>{{ $m($sub + ($fulfillment === 'delivery' && $shop ? $shopFee : 0)) }}</span></div>
+                <div class="t-headline mt-3 flex justify-between border-t border-separator pt-3"><span>{{ __('Total, in cash') }}</span><span data-total-label>{{ $m($sub + ($fulfillment === 'delivery' && $shop ? $shopFee : 0)) }}</span></div>
             </section>
 
             <div class="flex flex-col gap-3 sm:flex-row">

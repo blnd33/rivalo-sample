@@ -11,7 +11,7 @@
     :noindex="$page->currentPage() > 1">
     <div class="page py-6 sm:py-10">
         <header class="mb-6">
-            <h1 class="t-title1">{{ $title }}</h1>
+            <h1 class="t-large-title">{{ $title }}</h1>
             <p class="t-subhead mt-2 text-text-2">{{ __('Announcements, results and guides from RIVALO tournaments.') }}</p>
         </header>
 

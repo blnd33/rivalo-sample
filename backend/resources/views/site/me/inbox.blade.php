@@ -7,8 +7,8 @@
     <div class="page py-8 md:py-14">
         <div class="mx-auto max-w-2xl space-y-6 fade-up">
             <div>
-                <a href="{{ route('me') }}" class="t-subhead inline-flex items-center gap-1 text-text-2 hover:text-text">
-                    <x-site.icon name="chevron-left" class="size-4 flip-rtl" />{{ __('Profile') }}
+                <a href="{{ route('me') }}" class="-ms-1 inline-flex min-h-11 items-center gap-0.5 text-[17px] text-tint hover:opacity-80">
+                    <x-site.icon name="chevron-left" class="size-5 flip-rtl" stroke-width="2.2" />{{ __('Profile') }}
                 </a>
                 <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
                     <h1 class="t-large-title">{{ __('Inbox') }}</h1>
@@ -27,13 +27,13 @@
             @if ($messages->isEmpty())
                 <x-site.empty-state icon="bell" :title="__('No messages yet')" :body="__('Tournament updates, team invitations and order news appear here.')" />
             @else
-                <ul class="card divide-y divide-line">
+                <ul class="card divide-y divide-separator">
                     @foreach ($messages as $n)
                         @php $link = InboxLink::url($n); $isUnread = $n->read_at === null; @endphp
                         <li id="n-{{ $n->id }}" class="scroll-mt-24">
                             <form method="POST" action="{{ route('inbox.open', ['id' => $n->id, 'page' => $messages->currentPage() > 1 ? $messages->currentPage() : null]) }}">
                                 @csrf
-                                <button class="flex w-full items-start gap-3 px-5 py-4 text-start hover:bg-surface-raised {{ $link || $isUnread ? 'cursor-pointer' : 'cursor-default' }}">
+                                <button class="flex w-full items-start gap-3 px-5 py-4 text-start hover:bg-white/5 {{ $link || $isUnread ? 'cursor-pointer' : 'cursor-default' }}">
                                     <span class="mt-1.5 size-2.5 shrink-0 rounded-full {{ $isUnread ? 'bg-accent' : 'bg-transparent' }}" aria-hidden="true"></span>
                                     <span class="min-w-0 flex-1">
                                         <span class="block {{ $isUnread ? 'font-semibold' : 'text-text-2' }}">

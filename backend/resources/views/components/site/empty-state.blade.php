@@ -1,6 +1,6 @@
 @props(['icon' => 'info', 'title', 'body' => null])
-<div {{ $attributes->class('card flex flex-col items-center px-6 py-10 text-center') }}>
-    <span class="mb-4 inline-flex size-14 items-center justify-center rounded-full border border-line-strong bg-surface-raised text-text-2">
+<div {{ $attributes->class('card flex flex-col items-center px-6 py-12 text-center') }}>
+    <span class="mb-4 inline-flex size-16 items-center justify-center rounded-full bg-fill text-text-2">
         <x-site.icon :name="$icon" class="size-7" />
     </span>
     <h2 class="t-title3">{{ $title }}</h2>

@@ -1,8 +1,8 @@
 <x-site.layout :title="$s['name']" :description="$s['bio'] ? \Illuminate\Support\Str::limit($s['bio'], 180) : __(':shop on RIVALO: order online, pick up or get it delivered, pay in cash.', ['shop' => $s['name']])"
     :image="$s['logo_url']" :back="route('store.index')">
     <div class="page py-6 sm:py-10">
-        <a href="{{ route('store.index') }}" class="t-subhead -ms-2 mb-3 hidden min-h-11 items-center gap-1 rounded-full px-2 font-semibold text-text-2 hover:text-text md:inline-flex">
-            <x-site.icon name="chevron-left" class="size-4 flip-rtl" />{{ __('Store') }}
+        <a href="{{ route('store.index') }}" class="-ms-2 mb-2 hidden min-h-11 items-center gap-0.5 rounded-full px-2 text-[17px] text-tint hover:opacity-80 md:inline-flex">
+            <x-site.icon name="chevron-left" class="size-5 flip-rtl" stroke-width="2.2" />{{ __('Store') }}
         </a>
         <div class="grid gap-8 lg:grid-cols-[1fr_320px]">
             <div class="min-w-0">
@@ -10,7 +10,7 @@
                     @if ($s['logo_url'])
                         <img src="{{ $s['logo_url'] }}" alt="" class="size-16 shrink-0 rounded-full object-cover sm:size-20">
                     @else
-                        <span class="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-surface-raised text-text-2 sm:size-20"><x-site.icon name="bag" class="size-8" /></span>
+                        <span class="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-fill text-text-2 sm:size-20"><x-site.icon name="bag" class="size-8" /></span>
                     @endif
                     <div class="min-w-0">
                         <h1 class="t-title1 truncate">{{ $s['name'] }}</h1>

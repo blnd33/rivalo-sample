@@ -22,8 +22,8 @@
     <div class="page py-8 md:py-14">
         <div class="mx-auto max-w-2xl space-y-10 fade-up">
             <div>
-                <a href="{{ route('me') }}" class="t-subhead inline-flex items-center gap-1 text-text-2 hover:text-text">
-                    <x-site.icon name="chevron-left" class="size-4 flip-rtl" />{{ __('Profile') }}
+                <a href="{{ route('me') }}" class="-ms-1 inline-flex min-h-11 items-center gap-0.5 text-[17px] text-tint hover:opacity-80">
+                    <x-site.icon name="chevron-left" class="size-5 flip-rtl" stroke-width="2.2" />{{ __('Profile') }}
                 </a>
                 <h1 class="t-large-title mt-2">{{ __('Settings') }}</h1>
             </div>
@@ -83,7 +83,7 @@
                 <form method="POST" action="{{ route('me.privacy') }}" class="space-y-4">
                     @csrf
                     @method('PUT')
-                    <div class="card divide-y divide-line">
+                    <div class="card divide-y divide-separator">
                         @foreach ($privacyLabels as $key => [$label, $sub])
                             @include('site.me.partials.switch', ['key' => $key, 'label' => $label, 'sub' => $sub, 'on' => $privacy[$key] ?? false])
                         @endforeach
@@ -101,7 +101,7 @@
                 <form method="POST" action="{{ route('me.notifications') }}" class="space-y-4">
                     @csrf
                     @method('PUT')
-                    <div class="card divide-y divide-line">
+                    <div class="card divide-y divide-separator">
                         @foreach ($notificationLabels as $key => $label)
                             @include('site.me.partials.switch', ['key' => $key, 'label' => $label, 'sub' => null, 'on' => $notifications[$key] ?? false])
                         @endforeach

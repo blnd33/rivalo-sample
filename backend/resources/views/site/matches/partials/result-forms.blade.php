@@ -12,7 +12,7 @@
             <p class="t-footnote mb-2 text-text-3">{{ $label }}</p>
             <div class="flex flex-wrap gap-2">
                 @foreach ($photos[$key] as $url)
-                    <a href="{{ $url }}" target="_blank" rel="noopener" class="block size-24 overflow-hidden rounded-[12px] border border-line">
+                    <a href="{{ $url }}" target="_blank" rel="noopener" class="block size-24 overflow-hidden rounded-[12px] border border-separator">
                         <img src="{{ $url }}" alt="{{ __('Result photo :n', ['n' => $loop->iteration]) }}" loading="lazy" class="size-full object-cover">
                     </a>
                 @endforeach

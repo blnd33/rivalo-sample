@@ -1,7 +1,7 @@
 @props(['shop' => null, 'currency'])
 @php use App\Support\Money; @endphp
 {{-- How the customer gets the items: from a shop that delivers its own orders, or from RIVALO. Cash in both cases. --}}
-<ul {{ $attributes->class('card divide-y divide-line') }}>
+<ul {{ $attributes->class('card divide-y divide-separator') }}>
     @if ($shop && $shop['handover'])
         @php $h = $shop['handover']; @endphp
         @if ($h['pickup'])

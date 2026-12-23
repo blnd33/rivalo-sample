@@ -10,7 +10,7 @@
             @endif
         </div>
         <div class="min-w-0 flex-1 py-1">
-            <p class="t-eyebrow text-accent">{{ $a['category_label'] }}</p>
+            <p class="t-eyebrow text-tint">{{ $a['category_label'] }}</p>
             <h3 class="t-headline mt-1.5 line-clamp-2">{{ $a['title'] }}</h3>
             <p class="t-footnote mt-1.5 text-text-3">
                 {{ SiteFormat::date($a['published_at']) }} · {{ __(':minutes min read', ['minutes' => $a['reading_minutes']]) }}
@@ -20,7 +20,7 @@
     </a>
 @else
     {{-- Featured slide --}}
-    <a href="{{ url('/news/'.$a['slug']) }}" {{ $attributes->class('group relative block overflow-hidden rounded-[24px] border border-line bg-surface-sunken') }}>
+    <a href="{{ url('/news/'.$a['slug']) }}" {{ $attributes->class('group relative block overflow-hidden rounded-[24px] border border-separator bg-surface-sunken') }}>
         <div class="aspect-[4/5] sm:aspect-[16/9] md:aspect-[21/9]">
             @if ($a['cover_url'])
                 <img src="{{ $a['cover_url'] }}" alt="" decoding="async" class="size-full object-cover transition-transform duration-700 group-hover:scale-[1.02]">

@@ -16,8 +16,8 @@
 @endphp
 <x-site.layout :title="__('Order :number', ['number' => $o['number']])" :noindex="true" :back="route('orders.index')">
     <div class="page max-w-2xl py-6 sm:py-10">
-        <a href="{{ route('orders.index') }}" class="t-subhead -ms-2 mb-3 hidden min-h-11 items-center gap-1 rounded-full px-2 font-semibold text-text-2 hover:text-text md:inline-flex">
-            <x-site.icon name="chevron-left" class="size-4 flip-rtl" />{{ __('My orders') }}
+        <a href="{{ route('orders.index') }}" class="-ms-2 mb-2 hidden min-h-11 items-center gap-0.5 rounded-full px-2 text-[17px] text-tint hover:opacity-80 md:inline-flex">
+            <x-site.icon name="chevron-left" class="size-5 flip-rtl" stroke-width="2.2" />{{ __('My orders') }}
         </a>
         <div class="flex flex-wrap items-center gap-3">
             <h1 class="t-title1">{{ $o['number'] }}</h1>
@@ -78,11 +78,11 @@
         </div>
 
         <h2 class="t-headline mb-2 mt-8">{{ __('Items') }}</h2>
-        <div class="card divide-y divide-line">
+        <div class="card divide-y divide-separator">
             @foreach ($o['items'] as $item)
                 <div class="flex items-center gap-3 px-4 py-3">
                     @if ($item['image_url'])
-                        <img src="{{ $item['image_url'] }}" alt="" class="size-12 shrink-0 rounded-[var(--radius-xs)] bg-surface-raised object-cover" loading="lazy">
+                        <img src="{{ $item['image_url'] }}" alt="" class="size-12 shrink-0 rounded-[var(--radius-xs)] bg-fill object-cover" loading="lazy">
                     @endif
                     <span class="t-callout min-w-0 flex-1">
                         {{ $item['quantity'] }} × {{ $item['product_name'] }} <span class="text-text-2">· {{ $item['option_label'] }}</span>

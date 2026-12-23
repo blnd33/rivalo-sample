@@ -1,7 +1,7 @@
 <x-site.layout :title="__('What do you play?')" :noindex="true">
     <div class="page py-8 md:py-14">
         <div class="mx-auto max-w-2xl fade-up">
-            <p class="t-eyebrow text-accent">{{ __('Your sports') }}</p>
+            <p class="t-eyebrow text-tint">{{ __('Your sports') }}</p>
             <h1 class="t-large-title mt-2">{{ __('What do you play?') }}</h1>
             <p class="t-callout mt-3 text-text-2">{{ __('Choose your sports and games to see relevant tournaments. You can change this anytime.') }}</p>
 
@@ -14,7 +14,7 @@
                     @forelse ($sports as $sport)
                         <fieldset>
                             <legend class="flex items-center gap-2.5">
-                                <span class="inline-flex size-9 items-center justify-center rounded-full border border-line-strong bg-surface-raised text-accent">
+                                <span class="inline-flex size-9 items-center justify-center rounded-full border border-line-strong bg-fill text-tint">
                                     <x-site.icon :name="'sport-'.$sport->icon" class="size-5" />
                                 </span>
                                 <span class="t-title3">{{ $sport->localizedName() }}</span>
@@ -37,7 +37,7 @@
                     @endforelse
                 </div>
 
-                <div class="frosted sticky bottom-[calc(56px+env(safe-area-inset-bottom))] mt-8 -mx-4 flex flex-col-reverse gap-3 border-t border-line px-4 py-4 sm:flex-row sm:justify-end md:bottom-0 md:mx-0 md:rounded-[18px] md:border">
+                <div class="frosted sticky bottom-[calc(56px+env(safe-area-inset-bottom))] mt-8 -mx-4 flex flex-col-reverse gap-3 border-t border-separator px-4 py-4 sm:flex-row sm:justify-end md:bottom-0 md:mx-0 md:rounded-[18px] md:border">
                     <a href="{{ session('url.intended', route('home')) }}" class="btn btn-ghost">{{ __('Skip for now') }}</a>
                     <button type="submit" class="btn btn-primary">{{ __('Save and continue') }}</button>
                 </div>

@@ -55,4 +55,4 @@
     $flip = in_array($name, ['chevron-right', 'chevron-left', 'arrow-right', 'arrow-left'], true);
     $svg = $icons[$name] ?? $icons['info'];
 @endphp
-<svg {{ $attributes->class(['shrink-0', 'flip-rtl' => $flip])->merge(['width' => 24, 'height' => 24]) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" @if ($label) role="img" aria-label="{{ $label }}" @else aria-hidden="true" focusable="false" @endif>{!! $svg !!}</svg>
+<svg {{ $attributes->class(['shrink-0', 'flip-rtl' => $flip])->merge(['width' => 24, 'height' => 24, 'stroke-width' => 1.75]) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" @if ($label) role="img" aria-label="{{ $label }}" @else aria-hidden="true" focusable="false" @endif>{!! $svg !!}</svg>

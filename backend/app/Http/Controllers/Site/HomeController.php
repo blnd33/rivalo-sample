@@ -89,7 +89,7 @@ class HomeController extends Controller
      * The signed-in player's soonest tournament they are entered in (reserved or waitlisted),
      * with their registration status. Null when there is none.
      *
-     * @return array{tournament: array, registration_status: string, waitlist_position: ?int}|null
+     * @return array{tournament: array, registration_status: string, waitlist_position: ?int, entry_id: ?int}|null
      */
     private function nextTournament(Request $request): ?array
     {
@@ -111,6 +111,7 @@ class HomeController extends Controller
             'tournament' => TournamentResource::make($tournament)->resolve($request),
             'registration_status' => $entry?->registration_status->value ?? 'reserved',
             'waitlist_position' => $entry?->waitlist_position,
+            'entry_id' => $entry?->id,
         ];
     }
 }

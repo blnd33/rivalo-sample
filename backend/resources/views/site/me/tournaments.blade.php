@@ -14,8 +14,8 @@
     <div class="page py-8 md:py-14">
         <div class="mx-auto max-w-2xl space-y-10 fade-up">
             <div>
-                <a href="{{ route('me') }}" class="t-subhead inline-flex items-center gap-1 text-text-2 hover:text-text">
-                    <x-site.icon name="chevron-left" class="size-4 flip-rtl" />{{ __('Profile') }}
+                <a href="{{ route('me') }}" class="-ms-1 inline-flex min-h-11 items-center gap-0.5 text-[17px] text-tint hover:opacity-80">
+                    <x-site.icon name="chevron-left" class="size-5 flip-rtl" stroke-width="2.2" />{{ __('Profile') }}
                 </a>
                 <h1 class="t-large-title mt-2">{{ __('My tournaments') }}</h1>
             </div>
@@ -29,11 +29,11 @@
                         $isMember = $e->activeMembers->contains('user_id', $userId);
                     @endphp
                     <article class="card overflow-hidden">
-                        <a href="{{ route('tournaments.show', $t->slug) }}" class="flex items-center gap-4 p-4 hover:bg-surface-raised">
+                        <a href="{{ route('tournaments.show', $t->slug) }}" class="flex items-center gap-4 p-4 hover:bg-white/5">
                             @if ($t->coverUrl())
                                 <img src="{{ $t->coverUrl() }}" alt="" width="64" height="64" class="size-16 shrink-0 rounded-[12px] object-cover">
                             @else
-                                <span class="inline-flex size-16 shrink-0 items-center justify-center rounded-[12px] bg-surface-raised text-text-2" aria-hidden="true"><x-site.icon name="trophy" class="size-7" /></span>
+                                <span class="inline-flex size-16 shrink-0 items-center justify-center rounded-[12px] bg-fill text-text-2" aria-hidden="true"><x-site.icon name="trophy" class="size-7" /></span>
                             @endif
                             <div class="min-w-0 flex-1">
                                 <p class="t-headline truncate">{{ $t->name }}</p>
@@ -47,7 +47,7 @@
                             <x-site.icon name="chevron-right" class="size-5 shrink-0 text-text-3 flip-rtl" />
                         </a>
                         @if ($isMember && $e->registration_status->value === 'reserved' && ! $e->checked_in_at)
-                            <div class="border-t border-line px-4 py-3">
+                            <div class="border-t border-separator px-4 py-3">
                                 <a href="{{ route('me.ticket', $e->id) }}" class="btn btn-primary btn-compact"><x-site.icon name="check-circle" class="size-4" />{{ __('Check-in code') }}</a>
                             </div>
                         @endif
@@ -62,11 +62,11 @@
             @if ($past->isNotEmpty())
                 <section aria-labelledby="past-title" class="space-y-3">
                     <h2 id="past-title" class="t-title2">{{ __('Past and cancelled') }}</h2>
-                    <ul class="card divide-y divide-line">
+                    <ul class="card divide-y divide-separator">
                         @foreach ($past as $e)
                             @php $t = $e->tournament; $s = $pastLabel($e); @endphp
                             <li>
-                                <a href="{{ route('tournaments.show', $t->slug) }}" class="flex items-center gap-3 px-4 py-3 hover:bg-surface-raised">
+                                <a href="{{ route('tournaments.show', $t->slug) }}" class="flex items-center gap-3 px-4 py-3 hover:bg-white/5">
                                     <div class="min-w-0 flex-1">
                                         <p class="truncate font-semibold">{{ $t->name }}</p>
                                         <p class="t-footnote truncate text-text-3">{{ SiteFormat::date($t->starts_at?->toIso8601String(), $t->timezone) }}@if ($e->team) · {{ $e->team->name }}@endif</p>

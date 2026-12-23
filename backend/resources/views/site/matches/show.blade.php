@@ -23,37 +23,41 @@
         : __(':heading in :tournament.', ['heading' => $heading, 'tournament' => $t['name']]);
 @endphp
 <x-site.layout :title="$title.' · '.$t['name']" :description="$description" :image="$t['cover_url']" :image-alt="$t['name']"
-    :back="route('tournaments.fixtures', $t['slug'])" :noindex="$t['is_sample_data']">
-    <div class="page max-w-3xl py-6 sm:py-10">
-        <a href="{{ route('tournaments.fixtures', $t['slug']) }}" class="t-subhead -ms-2 mb-3 inline-flex min-h-11 items-center gap-1 rounded-full px-2 font-semibold text-text-2 hover:text-text">
-            <x-site.icon name="chevron-left" class="size-4 flip-rtl" />{{ $t['name'] }}
+    :noindex="$t['is_sample_data']">
+    <div class="page relative isolate max-w-3xl py-4 sm:py-10">
+        <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[460px] bg-[radial-gradient(120%_90%_at_50%_0%,#5A0000_0%,#200000_45%,transparent_100%)]" aria-hidden="true"></div>
+        <a href="{{ route('tournaments.fixtures', $t['slug']) }}" class="-ms-2 inline-flex min-h-11 max-w-full items-center gap-0.5 rounded-full px-2 text-[17px] text-tint hover:opacity-80">
+            <x-site.icon name="chevron-left" class="size-5 shrink-0 flip-rtl" stroke-width="2.2" /><span class="truncate">{{ $t['name'] }}</span>
         </a>
 
-        <header class="text-center">
-            <p class="t-subhead text-text-2">{{ __('Match') }}</p>
-            <h1 class="t-title2 mt-1">{{ $heading }}</h1>
+        <header class="mt-2 text-center">
+            <p class="t-footnote text-white/60">{{ __('Match') }}</p>
+            <h1 class="t-headline mt-0.5">{{ $heading }}</h1>
         </header>
 
         {{-- Scoreboard --}}
-        <section aria-label="{{ __('Score') }}" class="card mt-6 p-5 sm:p-8">
-            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+        <section aria-label="{{ __('Score') }}" class="mt-6">
+            <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-3">
                 @foreach ([1, 2] as $slot)
                     @php $side = $m['slots'][$slot - 1]; $mine = $m['my_slot'] === $slot; @endphp
-                    <div @class(['min-w-0 text-center', 'order-3' => $slot === 2])>
-                        <p @class(['t-headline break-words', 'text-text-3 italic' => ! $side['name'], 'text-text-2' => $r && ! $side['is_winner'] && ! ($r['is_draw'] ?? false)])>
+                    <div @class(['flex min-w-0 flex-col items-center gap-2.5 text-center', 'order-3' => $slot === 2])>
+                        <span @class(['rounded-full', 'shadow-[0_0_0_3px_#000,0_0_0_5px_rgb(255_69_58/0.6)]' => $mine])>
+                            <x-site.avatar :name="$side['name'] ?? '?'" size="76" :class="$mine ? '!bg-[linear-gradient(145deg,#FF453A,#8E0000)] !text-white' : ''" />
+                        </span>
+                        <p @class(['t-subhead break-words font-semibold', 'text-text-3 italic' => ! $side['name'], 'text-text-2' => $r && ! $side['is_winner'] && ! ($r['is_draw'] ?? false)])>
                             {{ $names[$slot - 1] }}
                         </p>
-                        @if ($side['is_winner'])<p class="t-footnote mt-1 inline-flex items-center gap-1 font-semibold text-success"><x-site.icon name="check" class="size-4" />{{ __('Winner') }}</p>@endif
-                        @if ($mine)<p class="t-footnote mt-1 font-semibold text-accent">{{ __('You') }}</p>@endif
+                        @if ($side['is_winner'])<p class="t-footnote -mt-1.5 inline-flex items-center gap-1 font-semibold text-success"><x-site.icon name="check" class="size-4" />{{ __('Winner') }}</p>@endif
+                        @if ($mine)<p class="t-footnote -mt-1.5 font-semibold text-[#FF6961]">{{ __('You') }}</p>@endif
                     </div>
                     @if ($slot === 1)
-                        <div class="order-2 text-center">
+                        <div class="order-2 flex min-h-[76px] flex-col items-center justify-center">
                             @if ($r && ! $sets && isset($scores['slot1'], $scores['slot2']))
-                                <p class="text-[40px] font-bold leading-none tabular-nums sm:text-[56px]" dir="ltr">{{ $scores['slot1'] }}<span class="mx-2 text-text-3">–</span>{{ $scores['slot2'] }}</p>
+                                <p class="text-[56px] font-bold leading-none tracking-[-0.02em] tabular-nums sm:text-[72px]" dir="ltr">{{ $scores['slot1'] }}<span class="px-2 text-white/35">–</span>{{ $scores['slot2'] }}</p>
                             @elseif ($r)
-                                <p class="t-title3 tabular-nums" dir="ltr">{{ $r['score_line'] }}</p>
+                                <p class="t-title2 tabular-nums" dir="ltr">{{ $r['score_line'] }}</p>
                             @else
-                                <p class="t-title3 text-text-3">{{ __('vs') }}</p>
+                                <p class="text-[28px] font-bold text-white/40">{{ __('vs') }}</p>
                             @endif
                         </div>
                     @endif
@@ -61,27 +65,29 @@
             </div>
 
             @if ($sets)
-                <table class="mx-auto mt-6 text-[15px] tabular-nums">
-                    <caption class="sr-only">{{ __('Sets') }}</caption>
-                    <thead class="t-footnote text-text-3">
-                        <tr>
-                            <th scope="col" class="px-3 py-1 text-start font-semibold"><span class="sr-only">{{ __('Side') }}</span></th>
-                            @foreach ($sets as $i => $set)<th scope="col" class="w-10 px-2 py-1 text-center font-semibold">{{ __('Set :n', ['n' => $i + 1]) }}</th>@endforeach
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ([1, 2] as $slot)
-                            <tr class="border-t border-line">
-                                <th scope="row" class="max-w-40 truncate px-3 py-1.5 text-start font-medium">{{ $names[$slot - 1] }}</th>
-                                @foreach ($sets as $set)<td class="px-2 py-1.5 text-center">{{ $set[$slot - 1] }}</td>@endforeach
+                <div class="card mx-auto mt-6 w-fit max-w-full overflow-x-auto rounded-[14px] px-2 py-1">
+                    <table class="text-[15px] tabular-nums">
+                        <caption class="sr-only">{{ __('Sets') }}</caption>
+                        <thead class="t-footnote text-text-3">
+                            <tr>
+                                <th scope="col" class="px-3 py-1.5 text-start font-semibold"><span class="sr-only">{{ __('Side') }}</span></th>
+                                @foreach ($sets as $i => $set)<th scope="col" class="w-12 px-2 py-1.5 text-center font-semibold">{{ __('Set :n', ['n' => $i + 1]) }}</th>@endforeach
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach ([1, 2] as $slot)
+                                <tr class="border-t border-separator">
+                                    <th scope="row" class="max-w-40 truncate px-3 py-2 text-start font-medium">{{ $names[$slot - 1] }}</th>
+                                    @foreach ($sets as $set)<td class="px-2 py-2 text-center">{{ $set[$slot - 1] }}</td>@endforeach
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             @endif
 
             <div class="mt-6 flex justify-center">
-                <x-site.pill :tone="$statusTone" :icon="$m['status'] === 'completed' ? 'flag' : 'clock'">{{ $statusLabel }}</x-site.pill>
+                <x-site.pill :tone="$statusTone" :icon="$m['status'] === 'completed' ? 'flag' : 'clock'" class="min-h-8 px-3.5 text-[15px]">{{ $statusLabel }}</x-site.pill>
             </div>
         </section>
 
@@ -102,18 +108,18 @@
         @include('site.matches.partials.result-forms')
 
         @if ($m['scheduled_at'] || $m['location'])
-            <dl class="card mt-4 divide-y divide-line">
+            <dl class="group-list mt-6">
                 @if ($m['scheduled_at'])
-                    <div class="flex items-center gap-3 px-4 py-3">
-                        <x-site.icon name="calendar" class="size-5 text-text-2" />
-                        <dt class="t-subhead text-text-2">{{ __('Starts') }}</dt>
+                    <div class="list-row">
+                        <span class="icon-tile tile-red"><x-site.icon name="calendar" /></span>
+                        <dt class="text-text">{{ __('Starts') }}</dt>
                         <dd class="ms-auto font-semibold"><time datetime="{{ $m['scheduled_at'] }}">{{ SiteFormat::dateTime($m['scheduled_at'], $tz) }}</time></dd>
                     </div>
                 @endif
                 @if ($m['location'])
-                    <div class="flex items-center gap-3 px-4 py-3">
-                        <x-site.icon name="map-pin" class="size-5 text-text-2" />
-                        <dt class="t-subhead text-text-2">{{ __('Venue') }}</dt>
+                    <div class="list-row">
+                        <span class="icon-tile tile-blue"><x-site.icon name="map-pin" /></span>
+                        <dt class="text-text">{{ __('Venue') }}</dt>
                         <dd class="ms-auto text-end font-semibold">{{ $m['location'] }}</dd>
                     </div>
                 @endif

@@ -15,7 +15,7 @@
     :canonical="$chosen ? $link([]) : route('rankings')">
     <div class="page py-6 sm:py-10">
         <header class="mb-6">
-            <h1 class="t-title1">{{ __('Rankings') }}</h1>
+            <h1 class="t-large-title">{{ __('Rankings') }}</h1>
             <p class="t-subhead mt-2 text-text-2">{{ __('Points come only from approved RIVALO tournament results. They can\'t be bought, and outside results don\'t count.') }}</p>
         </header>
 
@@ -56,7 +56,7 @@
                         <table class="w-full text-[15px]">
                             <caption class="sr-only">{{ $boardName }}</caption>
                             <thead class="t-footnote text-text-3">
-                                <tr class="border-b border-line">
+                                <tr class="border-b border-separator">
                                     <th scope="col" class="w-12 px-3 py-2 text-start font-semibold">#</th>
                                     <th scope="col" class="px-2 py-2 text-start font-semibold">{{ __('Player') }}</th>
                                     <th scope="col" class="hidden w-24 px-2 py-2 text-center font-semibold sm:table-cell">{{ __('Tournaments') }}</th>
@@ -66,7 +66,7 @@
                             </thead>
                             <tbody>
                                 @foreach ($rows as $r)
-                                    <tr @class(['border-b border-line last:border-0', 'bg-accent/10' => $r['is_me']])>
+                                    <tr @class(['border-b border-separator last:border-0', 'bg-accent/10' => $r['is_me']])>
                                         <td class="px-3 py-2">
                                             <span class="inline-flex size-8 items-center justify-center rounded-full text-[14px] font-bold {{ $medal[$r['rank']] ?? 'text-text-3' }}">{{ $r['rank'] }}</span>
                                         </td>

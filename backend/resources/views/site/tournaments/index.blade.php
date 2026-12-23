@@ -18,7 +18,7 @@
     :noindex="$page->currentPage() > 1 || in_array($scope, ['mine', 'for_me'], true)">
     <div class="page py-6 sm:py-10">
         <header class="mb-6">
-            <h1 class="t-title1">{{ $title }}</h1>
+            <h1 class="t-large-title">{{ $title }}</h1>
             <p class="t-subhead mt-2 text-text-2">{{ __('Register, check in at the venue and earn points from approved results.') }}</p>
         </header>
 

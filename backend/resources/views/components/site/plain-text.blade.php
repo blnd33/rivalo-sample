@@ -8,7 +8,7 @@
             @endif
             @foreach ($block['lines'] as $line)
                 @if ($line['bullet'])
-                    <p class="flex gap-2 ps-2 leading-relaxed"><span class="text-accent" aria-hidden="true">•</span><span class="min-w-0 flex-1">{{ $line['text'] }}</span></p>
+                    <p class="flex gap-2 ps-2 leading-relaxed"><span class="text-tint" aria-hidden="true">•</span><span class="min-w-0 flex-1">{{ $line['text'] }}</span></p>
                 @else
                     <p class="leading-relaxed text-text-2">{{ $line['text'] }}</p>
                 @endif

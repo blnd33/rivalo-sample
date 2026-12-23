@@ -1,6 +1,113 @@
 @php use App\Support\SiteFormat; @endphp
 <x-site.layout :description="__('Join local tournaments in football, padel, cue sports and e-sports. Points come only from approved results.')">
-    <div class="page space-y-12 pt-5 md:space-y-16 md:pt-8">
+    <div class="page space-y-10 pt-5 md:space-y-14 md:pt-8">
+
+        {{-- Welcome (signed out) or the player's next step (signed in) --}}
+        @guest
+            <section class="relative -mx-4 -mt-5 overflow-hidden bg-[#0C0000] px-5 pb-10 pt-14 sm:mx-0 sm:mt-0 sm:rounded-[32px] sm:px-10 md:px-14 md:py-20 fade-up">
+                <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_80%_at_15%_-10%,rgb(255_40_40/0.55),transparent_62%),radial-gradient(45%_70%_at_95%_0%,rgb(188_2_2/0.5),transparent_60%),radial-gradient(90%_60%_at_50%_120%,rgb(120_0_0/0.4),transparent_70%)]" aria-hidden="true"></div>
+                <svg class="pointer-events-none absolute inset-0 size-full opacity-[0.16]" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="1.2" aria-hidden="true">
+                    <path d="M40 300 L170 120 H230 L360 300" /><path d="M200 120 V300" /><path d="M105 210 H295" />
+                </svg>
+                <div class="relative max-w-2xl">
+                    <p class="text-[15px] font-semibold text-[#FF6961]">{{ __('Play. Win. Rise.') }}</p>
+                    <h1 class="mt-2 text-[40px] font-bold leading-[1.05] tracking-[-0.025em] md:text-[60px]">{{ __('Your game. Your rival.') }}</h1>
+                    <p class="t-callout mt-4 max-w-xl text-white/75">{{ __('Join local tournaments in football, padel, cue sports and e-sports. Points come only from approved results.') }}</p>
+                    <div class="mt-7 flex flex-wrap gap-3">
+                        <a href="{{ route('register') }}" class="btn btn-primary btn-pill">{{ __('Create account') }}</a>
+                        <a href="{{ route('login') }}" class="btn btn-secondary btn-pill">{{ __('Sign in') }}</a>
+                    </div>
+                </div>
+            </section>
+        @else
+            <section class="fade-up">
+                <p class="t-footnote font-semibold text-text-2">{{ now($user->timezone ?? config('app.timezone'))->translatedFormat('l j F') }}</p>
+                <h1 class="t-large-title mt-0.5 md:text-[44px] md:leading-[1.05]">{{ __('Hi, :name', ['name' => $user->display_name ?: '@'.$user->username]) }}</h1>
+
+                @if ($next)
+                    @php
+                        $t = $next['tournament'];
+                        $status = SiteFormat::tournamentStatus($t['status']);
+                        $countdown = SiteFormat::countdown($t);
+                    @endphp
+                    <h2 class="sr-only">{{ __('Your next tournament') }}</h2>
+                    <div class="group relative mt-5 overflow-hidden rounded-[24px] bg-surface-sunken shadow-[0_18px_40px_rgb(0_0_0/0.6)]">
+                        <div class="aspect-[4/3] sm:aspect-[21/9]">
+                            @if ($t['cover_url'])
+                                <img src="{{ $t['cover_url'] }}" alt="" class="size-full object-cover transition-transform duration-700 group-hover:scale-[1.02]">
+                            @else
+                                <x-site.sport-art :icon="$t['sport']['icon']" :seed="$t['id']" class="absolute inset-0" />
+                            @endif
+                        </div>
+                        <a href="{{ route('tournaments.show', $t['slug']) }}" class="absolute inset-0" tabindex="-1" aria-hidden="true"></a>
+                        <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.2)_0%,rgb(0_0_0/0)_30%,rgb(0_0_0/0.88)_100%)] sm:bg-[linear-gradient(90deg,rgb(0_0_0/0.88)_0%,rgb(0_0_0/0.45)_55%,rgb(0_0_0/0)_100%)]"></div>
+                        <div class="pointer-events-none absolute start-4 top-4 flex flex-wrap gap-2">
+                            @if ($countdown)
+                                <span class="glass inline-flex min-h-7 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold"><x-site.icon name="clock" class="size-3.5" />{{ $countdown }}</span>
+                            @endif
+                            @if ($next['registration_status'] === 'waitlisted')
+                                <x-site.pill tone="warning" icon="clock" class="backdrop-blur">{{ __('Waitlist #:position', ['position' => $next['waitlist_position']]) }}</x-site.pill>
+                            @else
+                                <x-site.pill tone="success" icon="check" class="backdrop-blur">{{ __('Reserved') }}</x-site.pill>
+                            @endif
+                        </div>
+                        <div class="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-end gap-3 p-4 sm:max-w-xl sm:p-8">
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[13px] font-semibold text-[#FF6961]">{{ __('Your next tournament') }} · {{ SiteFormat::dateTime($t['starts_at'], $t['timezone']) ?? __('To be announced') }}</p>
+                                <a href="{{ route('tournaments.show', $t['slug']) }}" class="pointer-events-auto mt-1 block text-[24px] font-bold leading-tight tracking-[-0.01em] hover:underline sm:text-[36px]">{{ $t['name'] }}</a>
+                                <p class="t-subhead mt-1 text-white/75">{{ $t['discipline']['name'] }}@if ($t['venue_name']) · {{ $t['venue_name'] }}@endif</p>
+                            </div>
+                            @if (($next['entry_id'] ?? null) && $next['registration_status'] === 'reserved')
+                                <a href="{{ route('me.ticket', $next['entry_id']) }}" class="btn btn-light btn-compact pointer-events-auto min-h-10"><x-site.icon name="check-circle" class="size-4" />{{ __('Check-in code') }}</a>
+                            @endif
+                        </div>
+                    </div>
+                @elseif (! $hasSports)
+                    <div class="card mt-5 flex flex-col gap-4 rounded-[20px] p-5 sm:flex-row sm:items-center">
+                        <span class="icon-tile tile-red size-12 rounded-[12px]"><x-site.icon name="trophy" class="!size-6" /></span>
+                        <div class="flex-1">
+                            <h2 class="t-headline">{{ __('Pick your sports') }}</h2>
+                            <p class="t-subhead mt-0.5 text-text-2">{{ __('Select what you play to see relevant tournaments.') }}</p>
+                        </div>
+                        <a href="{{ route('onboarding.sports') }}" class="btn btn-primary btn-compact">{{ __('Choose sports') }}</a>
+                    </div>
+                @else
+                    <p class="t-callout mt-2 text-text-2">{{ __("You haven't registered for a tournament yet.") }}</p>
+                @endif
+            </section>
+        @endguest
+
+        {{-- Sport shortcuts: round coloured buttons --}}
+        @if ($sports->isNotEmpty())
+            @php
+                $sportColors = ['football' => 'from-[#34A853] to-[#174A1B]', 'padel' => 'from-[#2F8CFF] to-[#0D4A8C]', 'cue' => 'from-[#E0161E] to-[#6E0F0F]', 'controller' => 'from-[#9B4DFF] to-[#3E0F57]'];
+            @endphp
+            <section aria-labelledby="sports-title">
+                <h2 id="sports-title" class="sr-only">{{ __('Browse by sport') }}</h2>
+                <div class="rail -mx-4 scroll-px-4 justify-between gap-2 px-4 sm:mx-0 sm:justify-start sm:gap-8 sm:px-0">
+                    @foreach ($sports as $sport)
+                        <a href="{{ route('tournaments.index', ['sport' => $sport->slug]) }}" class="group flex w-[76px] flex-col items-center gap-2 text-center sm:w-24">
+                            <span class="inline-flex size-16 items-center justify-center rounded-full bg-gradient-to-br {{ $sportColors[$sport->icon] ?? 'from-[#48484A] to-[#1C1C1E]' }} text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2)] transition-transform group-hover:scale-105 group-active:scale-95 sm:size-20">
+                                <x-site.icon :name="'sport-'.$sport->icon" class="size-8 sm:size-9" />
+                            </span>
+                            <span class="text-[13px] font-medium leading-tight">{{ $sport->localizedName() }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        {{-- Registration open --}}
+        @if (count($openNow))
+            <section>
+                <x-site.section-header :title="__('Registration open')" :subtitle="__('Places are going. Grab yours.')" :href="route('tournaments.index', ['open' => 1])" />
+                <div class="rail -mx-4 scroll-px-4 px-4 sm:mx-0 sm:scroll-px-0 sm:px-0">
+                    @foreach ($openNow as $t)
+                        <x-site.tournament-card :t="$t" />
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
         {{-- Featured news slider --}}
         @if (count($featured))
@@ -21,107 +128,6 @@
                         @endforeach
                     </div>
                 @endif
-            </section>
-        @endif
-
-        {{-- Welcome (signed out) or the player's next step (signed in) --}}
-        @guest
-            <section class="card relative overflow-hidden px-6 py-8 md:px-10 md:py-12">
-                <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_120%_at_100%_0%,rgb(188_2_2/0.35),transparent_60%)]"></div>
-                <div class="relative max-w-2xl">
-                    <p class="t-eyebrow text-accent">{{ __('Play. Win. Rise.') }}</p>
-                    <h1 class="t-large-title mt-3 md:text-[48px] md:leading-[1.05]">{{ __('Your game. Your rival.') }}</h1>
-                    <p class="t-callout mt-4 text-text-2">{{ __('Join local tournaments in football, padel, cue sports and e-sports. Points come only from approved results.') }}</p>
-                    <div class="mt-7 flex flex-wrap gap-3">
-                        <a href="{{ route('register') }}" class="btn btn-primary">{{ __('Create account') }}</a>
-                        <a href="{{ route('login') }}" class="btn btn-secondary">{{ __('Sign in') }}</a>
-                    </div>
-                </div>
-            </section>
-        @else
-            <section>
-                <h1 class="t-title1">{{ __('Hi, :name', ['name' => $user->display_name ?: '@'.$user->username]) }}</h1>
-
-                @if ($next)
-                    @php
-                        $t = $next['tournament'];
-                        $status = SiteFormat::tournamentStatus($t['status']);
-                        $countdown = SiteFormat::countdown($t);
-                    @endphp
-                    <p class="t-eyebrow mb-3 mt-6 text-text-3">{{ __('Your next tournament') }}</p>
-                    <a href="{{ route('tournaments.show', $t['slug']) }}" class="card card-link group grid overflow-hidden md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
-                        <div class="relative aspect-[16/9] bg-surface-sunken md:aspect-auto md:min-h-64">
-                            @if ($t['cover_url'])
-                                <img src="{{ $t['cover_url'] }}" alt="" class="absolute inset-0 size-full object-cover">
-                            @else
-                                <x-site.sport-art :icon="$t['sport']['icon']" :seed="$t['id']" class="absolute inset-0" />
-                            @endif
-                        </div>
-                        <div class="flex flex-col p-5 md:p-7">
-                            <div class="flex flex-wrap gap-2">
-                                <x-site.pill :tone="$status['tone']" :icon="$status['icon']">{{ $status['label'] }}</x-site.pill>
-                                @if ($next['registration_status'] === 'waitlisted')
-                                    <x-site.pill tone="warning" icon="clock">{{ __('Waitlist #:position', ['position' => $next['waitlist_position']]) }}</x-site.pill>
-                                @else
-                                    <x-site.pill tone="success" icon="check">{{ __('Reserved') }}</x-site.pill>
-                                @endif
-                            </div>
-                            <h2 class="t-title2 mt-4">{{ $t['name'] }}</h2>
-                            <p class="t-subhead mt-1 text-text-2">{{ $t['discipline']['name'] }}@if ($t['venue_name']) · {{ $t['venue_name'] }}@endif</p>
-                            <div class="mt-auto flex flex-wrap items-end justify-between gap-3 pt-6">
-                                <div>
-                                    <p class="t-footnote text-text-3">{{ __('Starts') }}</p>
-                                    <p class="t-headline">{{ SiteFormat::dateTime($t['starts_at'], $t['timezone']) ?? __('To be announced') }}</p>
-                                </div>
-                                @if ($countdown)
-                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-accent/50 bg-accent/10 px-3 py-1.5 text-[13px] font-bold text-accent">
-                                        <x-site.icon name="clock" class="size-4" />{{ $countdown }}
-                                    </span>
-                                @endif
-                            </div>
-                        </div>
-                    </a>
-                @elseif (! $hasSports)
-                    <div class="card mt-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-                        <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-raised text-accent"><x-site.icon name="trophy" /></span>
-                        <div class="flex-1">
-                            <h2 class="t-headline">{{ __('Pick your sports') }}</h2>
-                            <p class="t-subhead mt-0.5 text-text-2">{{ __('Select what you play to see relevant tournaments.') }}</p>
-                        </div>
-                        <a href="{{ route('onboarding.sports') }}" class="btn btn-primary btn-compact">{{ __('Choose sports') }}</a>
-                    </div>
-                @else
-                    <p class="t-callout mt-2 text-text-2">{{ __("You haven't registered for a tournament yet.") }}</p>
-                @endif
-            </section>
-        @endguest
-
-        {{-- Sport shortcuts --}}
-        @if ($sports->isNotEmpty())
-            <section>
-                <x-site.section-header :title="__('Browse by sport')" />
-                <div class="rail -mx-4 scroll-px-4 px-4 sm:mx-0 sm:grid sm:grid-cols-[repeat(var(--n),minmax(0,1fr))] sm:px-0" style="--n: {{ min(4, $sports->count()) }}">
-                    @foreach ($sports as $sport)
-                        <a href="{{ route('tournaments.index', ['sport' => $sport->slug]) }}" class="card card-link flex w-36 flex-col items-center gap-3 px-3 py-5 text-center sm:w-auto">
-                            <span class="inline-flex size-14 items-center justify-center rounded-full border border-line-strong bg-surface-raised text-accent">
-                                <x-site.icon :name="'sport-'.$sport->icon" class="size-7" />
-                            </span>
-                            <span class="t-headline">{{ $sport->localizedName() }}</span>
-                        </a>
-                    @endforeach
-                </div>
-            </section>
-        @endif
-
-        {{-- Registration open --}}
-        @if (count($openNow))
-            <section>
-                <x-site.section-header :title="__('Registration open')" :subtitle="__('Places are going. Grab yours.')" :href="route('tournaments.index', ['open' => 1])" />
-                <div class="rail -mx-4 scroll-px-4 px-4 sm:mx-0 sm:scroll-px-0 sm:px-0">
-                    @foreach ($openNow as $t)
-                        <x-site.tournament-card :t="$t" />
-                    @endforeach
-                </div>
             </section>
         @endif
 

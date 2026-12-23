@@ -8,8 +8,8 @@
     <div class="page py-8 md:py-14">
         <div class="mx-auto max-w-2xl space-y-10 fade-up">
             <div>
-                <a href="{{ route('me.teams') }}" class="t-subhead inline-flex items-center gap-1 text-text-2 hover:text-text">
-                    <x-site.icon name="chevron-left" class="size-4 flip-rtl" />{{ __('My teams') }}
+                <a href="{{ route('me.teams') }}" class="-ms-1 inline-flex min-h-11 items-center gap-0.5 text-[17px] text-tint hover:opacity-80">
+                    <x-site.icon name="chevron-left" class="size-5 flip-rtl" stroke-width="2.2" />{{ __('My teams') }}
                 </a>
                 <div class="mt-3 flex items-center gap-4">
                     <x-site.avatar :url="$team->logoUrl()" :name="$team->name" size="64" class="!rounded-[16px]" />
@@ -27,7 +27,7 @@
                 <h2 id="members-title" class="t-title2">
                     {{ __('Members') }} @if ($limit)<span class="t-subhead text-text-2">({{ $members->count() }}/{{ $limit }})</span>@endif
                 </h2>
-                <ul class="card divide-y divide-line">
+                <ul class="card divide-y divide-separator">
                     @foreach ($members as $m)
                         <li class="flex flex-wrap items-center gap-3 px-5 py-3">
                             <x-site.avatar :user="$m->user" size="40" />
@@ -81,7 +81,7 @@
 
                 @if ($invitations->isNotEmpty())
                     <h3 class="t-headline pt-2">{{ __('Waiting for an answer') }}</h3>
-                    <ul class="card divide-y divide-line">
+                    <ul class="card divide-y divide-separator">
                         @foreach ($invitations as $inv)
                             <li class="flex items-center gap-3 px-5 py-3">
                                 <x-site.avatar :user="$inv->invitedUser" size="36" />

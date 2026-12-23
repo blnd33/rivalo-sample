@@ -7,8 +7,8 @@
 <x-site.layout :title="__('Check-in code')" :noindex="true">
     <div class="page py-8 md:py-14">
         <div class="mx-auto max-w-md space-y-6 fade-up">
-            <a href="{{ route('me.tournaments') }}" class="t-subhead inline-flex items-center gap-1 text-text-2 hover:text-text">
-                <x-site.icon name="chevron-left" class="size-4 flip-rtl" />{{ __('My tournaments') }}
+            <a href="{{ route('me.tournaments') }}" class="-ms-1 inline-flex min-h-11 items-center gap-0.5 text-[17px] text-tint hover:opacity-80">
+                <x-site.icon name="chevron-left" class="size-5 flip-rtl" stroke-width="2.2" />{{ __('My tournaments') }}
             </a>
 
             <section class="card overflow-hidden text-center">
@@ -21,7 +21,7 @@
 
                 <div class="px-6 py-6">
                     @if ($checkedIn)
-                        <div class="mx-auto flex max-w-xs flex-col items-center gap-3 rounded-[16px] bg-surface-raised px-6 py-10">
+                        <div class="mx-auto flex max-w-xs flex-col items-center gap-3 rounded-[16px] bg-fill px-6 py-10">
                             <x-site.icon name="check-circle" class="size-12 text-success" />
                             <p class="t-title3">{{ __('You are checked in') }}</p>
                             <p class="t-footnote text-text-2">{{ SiteFormat::dateTime($entry->checked_in_at->toIso8601String(), $tz) }}</p>
@@ -41,7 +41,7 @@
                     @endif
                 </div>
 
-                <dl class="grid grid-cols-2 gap-px border-t border-line bg-line text-start">
+                <dl class="grid grid-cols-2 gap-px border-t border-separator bg-line text-start">
                     <div class="bg-surface px-5 py-3">
                         <dt class="t-footnote text-text-3">{{ __('Player') }}</dt>
                         <dd class="break-words font-semibold"><bdi>{{ $member->display_name_snapshot ?: '@'.$member->username_snapshot }}</bdi></dd>

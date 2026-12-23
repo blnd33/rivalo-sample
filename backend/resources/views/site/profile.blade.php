@@ -53,10 +53,10 @@
             @if ($p['teams'] === null)
                 <p class="t-subhead text-text-2">{{ $hiddenNote }}</p>
             @elseif (count($p['teams']))
-                <ul class="card divide-y divide-line">
+                <ul class="card divide-y divide-separator">
                     @foreach ($p['teams'] as $team)
                         <li>
-                            <a href="{{ route('teams.show', $team['slug']) }}" class="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-surface-raised">
+                            <a href="{{ route('teams.show', $team['slug']) }}" class="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-white/5">
                                 <x-site.avatar :url="$team['logo_url']" :name="$team['name']" size="40" />
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate font-semibold">{{ $team['name'] }}</span>
@@ -99,10 +99,10 @@
             @if ($p['tournament_history'] === null)
                 <p class="t-subhead text-text-2">{{ $hiddenNote }}</p>
             @elseif (count($p['tournament_history']))
-                <ul class="card divide-y divide-line">
+                <ul class="card divide-y divide-separator">
                     @foreach ($p['tournament_history'] as $h)
                         <li>
-                            <a href="{{ route('tournaments.show', $h['tournament_slug']) }}" class="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-surface-raised">
+                            <a href="{{ route('tournaments.show', $h['tournament_slug']) }}" class="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-white/5">
                                 <x-site.icon name="trophy" class="size-5 shrink-0 text-text-2" />
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate font-semibold">{{ $h['tournament_name'] }}</span>

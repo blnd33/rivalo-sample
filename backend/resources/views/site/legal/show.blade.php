@@ -24,7 +24,7 @@
         {{-- English text keeps left-to-right layout on an Arabic page. --}}
         <x-site.plain-text :text="$body" class="t-body mt-8" :dir="$translationPending ? 'ltr' : null" :lang="$translationPending ? 'en' : null" />
 
-        <nav aria-label="{{ __('Legal') }}" class="mt-12 flex flex-wrap gap-2 border-t border-line pt-6">
+        <nav aria-label="{{ __('Legal') }}" class="mt-12 flex flex-wrap gap-2 border-t border-separator pt-6">
             @foreach (['terms' => __('Terms of use'), 'privacy' => __('Privacy policy'), 'community-guidelines' => __('Community guidelines')] as $s => $label)
                 <a href="{{ route('legal.show', $s) }}" class="chip" @if ($s === $slug) aria-current="page" @endif>{{ $label }}</a>
             @endforeach

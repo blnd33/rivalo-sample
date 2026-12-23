@@ -32,7 +32,7 @@
         </header>
 
         @if ($a['cover_url'])
-            <img src="{{ $a['cover_url'] }}" alt="" decoding="async" class="mt-6 aspect-[16/9] w-full rounded-[20px] border border-line object-cover">
+            <img src="{{ $a['cover_url'] }}" alt="" decoding="async" class="mt-6 aspect-[16/9] w-full rounded-[20px] border border-separator object-cover">
         @endif
 
         @if ($a['is_sample_data'])
@@ -43,7 +43,7 @@
 
         @if ($a['tournament'])
             <a href="{{ route('tournaments.show', $a['tournament']['slug']) }}" class="card card-link mt-10 flex items-center gap-4 p-4">
-                <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-raised text-accent"><x-site.icon name="trophy" class="size-6" /></span>
+                <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-fill text-tint"><x-site.icon name="trophy" class="size-6" /></span>
                 <span class="min-w-0 flex-1">
                     <span class="t-footnote block text-text-2">{{ __('Tournament') }}</span>
                     <span class="t-headline block truncate">{{ $a['tournament']['name'] }}</span>

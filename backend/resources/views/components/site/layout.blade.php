@@ -33,7 +33,9 @@
         ['route' => 'store.index', 'match' => ['store.*', 'bag', 'checkout', 'orders.*'], 'icon' => 'bag', 'label' => __('Store'), 'wide_only' => true],
         ['route' => 'me', 'match' => 'me*', 'icon' => 'user', 'label' => __('Profile')],
     ], fn ($t) => Route::has($t['route']) && ($t['route'] !== 'store.index' || \App\Http\Controllers\Site\StoreController::open())));
-    $phoneTabs = array_values(array_filter($tabs, fn ($t) => ! ($t['wide_only'] ?? false)));
+    // Phones get five tabs: while the store is open it takes the News tab's place (news stays on Home).
+    $storeTab = collect($tabs)->contains('route', 'store.index');
+    $phoneTabs = array_values(array_filter($tabs, fn ($t) => $storeTab ? $t['route'] !== 'news.index' : ! ($t['wide_only'] ?? false)));
     $storeOpen = ! $anonymous && \App\Http\Controllers\Site\StoreController::open();
     $bagCount = $storeOpen && $user ? (int) \App\Models\CartItem::where('user_id', $user->id)->sum('quantity') : 0;
     $unread = $user ? \App\Models\UserNotification::where('user_id', $user->id)->whereNull('read_at')->count() : 0;
@@ -88,66 +90,65 @@
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:font-bold focus:text-on-primary">{{ __('Skip to content') }}</a>
 
 {{-- Header: wordmark, navigation on wide screens, language and account --}}
-<header class="frosted sticky top-0 z-40 border-b border-line pt-[env(safe-area-inset-top)]">
+<header class="frosted hairline-b sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
     <div class="page flex h-14 items-center gap-3 md:h-16">
         @if ($back)
-            <a href="{{ $back }}" class="-ms-2 inline-flex size-11 items-center justify-center rounded-full text-text hover:bg-surface-raised md:hidden" aria-label="{{ __('Back') }}">
-                <x-site.icon name="chevron-left" />
+            <a href="{{ $back }}" class="-ms-2 inline-flex size-11 items-center justify-center rounded-full text-tint hover:bg-fill md:hidden" aria-label="{{ __('Back') }}">
+                <x-site.icon name="chevron-left" class="size-7" stroke-width="2.2" />
             </a>
         @endif
         <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center" aria-label="{{ __('RIVALO home') }}">
             <x-wordmark :height="20" aria-hidden="true" />
         </a>
 
-        <nav class="ms-6 hidden items-center gap-1 md:flex" aria-label="{{ __('Main') }}">
+        <nav class="ms-6 hidden flex-1 items-center justify-center gap-1 md:flex" aria-label="{{ __('Main') }}">
             @foreach ($tabs as $tab)
                 @continue($tab['route'] === 'me')
                 @php $active = request()->routeIs($tab['match']); @endphp
                 <a href="{{ route($tab['route']) }}" @if ($active) aria-current="page" @endif
-                   class="relative rounded-full px-3.5 py-2 text-[15px] font-semibold transition-colors {{ $active ? 'text-text' : 'text-text-2 hover:text-text' }}">
+                   class="inline-flex min-h-9 items-center rounded-full px-3.5 text-[15px] font-semibold transition-colors {{ $active ? 'bg-white/12 text-text' : 'text-text-2 hover:bg-white/6 hover:text-text' }}">
                     {{ $tab['label'] }}
-                    @if ($active)<span class="absolute inset-x-3.5 -bottom-[13px] h-0.5 rounded-full bg-accent" aria-hidden="true"></span>@endif
                 </a>
             @endforeach
         </nav>
 
-        <div class="ms-auto flex items-center gap-1">
+        <div class="ms-auto flex items-center gap-1.5 md:ms-0">
             @if ($user)
-                <a href="{{ route('inbox') }}" class="relative inline-flex size-11 items-center justify-center rounded-full text-text hover:bg-surface-raised"
+                <a href="{{ route('inbox') }}" class="icon-btn relative size-10 bg-white/8 hover:bg-white/14"
                    aria-label="{{ $unread ? trans_choice('{1} Inbox, 1 unread|[2,*] Inbox, :count unread', $unread, ['count' => $unread]) : __('Inbox') }}"
                    @if (request()->routeIs('inbox')) aria-current="page" @endif>
-                    <x-site.icon name="bell" class="size-6" />
+                    <x-site.icon name="bell" class="size-5" />
                     @if ($unread)
-                        <span class="absolute end-1 top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold leading-5 text-on-accent" aria-hidden="true">{{ $unread > 99 ? '99+' : $unread }}</span>
+                        <span class="badge absolute -end-0.5 -top-0.5 ring-2 ring-black" aria-hidden="true">{{ $unread > 99 ? '99+' : $unread }}</span>
                     @endif
                 </a>
             @endif
             @if ($storeOpen)
-                <a href="{{ $user ? route('bag') : route('store.index') }}" class="relative inline-flex size-11 items-center justify-center rounded-full text-text hover:bg-surface-raised"
+                <a href="{{ $user ? route('bag') : route('store.index') }}" class="icon-btn relative size-10 bg-white/8 hover:bg-white/14"
                    aria-label="{{ $bagCount ? trans_choice('{1} Bag, 1 item|[2,*] Bag, :count items', $bagCount, ['count' => $bagCount]) : ($user ? __('Bag') : __('Store')) }}"
                    @if (request()->routeIs('bag')) aria-current="page" @endif>
-                    <x-site.icon name="bag" class="size-6" />
+                    <x-site.icon name="bag" class="size-5" />
                     @if ($bagCount)
-                        <span class="absolute end-1 top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold leading-5 text-on-accent" aria-hidden="true">{{ $bagCount > 99 ? '99+' : $bagCount }}</span>
+                        <span class="badge absolute -end-0.5 -top-0.5 ring-2 ring-black" aria-hidden="true">{{ $bagCount > 99 ? '99+' : $bagCount }}</span>
                     @endif
                 </a>
             @endif
             <x-site.language-menu />
             @if ($user)
-                <a href="{{ route('me') }}" class="hidden items-center gap-2 rounded-full py-1 pe-3 ps-1 hover:bg-surface-raised md:inline-flex" @if (request()->routeIs('me*')) aria-current="page" @endif>
-                    <x-site.avatar :user="$user" size="32" />
-                    <span class="max-w-36 truncate text-[15px] font-semibold">{{ '@'.$user->username }}</span>
+                <a href="{{ route('me') }}" class="hidden items-center gap-2 rounded-full py-1 pe-3 ps-1 hover:bg-white/8 md:inline-flex" @if (request()->routeIs('me*')) aria-current="page" @endif>
+                    <x-site.avatar :user="$user" size="34" />
+                    <span class="max-w-36 truncate text-[15px] font-semibold"><bdi>{{ '@'.$user->username }}</bdi></span>
                 </a>
             @elseif (! $anonymous)
-                <a href="{{ route('login') }}" class="btn btn-ghost btn-compact hidden sm:inline-flex">{{ __('Sign in') }}</a>
-                <a href="{{ route('register') }}" class="btn btn-primary btn-compact">{{ __('Create account') }}</a>
+                <a href="{{ route('login') }}" class="btn btn-ghost btn-compact hidden min-h-10 sm:inline-flex">{{ __('Sign in') }}</a>
+                <a href="{{ route('register') }}" class="btn btn-light btn-compact min-h-10 px-4">{{ __('Create account') }}</a>
             @endif
         </div>
     </div>
 </header>
 
 {{-- Offline banner (shown by app.js when the connection drops) --}}
-<div data-offline-banner hidden role="status" class="border-b border-line bg-surface-raised">
+<div data-offline-banner hidden role="status" class="hairline-b bg-card">
     <div class="page flex items-center gap-2 py-2 text-[15px] text-text-2">
         <x-site.icon name="wifi-off" class="size-5 text-warning" />
         {{ __("You're offline. Some information may be out of date.") }}
@@ -155,16 +156,16 @@
 </div>
 
 @if ($user && ! $user->hasVerifiedEmail() && ! request()->routeIs('verification.notice'))
-    <div class="border-b border-line bg-surface">
+    <div class="hairline-b bg-card">
         <div class="page flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
             <x-site.icon name="mail" class="size-5 text-warning" />
             <p class="text-[15px]"><strong class="font-semibold">{{ __('Verify your email') }}.</strong> <span class="text-text-2">{{ __('Needed to join teams and register for tournaments.') }}</span></p>
-            <a href="{{ route('verification.notice') }}" class="ms-auto inline-flex min-h-11 items-center text-[15px] font-semibold text-accent underline">{{ __('Verify now') }}</a>
+            <a href="{{ route('verification.notice') }}" class="ms-auto inline-flex min-h-11 items-center text-[15px] font-semibold text-tint underline">{{ __('Verify now') }}</a>
         </div>
     </div>
 @endif
 
-<main id="main" tabindex="-1" class="pb-[calc(56px+env(safe-area-inset-bottom)+32px)] outline-none md:pb-20">
+<main id="main" tabindex="-1" class="pb-[calc(50px+env(safe-area-inset-bottom)+32px)] outline-none md:pb-20">
     @if (session('status') && ! $anonymous)
         <div class="page pt-4">
             <x-site.alert tone="success">{{ session('status') }}</x-site.alert>
@@ -173,7 +174,7 @@
     {{ $slot }}
 </main>
 
-<footer class="hidden border-t border-line md:block">
+<footer class="hidden hairline-t bg-[#0A0A0A] md:block">
     <div class="page flex flex-wrap items-center gap-x-6 gap-y-3 py-8 text-[15px] text-text-2">
         <x-wordmark :height="16" aria-hidden="true" />
         <span>{{ __('Play. Win. Rise.') }}</span>
@@ -193,7 +194,7 @@
 
 {{-- "Add to Home Screen" hint (app.js decides when to show it) --}}
 <div data-install-hint hidden class="fixed inset-x-3 bottom-[calc(56px+env(safe-area-inset-bottom)+12px)] z-40 md:inset-x-auto md:bottom-6 md:end-6 md:w-96">
-    <div class="card flex items-start gap-3 p-4 shadow-2xl shadow-black">
+    <div class="glass flex items-start gap-3 rounded-[22px] p-4 shadow-2xl shadow-black">
         <img src="/icons/icon-192.png" alt="" width="44" height="44" class="rounded-[10px]">
         <div class="min-w-0 flex-1">
             <p class="t-headline">{{ __('Get the RIVALO app') }}</p>
@@ -203,21 +204,21 @@
             </p>
             <button type="button" data-install-accept data-install-mode="prompt" class="btn btn-primary btn-compact mt-3">{{ __('Add to Home Screen') }}</button>
         </div>
-        <button type="button" data-install-dismiss class="-me-2 -mt-2 inline-flex size-11 items-center justify-center rounded-full text-text-2 hover:bg-surface-raised" aria-label="{{ __('Not now') }}">
+        <button type="button" data-install-dismiss class="-me-2 -mt-2 inline-flex size-11 items-center justify-center rounded-full text-text-2 hover:bg-white/5" aria-label="{{ __('Not now') }}">
             <x-site.icon name="x" class="size-5" />
         </button>
     </div>
 </div>
 
 {{-- Tab bar on phones and small tablets --}}
-<nav class="frosted fixed inset-x-0 bottom-0 z-40 border-t border-line safe-bottom md:hidden" aria-label="{{ __('Main') }}">
-    <ul class="mx-auto grid h-14 max-w-xl" style="grid-template-columns: repeat({{ count($phoneTabs) }}, minmax(0, 1fr))">
+<nav class="frosted hairline-t fixed inset-x-0 bottom-0 z-40 safe-bottom md:hidden" aria-label="{{ __('Main') }}">
+    <ul class="mx-auto grid h-[50px] max-w-xl" style="grid-template-columns: repeat({{ count($phoneTabs) }}, minmax(0, 1fr))">
         @foreach ($phoneTabs as $tab)
             @php $active = request()->routeIs($tab['match']); @endphp
             <li>
                 <a href="{{ route($tab['route']) }}" @if ($active) aria-current="page" @endif
-                   class="flex h-14 flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold {{ $active ? 'text-accent' : 'text-text-2' }}">
-                    <x-site.icon :name="$tab['icon']" class="size-6" />
+                   class="flex h-[50px] flex-col items-center justify-center gap-[3px] pt-1 text-[10.5px] font-medium transition-transform active:scale-95 {{ $active ? 'text-tint' : 'text-[rgb(235_235_245/0.6)]' }}">
+                    <x-site.icon :name="$tab['icon']" class="size-[26px]" :stroke-width="$active ? 2.1 : 1.7" />
                     <span class="max-w-full truncate px-1">{{ $tab['label'] }}</span>
                 </a>
             </li>

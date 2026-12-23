@@ -4,7 +4,7 @@
     <table class="w-full text-[15px]">
         @if ($caption)<caption class="sr-only">{{ $caption }}</caption>@endif
         <thead class="t-footnote text-text-3">
-            <tr class="border-b border-line">
+            <tr class="border-b border-separator">
                 <th scope="col" class="w-10 px-3 py-2 text-start font-semibold">#</th>
                 <th scope="col" class="px-2 py-2 text-start font-semibold">{{ __('Entrant') }}</th>
                 <th scope="col" class="w-9 px-1 py-2 text-center font-semibold"><abbr title="{{ __('Played') }}">{{ __('P') }}</abbr></th>
@@ -17,7 +17,7 @@
         <tbody>
             @foreach ($rows as $i => $r)
                 @php $through = $advance && $i < $advance; @endphp
-                <tr @class(['border-b border-line last:border-0', 'bg-accent/10' => $r['is_mine']])>
+                <tr @class(['border-b border-separator last:border-0', 'bg-accent/10' => $r['is_mine']])>
                     <td class="px-3 py-2.5">
                         <span @class(['inline-flex size-6 items-center justify-center rounded-full text-[13px] font-bold', 'bg-success/15 text-success' => $through, 'text-text-3' => ! $through])>{{ $i + 1 }}</span>
                         @if ($through)<span class="sr-only">{{ __('Goes through') }}</span>@endif
