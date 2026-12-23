@@ -8,11 +8,13 @@ use App\Models\PointsRuleSet;
 use App\Models\Season;
 use App\Models\Sport;
 use App\Services\PointsService;
+use App\Services\TeamStandingsService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Leaderboards per discipline, for the active season, a closed season or all time. The rows are
+ * Leaderboards per discipline, for the active season, a closed season or all time, plus team
+ * records (wins, draws, losses, titles) for disciplines played by teams. The rows are
  * the app's (PointsService::leaderboard): points from approved results only, names as each
  * player's privacy settings allow.
  */
@@ -26,6 +28,7 @@ class RankingsController extends Controller
             'sport' => ['nullable', 'string', 'max:64'],
             'discipline' => ['nullable', 'string', 'max:80'],
             'season' => ['nullable', 'string', 'max:20'],
+            'view' => ['nullable', 'in:players,teams'],
         ]);
         $user = $request->user();
 
@@ -57,6 +60,13 @@ class RankingsController extends Controller
         };
 
         $rows = $discipline ? $this->points->leaderboard($discipline->id, $season?->id) : [];
+        // Team records for disciplines played by teams or pairs (TeamStandingsService).
+        $hasTeams = $discipline && array_intersect(['team', 'pair'], $discipline->registration_types ?? []) !== [];
+        $view = $hasTeams && ($data['view'] ?? null) === 'teams' ? 'teams' : 'players';
+        $myTeams = $user ? $user->activeMemberships()->pluck('team_id')->map(fn ($id) => (int) $id)->all() : [];
+        $teamRows = $view === 'teams'
+            ? array_map(fn ($r) => $r + ['is_mine' => in_array($r['team_id'], $myTeams, true)], app(TeamStandingsService::class)->table($discipline->id, $season?->id))
+            : [];
 
         return view('site.rankings', [
             'sports' => $sports,
@@ -74,7 +84,10 @@ class RankingsController extends Controller
                 'is_me' => $user?->id === $r['user_id'],
             ], $rows),
             'hasRules' => $discipline && PointsRuleSet::where('discipline_id', $discipline->id)->where('status', '!=', 'draft')->exists(),
-            'chosen' => isset($data['sport']) || isset($data['season']),
+            'chosen' => isset($data['sport']) || isset($data['season']) || $view === 'teams',
+            'hasTeams' => $hasTeams,
+            'view' => $view,
+            'teamRows' => $teamRows,
         ]);
     }
 }

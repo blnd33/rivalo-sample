@@ -5,6 +5,7 @@
         'sport' => $discipline?->sport->slug,
         'discipline' => $discipline?->slug,
         'season' => $seasonKey,
+        'view' => $view === 'teams' ? 'teams' : null,
     ], $change)));
     $boardName = $discipline ? $discipline->sport->localizedName().' · '.$discipline->localizedName() : null;
     $title = $boardName ? __('Rankings').' · '.$boardName : __('Rankings');
@@ -44,6 +45,62 @@
                 </nav>
             @endif
 
+            @if ($hasTeams)
+                <nav aria-label="{{ __('Leaderboard') }}" class="segmented mb-6 max-w-xs">
+                    <a href="{{ $link(['view' => null]) }}" @if ($view === 'players') aria-current="page" @endif>{{ __('Players') }}</a>
+                    <a href="{{ $link(['view' => 'teams']) }}" @if ($view === 'teams') aria-current="page" @endif>{{ __('Teams') }}</a>
+                </nav>
+            @endif
+
+            @if ($view === 'teams')
+            <section aria-labelledby="board">
+                <h2 id="board" class="t-title2 mb-1">{{ $boardName }} · {{ __('Teams') }}@if ($season)<span class="text-text-2"> · {{ $season->name }}</span>@endif</h2>
+                <p class="t-footnote mb-3 text-text-3">{{ __('Team records from approved results, ordered by wins, then titles. Team points are not awarded yet.') }}</p>
+                @if (count($teamRows))
+                    <div class="card overflow-x-auto">
+                        <table class="w-full text-[15px]">
+                            <caption class="sr-only">{{ $boardName }} · {{ __('Teams') }}</caption>
+                            <thead class="t-footnote text-text-3">
+                                <tr class="border-b border-separator">
+                                    <th scope="col" class="w-10 px-2 py-2 text-start font-semibold sm:w-12 sm:px-3">#</th>
+                                    <th scope="col" class="px-2 py-2 text-start font-semibold">{{ __('Team') }}</th>
+                                    <th scope="col" class="hidden w-24 px-2 py-2 text-center font-semibold sm:table-cell">{{ __('Tournaments') }}</th>
+                                    <th scope="col" class="w-7 px-0.5 py-2 text-center font-semibold sm:w-10 sm:px-1"><abbr title="{{ __('Won') }}">{{ __('W') }}</abbr></th>
+                                    <th scope="col" class="w-7 px-0.5 py-2 text-center font-semibold sm:w-10 sm:px-1"><abbr title="{{ __('Drawn') }}">{{ __('D') }}</abbr></th>
+                                    <th scope="col" class="w-7 px-0.5 py-2 text-center font-semibold sm:w-10 sm:px-1"><abbr title="{{ __('Lost') }}">{{ __('L') }}</abbr></th>
+                                    <th scope="col" class="w-12 px-2 py-2 text-end font-semibold sm:w-16 sm:px-3"><span class="sr-only sm:not-sr-only">{{ __('Titles') }}</span><x-site.icon name="trophy" class="ms-auto size-4 sm:hidden" aria-hidden="true" /></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($teamRows as $r)
+                                    <tr @class(['border-b border-separator last:border-0', 'bg-accent/10' => $r['is_mine']])>
+                                        <td class="px-2 py-2 sm:px-3">
+                                            <span class="inline-flex size-8 items-center justify-center rounded-full text-[14px] font-bold {{ $medal[$r['rank']] ?? 'text-text-3' }}">{{ $r['rank'] }}</span>
+                                        </td>
+                                        <td class="max-w-0 px-2 py-2">
+                                            <a href="{{ route('teams.show', $r['slug']) }}" class="flex min-h-11 items-center gap-2 hover:underline sm:gap-3">
+                                                <x-site.avatar :url="$r['logo_url']" :name="$r['name']" size="36" />
+                                                <span class="min-w-0">
+                                                    <span class="block truncate font-semibold">{{ $r['name'] }}</span>
+                                                    @if ($r['is_mine'])<span class="t-footnote block text-text-3">{{ __('Your team') }}</span>@endif
+                                                </span>
+                                            </a>
+                                        </td>
+                                        <td class="hidden px-2 py-2 text-center tabular-nums text-text-2 sm:table-cell">{{ $r['tournaments'] }}</td>
+                                        <td class="px-0.5 py-2 text-center sm:px-1 font-bold tabular-nums">{{ $r['won'] }}</td>
+                                        <td class="px-0.5 py-2 text-center sm:px-1 tabular-nums text-text-2">{{ $r['drawn'] }}</td>
+                                        <td class="px-0.5 py-2 text-center sm:px-1 tabular-nums text-text-2">{{ $r['lost'] }}</td>
+                                        <td class="px-2 py-2 text-end tabular-nums sm:px-3">@if ($r['titles'])<span class="inline-flex items-center gap-1 font-semibold text-gold"><x-site.icon name="trophy" class="size-4" />{{ $r['titles'] }}</span>@else<span class="text-text-3">0</span>@endif</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <x-site.empty-state icon="rankings" :title="__('No team results yet')" :body="__('Team records appear once referees approve results in team tournaments.')" />
+                @endif
+            </section>
+            @else
             <section aria-labelledby="board">
                 <h2 id="board" class="t-title2 mb-3">{{ $boardName }}@if ($season)<span class="text-text-2"> · {{ $season->name }}</span>@endif</h2>
 
@@ -91,6 +148,7 @@
                     <x-site.empty-state icon="rankings" :title="__('No points yet')" :body="__('Points appear once referees approve results in ranking tournaments.')" />
                 @endif
             </section>
+            @endif
         @endif
 
         <section aria-labelledby="how" class="mt-12">

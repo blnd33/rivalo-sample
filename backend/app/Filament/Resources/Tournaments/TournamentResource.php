@@ -34,6 +34,7 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
@@ -176,6 +177,11 @@ class TournamentResource extends Resource
         return $table
             ->defaultSort('starts_at', 'desc')
             ->columns([
+                // Cover photo (players see it on the website and in the app); a dash when none.
+                ImageColumn::make('cover_path')->label('')->disk('public')->visibility('public')
+                    ->imageWidth(72)->imageHeight(48)->checkFileExistence(false)
+                    ->defaultImageUrl(fn () => 'data:image/svg+xml;utf8,'.rawurlencode('<svg xmlns="http://www.w3.org/2000/svg" width="72" height="48"><rect width="72" height="48" rx="10" fill="#2C2C2E"/><path d="M28 18h16v10a8 8 0 0 1-16 0zM32 36h8M36 32v4" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'))
+                    ->extraImgAttributes(['class' => 'rv-cover-thumb', 'alt' => '', 'loading' => 'lazy']),
                 TextColumn::make('name')->searchable()->weight('semibold')->wrap()
                     ->description(fn (Tournament $record) => $record->is_sample_data ? new HtmlString('<span class="rivalo-sample-badge">'.e(__('Sample data')).'</span>') : null),
                 TextColumn::make('discipline.name')->label(__('Discipline')),

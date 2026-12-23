@@ -2245,5 +2245,12 @@
     "You left :shop": "غادرت :shop",
     "You no longer have access to :shop in the Seller Hub.": "لم يعد لديك وصول إلى :shop في مركز البائعين.",
     "You own this shop already.": "أنت تملك هذا المتجر بالفعل.",
-    "You won’t get a message about :size.": "لن تصلك رسالة عن :size."
+    "You won’t get a message about :size.": "لن تصلك رسالة عن :size.",
+    "Drafts": "المسودات",
+    "Finished": "منتهية",
+    "Leaderboard": "الترتيب",
+    "Team records from approved results, ordered by wins, then titles. Team points are not awarded yet.": "سجلات الفرق من النتائج المعتمدة، مرتبة حسب الانتصارات ثم الألقاب. لا تُمنح نقاط للفرق بعد.",
+    "Titles": "الألقاب",
+    "No team results yet": "لا توجد نتائج للفرق بعد",
+    "Team records appear once referees approve results in team tournaments.": "تظهر سجلات الفرق بعد أن يعتمد الحكام النتائج في بطولات الفرق."
 }

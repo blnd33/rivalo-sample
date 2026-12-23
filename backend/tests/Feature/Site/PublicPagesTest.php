@@ -21,6 +21,7 @@ use App\Services\PointsService;
 use App\Services\RegistrationService;
 use App\Services\ResultService;
 use App\Services\TeamService;
+use App\Services\TeamStandingsService;
 use App\Services\TournamentService;
 use App\Services\VenueService;
 use Tests\TestCase;
@@ -184,6 +185,53 @@ class PublicPagesTest extends TestCase
 
         $this->get(route('rankings', $query + ['season' => 'all']))->assertOk()->assertSee($winner->username);
         $this->actingAs($winner, 'player')->get(route('rankings', $query))->assertOk()->assertSee('bg-accent/10', false);
+    }
+
+    public function test_rankings_have_a_team_table_from_approved_results(): void
+    {
+        $admin = $this->staff(RoleName::SuperAdmin);
+        $organizer = $this->staff(RoleName::TournamentOrganizer);
+        $referee = $this->staff(RoleName::Referee);
+        $t = $this->tournament(['discipline' => 'doubles', 'name' => 'Pairs Night', 'max_entrants' => 4], organizer: $organizer);
+        app(TournamentService::class)->assignStaff($t, $referee, $admin, StaffRole::Referee);
+
+        $teams = [];
+        foreach (['Net Rushers', 'Wall Masters'] as $name) {
+            $team = $this->teamWithMembers('padel', 1);
+            $team->forceFill(['name' => $name])->save();
+            $members = $team->activeMemberships()->pluck('user_id')->all();
+            $entry = app(RegistrationService::class)->register($t->fresh(), $team->captain, $team, $members);
+            app(VenueService::class)->checkIn($entry, $organizer);
+            $teams[$name] = $team;
+        }
+        $t = app(TournamentService::class)->transition($t->fresh(), $admin, TournamentStatus::RegistrationClosed);
+        app(FixtureService::class)->generate($t, $organizer);
+        app(FixtureService::class)->publish($t, $organizer);
+        $match = TournamentMatch::where('tournament_id', $t->id)->where('status', MatchStatus::Ready->value)->firstOrFail();
+        $winnerTeam = $match->participants()->where('slot', 1)->first()->entry->team;
+        $loserTeam = $match->participants()->where('slot', 2)->first()->entry->team;
+
+        // A result waiting for the referee does not count yet.
+        app(ResultService::class)->submit($match->fresh(), $referee, ['outcome' => 'normal', 'slot1' => 6, 'slot2' => 3]);
+        $this->assertSame([], app(TeamStandingsService::class)->table($t->discipline_id));
+
+        app(ResultService::class)->submit($match->fresh(), $referee, ['outcome' => 'normal', 'slot1' => 6, 'slot2' => 3, 'approve' => true]);
+        app(PointsService::class)->finalize($t->fresh(), $organizer);
+
+        $rows = app(TeamStandingsService::class)->table($t->discipline_id);
+        $this->assertSame([$winnerTeam->name, 1, 1, 0, 1], [$rows[0]['name'], $rows[0]['rank'], $rows[0]['won'], $rows[0]['lost'], $rows[0]['titles']]);
+        $this->assertSame([$loserTeam->name, 2, 0, 1, 0], [$rows[1]['name'], $rows[1]['rank'], $rows[1]['won'], $rows[1]['lost'], $rows[1]['titles']]);
+
+        $this->get('/rankings?sport=padel&discipline=doubles&view=teams')->assertOk()
+            ->assertSee('Teams')->assertSeeInOrder([$winnerTeam->name, $loserTeam->name])
+            ->assertSee('/teams/'.$winnerTeam->slug, false);
+        // The team captain sees their own team marked.
+        $this->actingAs($winnerTeam->captain, 'player')->get('/rankings?sport=padel&discipline=doubles&view=teams')->assertSee('Your team');
+
+        // Disbanded teams leave the table; one-player disciplines have no team switch.
+        $loserTeam->forceFill(['status' => 'disbanded', 'disbanded_at' => now()])->save();
+        $this->assertCount(1, app(TeamStandingsService::class)->table($t->discipline_id));
+        $this->get('/rankings?sport=billiards&discipline=9-ball&view=teams')->assertOk()->assertDontSee('Wall Masters');
     }
 
     public function test_rankings_say_so_when_no_points_table_is_published(): void

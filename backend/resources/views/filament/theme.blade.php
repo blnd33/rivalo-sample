@@ -176,6 +176,9 @@
     .rv-tile-detail { font-size: 12px; color: var(--rv-text-2); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .rv-tile-count { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
+    /* Tournament cover thumbnails in the admin list. */
+    .rv-cover-thumb { border-radius: 10px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+
     .rivalo-sample-badge {
         display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .55rem; border-radius: 999px;
         font-size: .7rem; font-weight: 700; letter-spacing: .02em;

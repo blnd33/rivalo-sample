@@ -1047,5 +1047,10 @@
     "You left :shop": "Tu ji :shop derketî",
     "You no longer have access to :shop in the Seller Hub.": "Êdî destûra te ji bo :shop di Navenda Firoşkaran de nîne.",
     "You own this shop already.": "Tu jixwe xwediyê vê dikanê yî.",
-    "You won’t get a message about :size.": "Tu yê derbarê :size de peyamekê nestînî."
+    "You won’t get a message about :size.": "Tu yê derbarê :size de peyamekê nestînî.",
+    "Leaderboard": "Rêzbendî",
+    "Team records from approved results, ordered by wins, then titles. Team points are not awarded yet.": "Tomarên tîman ji encamên pejirandî, li gorî serkeftinan û paşê sernavan rêzkirî. Hîn xal ji tîman re nayên dayîn.",
+    "Titles": "Sernav",
+    "No team results yet": "Hîn encamên tîman tune",
+    "Team records appear once referees approve results in team tournaments.": "Tomarên tîman xuya dibin dema ku hakem encamên tûrnuvayên tîman dipejirînin."
 }
