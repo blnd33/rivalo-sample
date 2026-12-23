@@ -14,6 +14,8 @@
         $m['status'] === 'ready' => __('Ready to play'),
         default => __('Waiting for opponents'),
     };
+    // Refreshes itself while the event is on and this match is still to be decided.
+    $live = $t['status'] === 'in_progress' && ! in_array($m['status'], ['completed', 'cancelled', 'bye'], true);
     $statusTone = match ($m['status']) { 'completed' => 'success', 'ready' => 'accent', 'cancelled' => 'error', default => 'neutral' };
     $scores = $r['scores'] ?? null;
     $sets = $scores['sets'] ?? null;
@@ -35,6 +37,11 @@
             <h1 class="t-headline mt-0.5">{{ $heading }}</h1>
         </header>
 
+        @if ($live)
+            <div class="mt-3 flex justify-center"><x-site.live-status /></div>
+        @endif
+
+        <div data-live-region="match">
         {{-- Scoreboard --}}
         <section aria-label="{{ __('Score') }}" class="mt-6">
             <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-3">
@@ -96,6 +103,21 @@
         @endif
         @if ($r)
             <x-site.alert tone="success" class="mt-4">{{ __('Approved by a referee.') }}</x-site.alert>
+            @if ($m['status'] === 'completed')
+                <div class="mt-4 flex justify-center">
+                    <x-site.share-card :label="__('Share result')" :card="[
+                        'kind' => 'match',
+                        'tournament' => $t['name'],
+                        'stage' => $heading,
+                        'a' => $names[0],
+                        'b' => $names[1],
+                        'score' => $r['score_line'],
+                        'winner' => $r['is_draw'] ? null : ($m['slots'][0]['is_winner'] ? 1 : ($m['slots'][1]['is_winner'] ? 2 : null)),
+                        'is_draw' => (bool) $r['is_draw'],
+                        'url' => route('matches.show', $m['id']),
+                    ]" />
+                </div>
+            @endif
         @elseif ($m['pending_submission'])
             <x-site.alert tone="warning" class="mt-4">{{ $m['pending_submission']['by_my_side']
                 ? __('Result sent: :score. Waiting for the referee.', ['score' => $m['pending_submission']['score_line']])
@@ -104,6 +126,7 @@
         @if ($m['open_dispute'])
             <x-site.alert tone="warning" class="mt-4">{{ __('Your dispute is being reviewed by a referee.') }}</x-site.alert>
         @endif
+        </div>
 
         @include('site.matches.partials.result-forms')
 

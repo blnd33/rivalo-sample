@@ -10,7 +10,11 @@
         'scope' => $scope === 'upcoming' ? null : $scope,
         'sport' => $sport?->slug,
         'open' => $openOnly ? 1 : null,
+        'city' => $city,
+        'when' => $when,
     ], $change)));
+    $whenLabels = ['today' => __('Today'), 'week' => __('Next 7 days'), 'month' => __('Next 30 days')];
+    $filtered = $sport !== null || $openOnly || $city !== null || $when !== null;
     $title = $sport ? __(':sport tournaments', ['sport' => $sport->localizedName()]) : __('Tournaments');
 @endphp
 <x-site.layout :title="$title"
@@ -25,12 +29,44 @@
         {{-- List: upcoming, past, and for signed-in players their own and their sports. --}}
         <nav aria-label="{{ __('Tournament lists') }}" class="rail -mx-4 mb-4 flex scroll-px-4 gap-2 overflow-x-auto px-4 sm:mx-0 sm:scroll-px-0 sm:px-0">
             @foreach ($scopes as $s)
-                <a href="{{ $link(['scope' => $s === 'upcoming' ? null : $s, 'open' => in_array($s, ['upcoming', 'for_me'], true) && $openOnly ? 1 : null]) }}"
+                <a href="{{ $link(['scope' => $s === 'upcoming' ? null : $s, 'open' => in_array($s, ['upcoming', 'for_me'], true) && $openOnly ? 1 : null, 'when' => $s === 'past' ? null : $when]) }}"
                    class="chip shrink-0" @if ($scope === $s) aria-current="page" @endif>
                     {{ $scopeLabels[$s] }}
                 </a>
             @endforeach
         </nav>
+
+        {{-- City and dates: a small form that also works without JavaScript. --}}
+        @if (count($cities) || $scope !== 'past')
+            <form method="GET" action="{{ route('tournaments.index') }}" class="mb-4 flex flex-wrap items-end gap-3" data-autosubmit>
+                @foreach (array_filter(['scope' => $scope === 'upcoming' ? null : $scope, 'sport' => $sport?->slug, 'open' => $openOnly ? 1 : null]) as $name => $value)
+                    <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                @endforeach
+                @if (count($cities))
+                    <label class="min-w-40 flex-1 sm:max-w-56">
+                        <span class="field-label">{{ __('City') }}</span>
+                        <select name="city" class="field-input">
+                            <option value="">{{ __('All cities') }}</option>
+                            @foreach ($cities as $c)
+                                <option value="{{ $c }}" @selected($city === $c)>{{ $c }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                @endif
+                @if ($scope !== 'past')
+                    <label class="min-w-40 flex-1 sm:max-w-56">
+                        <span class="field-label">{{ __('When') }}</span>
+                        <select name="when" class="field-input">
+                            <option value="">{{ __('Any time') }}</option>
+                            @foreach ($whenLabels as $value => $label)
+                                <option value="{{ $value }}" @selected($when === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                @endif
+                <button type="submit" class="btn btn-secondary btn-compact" data-autosubmit-button>{{ __('Apply') }}</button>
+            </form>
+        @endif
 
         {{-- Sport filter, plus "registration open" for lists that can have open tournaments. --}}
         <div class="rail -mx-4 mb-8 flex scroll-px-4 gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:scroll-px-0 sm:px-0" role="group" aria-label="{{ __('Filter') }}">
@@ -62,14 +98,14 @@
                     $scope === 'mine' => [__('No tournaments yet'), __("You haven't registered for a tournament yet.")],
                     $scope === 'for_me' && ! $hasSports => [__('Pick your sports'), __('Select what you play to see relevant tournaments.')],
                     $scope === 'past' => [__('No past tournaments'), __('Finished tournaments and their results will appear here.')],
-                    $sport !== null || $openOnly => [__('No tournaments match'), __('Try another sport or show all tournaments.')],
+                    $filtered => [__('No tournaments match'), __('Try other filters or show all tournaments.')],
                     default => [__('No tournaments yet'), __('Published tournaments appear here. Check back soon.')],
                 };
             @endphp
             <x-site.empty-state icon="trophy" :title="$emptyTitle" :body="$emptyBody">
                 @if ($scope === 'for_me' && ! $hasSports)
                     <a href="{{ route('onboarding.sports') }}" class="btn btn-primary">{{ __('Choose sports') }}</a>
-                @elseif ($sport !== null || $openOnly)
+                @elseif ($filtered)
                     <a href="{{ route('tournaments.index', array_filter(['scope' => $scope === 'upcoming' ? null : $scope])) }}" class="btn btn-secondary">{{ __('Show all tournaments') }}</a>
                 @elseif ($scope === 'mine')
                     <a href="{{ route('tournaments.index') }}" class="btn btn-primary">{{ __('Browse tournaments') }}</a>

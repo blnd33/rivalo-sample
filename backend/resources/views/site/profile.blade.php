@@ -31,6 +31,12 @@
             <x-site.player-stats :stats="$p['stats']" class="mt-6" />
         @endif
 
+        @if (auth()->check() && ! $self && auth()->user()->username)
+            <a href="{{ route('profile.h2h', [auth()->user()->username, $p['username']]) }}" class="btn btn-secondary btn-compact mt-4">
+                <x-site.icon name="bracket" class="size-4" />{{ __('Head-to-head with you') }}
+            </a>
+        @endif
+
         <section aria-labelledby="sports" class="mt-8">
             <h2 id="sports" class="t-title2 mb-3">{{ __('Sports') }}</h2>
             @if (count($p['disciplines']))
@@ -87,6 +93,15 @@
                 </ul>
             @else
                 <p class="t-subhead text-text-2">{{ __('No achievements yet.') }}</p>
+            @endif
+        </section>
+
+        <section aria-labelledby="matches" class="mt-8">
+            <h2 id="matches" class="t-title2 mb-3">{{ __('Recent matches') }}</h2>
+            @if ($p['recent_matches'] === null)
+                <p class="t-subhead text-text-2">{{ $hiddenNote }}</p>
+            @else
+                <x-site.match-history :matches="$p['recent_matches']" :empty-text="__('No approved match results yet.')" />
             @endif
         </section>
 

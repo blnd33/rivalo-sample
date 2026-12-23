@@ -58,6 +58,9 @@
             <div class="card rounded-[16px] px-4 py-3">
                 <dt class="t-footnote text-text-3">{{ __('Starts') }}</dt>
                 <dd class="t-headline mt-0.5">{{ $starts ?? __('To be announced') }}</dd>
+                @if ($t['starts_at'] && ! $finished)
+                    <dd class="mt-1"><a href="{{ route('tournaments.calendar', $t['slug']) }}" class="t-footnote inline-flex min-h-8 items-center gap-1 font-semibold text-tint hover:opacity-80" download><x-site.icon name="calendar" class="size-4" />{{ __('Add to calendar') }}</a></dd>
+                @endif
             </div>
             <div class="card rounded-[16px] px-4 py-3">
                 <dt class="t-footnote text-text-3">{{ __('Entry') }}</dt>
@@ -104,6 +107,9 @@
                             </p>
                             @if (auth()->check() && collect($myEntry['members'])->contains('user_id', auth()->id()))
                                 <a href="{{ route('me.ticket', $myEntry['id']) }}" class="btn btn-primary btn-block mt-4"><x-site.icon name="check-circle" class="size-5" />{{ __('Show check-in code') }}</a>
+                            @endif
+                            @if ($t['starts_at'])
+                                <a href="{{ route('tournaments.calendar', $t['slug']) }}" class="btn btn-secondary btn-block mt-2" download><x-site.icon name="calendar" class="size-5" />{{ __('Add to calendar') }}</a>
                             @endif
                         @elseif ($myEntry['registration_status'] !== 'reserved')
                             <p class="t-subhead mt-3 text-text-2">{{ __('If a place opens up, it goes to the next player on the waitlist. We’ll let you know.') }}</p>

@@ -3,12 +3,18 @@
     $stages = $fixtures['stages'];
     $points = $fixtures['points'];
     $medal = [1 => 'text-gold bg-gold/15', 2 => 'text-silver bg-silver/15', 3 => 'text-bronze bg-bronze/15'];
+    $live = $t['status'] === 'in_progress';
 @endphp
 <x-site.layout :title="__('Fixtures').' · '.$t['name']"
     :description="__('Fixtures, results and standings for :name.', ['name' => $t['name']])"
     :image="$t['cover_url']" :image-alt="$t['name']">
     <div class="page py-6 sm:py-8">
         <x-site.tournament-header :t="$t" active="fixtures" :compact="true" />
+        @if ($live)
+            <x-site.live-status class="mt-4" />
+        @endif
+
+        <div data-live-region="fixtures">
 
         @if ($fixtures['placements_final'] && count($fixtures['placements']))
             <section aria-labelledby="final" class="mt-8">
@@ -19,6 +25,16 @@
                             <span class="inline-flex size-8 items-center justify-center rounded-full text-[15px] font-bold {{ $medal[$p['place']] ?? 'bg-fill text-text-2' }}">{{ $p['place'] }}</span>
                             <span class="truncate font-semibold">{{ $p['name'] }}</span>
                             @if ($p['place'] <= 3)<x-site.icon name="medal" class="ms-auto size-5 {{ explode(' ', $medal[$p['place']])[0] }}" />@endif
+                            @if ($p['is_mine'])
+                                <x-site.share-card class="shrink-0 {{ $p['place'] > 3 ? 'ms-auto' : '' }}" :label="__('Share')" :card="[
+                                    'kind' => 'place',
+                                    'tournament' => $t['name'],
+                                    'place' => $p['place'],
+                                    'place_label' => match ($p['place']) { 1 => __('Champions'), 2 => __('Runners-up'), 3 => __('Third place'), default => __('Place :place', ['place' => $p['place']]) },
+                                    'name' => $p['name'],
+                                    'url' => route('tournaments.show', $t['slug']),
+                                ]" />
+                            @endif
                         </li>
                     @endforeach
                 </ol>
@@ -88,6 +104,7 @@
                 <a href="{{ route('tournaments.show', $t['slug']) }}" class="btn btn-secondary">{{ __('Back to tournament') }}</a>
             </x-site.empty-state>
         @endforelse
+        </div>
 
         <p class="t-footnote mt-10 flex gap-2 text-text-3">
             <x-site.icon name="shield" class="mt-0.5 size-4 shrink-0" />

@@ -31,6 +31,8 @@ class TournamentController extends Controller
             'status' => ['nullable', Rule::in(array_diff(TournamentStatus::values(), ['draft']))],
             'scope' => ['nullable', Rule::in(TournamentListing::SCOPES)],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'city' => ['nullable', 'string', 'max:80'],
+            'when' => ['nullable', Rule::in(TournamentListing::WHEN)],
         ]);
 
         $user = $request->user();

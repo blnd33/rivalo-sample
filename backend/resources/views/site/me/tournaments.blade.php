@@ -46,9 +46,15 @@
                             </div>
                             <x-site.icon name="chevron-right" class="size-5 shrink-0 text-text-3 flip-rtl" />
                         </a>
-                        @if ($isMember && $e->registration_status->value === 'reserved' && ! $e->checked_in_at)
-                            <div class="border-t border-separator px-4 py-3">
-                                <a href="{{ route('me.ticket', $e->id) }}" class="btn btn-primary btn-compact"><x-site.icon name="check-circle" class="size-4" />{{ __('Check-in code') }}</a>
+                        @php $showTicket = $isMember && $e->registration_status->value === 'reserved' && ! $e->checked_in_at; @endphp
+                        @if ($showTicket || $t->starts_at)
+                            <div class="flex flex-wrap gap-2 border-t border-separator px-4 py-3">
+                                @if ($showTicket)
+                                    <a href="{{ route('me.ticket', $e->id) }}" class="btn btn-primary btn-compact"><x-site.icon name="check-circle" class="size-4" />{{ __('Check-in code') }}</a>
+                                @endif
+                                @if ($t->starts_at)
+                                    <a href="{{ route('tournaments.calendar', $t->slug) }}" class="btn btn-secondary btn-compact" download><x-site.icon name="calendar" class="size-4" />{{ __('Add to calendar') }}</a>
+                                @endif
                             </div>
                         @endif
                     </article>

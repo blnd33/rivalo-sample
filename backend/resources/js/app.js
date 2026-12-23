@@ -1,6 +1,6 @@
 // RIVALO player website. Pages are server-rendered and work without JavaScript; this file only
 // adds progressive enhancements: offline support (service worker), the "Add to Home Screen"
-// hint, show/hide password, closing open menus, the featured slider and sharing.
+// hint, show/hide password, closing open menus, the featured slider, sharing and live pages.
 
 // ---------------------------------------------------------------- Service worker (PWA)
 if ('serviceWorker' in navigator && window.isSecureContext) {
@@ -171,11 +171,255 @@ document.querySelectorAll('[data-share]').forEach((button) => {
     });
 });
 
+// ---------------------------------------------------------------- Share cards
+// Draws a 1080×1350 picture (fits Instagram, WhatsApp and Facebook) of a result or a final
+// place, then offers the phone's share sheet with the picture, or a download.
+const CARD_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif';
+
+function fitText(ctx, text, maxWidth, size, weight = 700) {
+    let s = size;
+    ctx.font = `${weight} ${s}px ${CARD_FONT}`;
+    while (s > 28 && ctx.measureText(text).width > maxWidth) {
+        s -= 4;
+        ctx.font = `${weight} ${s}px ${CARD_FONT}`;
+    }
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    let cut = text;
+    while (cut.length > 1 && ctx.measureText(`${cut}…`).width > maxWidth) cut = cut.slice(0, -1);
+    return `${cut}…`;
+}
+
+function drawCard(card) {
+    const W = 1080;
+    const H = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const rtl = document.documentElement.dir === 'rtl';
+    ctx.direction = rtl ? 'rtl' : 'ltr';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+
+    // Background: black with a deep red glow from the top.
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+    let g = ctx.createRadialGradient(W / 2, -120, 40, W / 2, -120, 1100);
+    g.addColorStop(0, '#7A0000');
+    g.addColorStop(0.45, '#2A0000');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    g = ctx.createRadialGradient(W, H + 200, 20, W, H + 200, 800);
+    g.addColorStop(0, 'rgba(255,69,58,0.22)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // Wordmark.
+    ctx.fillStyle = '#FF453A';
+    ctx.font = `800 54px ${CARD_FONT}`;
+    ctx.fillText('RIVALO', W / 2, 130);
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.fillText(fitText(ctx, card.tournament || '', W - 160, 40, 600), W / 2, 205);
+
+    // Rounded panel.
+    const panel = { x: 70, y: 280, w: W - 140, h: 820, r: 56 };
+    ctx.beginPath();
+    ctx.roundRect(panel.x, panel.y, panel.w, panel.h, panel.r);
+    ctx.fillStyle = 'rgba(28,28,30,0.92)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const t = card.texts || {};
+    if (card.kind === 'place') {
+        const medal = { 1: '#FFD60A', 2: '#D1D1D6', 3: '#FF9F0A' }[card.place] || '#FF453A';
+        ctx.beginPath();
+        ctx.arc(W / 2, 520, 150, 0, Math.PI * 2);
+        ctx.fillStyle = `${medal}26`;
+        ctx.fill();
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = medal;
+        ctx.stroke();
+        ctx.fillStyle = medal;
+        ctx.font = `800 170px ${CARD_FONT}`;
+        ctx.fillText(String(card.place), W / 2, 580);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(fitText(ctx, card.place_label || '', panel.w - 120, 76, 800), W / 2, 790);
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.fillText(fitText(ctx, card.name || '', panel.w - 120, 56, 600), W / 2, 880);
+        if (card.stage) {
+            ctx.fillStyle = 'rgba(255,255,255,0.45)';
+            ctx.fillText(fitText(ctx, card.stage, panel.w - 120, 36, 500), W / 2, 960);
+        }
+    } else {
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        ctx.fillText(fitText(ctx, card.stage || t.final || '', panel.w - 120, 38, 600), W / 2, 370);
+        const rows = [[card.a, 1], [card.b, 2]];
+        rows.forEach(([name, slot], i) => {
+            const y = 520 + i * 220;
+            const won = card.winner === slot;
+            if (won) {
+                ctx.beginPath();
+                ctx.roundRect(panel.x + 40, y - 105, panel.w - 80, 160, 36);
+                ctx.fillStyle = 'rgba(255,69,58,0.16)';
+                ctx.fill();
+            }
+            ctx.fillStyle = won ? '#fff' : 'rgba(255,255,255,0.72)';
+            ctx.fillText(fitText(ctx, name || '', panel.w - 160, 64, won ? 800 : 600), W / 2, y);
+            if (won) {
+                ctx.fillStyle = '#FF6961';
+                ctx.font = `700 30px ${CARD_FONT}`;
+                ctx.fillText((t.winner || '').toUpperCase(), W / 2, y + 42);
+            }
+        });
+        ctx.fillStyle = '#fff';
+        ctx.direction = 'ltr';
+        ctx.fillText(fitText(ctx, card.score || '', panel.w - 120, 110, 800), W / 2, 1010);
+        ctx.direction = rtl ? 'rtl' : 'ltr';
+        if (card.winner === null && card.is_draw) {
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.font = `600 36px ${CARD_FONT}`;
+            ctx.fillText(t.draw || '', W / 2, 1065);
+        }
+    }
+
+    // Footer: link without the scheme.
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.font = `600 34px ${CARD_FONT}`;
+    ctx.direction = 'ltr';
+    ctx.fillText(fitText(ctx, (card.url || location.host).replace(/^https?:\/\//, ''), W - 140, 34, 600), W / 2, 1230);
+    return canvas;
+}
+
+document.querySelectorAll('[data-share-card]').forEach((button) => {
+    if (!HTMLCanvasElement.prototype.toBlob || !CanvasRenderingContext2D.prototype.roundRect) return;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+        const card = JSON.parse(button.dataset.shareCard);
+        const t = card.texts || {};
+        if (document.fonts?.ready) await document.fonts.ready;
+        const blob = await new Promise((resolve) => drawCard(card).toBlob(resolve, 'image/png'));
+        if (!blob) return;
+        const file = new File([blob], `${t.filename || 'rivalo'}.png`, { type: 'image/png' });
+        const url = URL.createObjectURL(blob);
+
+        const dialog = document.createElement('dialog');
+        dialog.className = 'share-card-dialog';
+        dialog.setAttribute('aria-label', t.title || '');
+        dialog.innerHTML = `
+            <img alt="" class="share-card-image">
+            <div class="share-card-actions">
+                <button type="button" class="btn btn-primary" data-act="share" hidden></button>
+                <a class="btn btn-secondary" data-act="download"></a>
+                <button type="button" class="btn btn-ghost" data-act="close"></button>
+            </div>`;
+        dialog.querySelector('img').src = url;
+        const shareButton = dialog.querySelector('[data-act="share"]');
+        const download = dialog.querySelector('[data-act="download"]');
+        const close = dialog.querySelector('[data-act="close"]');
+        shareButton.textContent = t.share || 'Share';
+        download.textContent = t.download || 'Download';
+        close.textContent = t.close || 'Close';
+        download.href = url;
+        download.download = file.name;
+        if (navigator.canShare?.({ files: [file] })) {
+            shareButton.hidden = false;
+            shareButton.addEventListener('click', async () => {
+                try {
+                    await navigator.share({ files: [file], title: card.tournament, url: card.url });
+                } catch {
+                    // Closed without sharing.
+                }
+            });
+        }
+        const done = () => {
+            dialog.close();
+            dialog.remove();
+            URL.revokeObjectURL(url);
+            button.focus();
+        };
+        close.addEventListener('click', done);
+        dialog.addEventListener('cancel', (e) => { e.preventDefault(); done(); });
+        dialog.addEventListener('click', (e) => { if (e.target === dialog) done(); });
+        document.body.append(dialog);
+        dialog.showModal();
+    });
+});
+
+// ---------------------------------------------------------------- Live
+// During an event, fixtures and match pages fetch themselves again every few seconds and swap in
+// the parts marked [data-live-region]. Only while the tab is visible and online; never while
+// the player is using something inside a region; stops when the page is no longer live.
+const live = document.querySelector('[data-live]');
+if (live && 'DOMParser' in window) {
+    live.hidden = false;
+    const every = Math.max(10, Number(live.dataset.liveInterval) || 20) * 1000;
+    const time = live.querySelector('[data-live-time]');
+    const clock = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { hour: '2-digit', minute: '2-digit' });
+    let busy = false;
+    let timer = null;
+
+    const refresh = async () => {
+        if (busy || document.visibilityState !== 'visible' || !navigator.onLine) return;
+        busy = true;
+        try {
+            const response = await fetch(location.href, { cache: 'no-store', credentials: 'same-origin', headers: { Accept: 'text/html' } });
+            if (!response.ok) return;
+            const fresh = new DOMParser().parseFromString(await response.text(), 'text/html');
+            document.querySelectorAll('[data-live-region]').forEach((region) => {
+                const next = fresh.querySelector(`[data-live-region="${region.dataset.liveRegion}"]`);
+                if (!next || next.innerHTML === region.innerHTML || region.contains(document.activeElement)) return;
+                // Keep sideways scroll positions (the bracket) where the player left them.
+                const scrolls = [...region.querySelectorAll('.rail')].map((el) => el.scrollLeft);
+                region.innerHTML = next.innerHTML;
+                region.querySelectorAll('.rail').forEach((el, i) => { el.scrollLeft = scrolls[i] ?? 0; });
+            });
+            if (time) time.textContent = live.dataset.liveTemplate.replace(':time', clock.format(new Date()));
+            if (!fresh.querySelector('[data-live]')) {
+                clearInterval(timer);
+                live.hidden = true;
+            }
+        } catch {
+            // Offline or a server hiccup: try again next time.
+        } finally {
+            busy = false;
+        }
+    };
+
+    timer = setInterval(refresh, every);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') refresh();
+    });
+}
+
+// ---------------------------------------------------------------- Venue TV screen
+// Keeps the clock current and asks the browser to keep the screen on.
+if (document.body.hasAttribute('data-tv')) {
+    const clockEl = document.querySelector('[data-tv-clock]');
+    const tick = () => {
+        if (!clockEl) return;
+        try {
+            clockEl.textContent = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: clockEl.dataset.tz || undefined }).format(new Date());
+        } catch {
+            clockEl.textContent = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+        }
+    };
+    setInterval(tick, 15000);
+    const keepAwake = () => navigator.wakeLock?.request('screen').catch(() => {});
+    keepAwake();
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') keepAwake();
+    });
+}
+
 // ---------------------------------------------------------------- Store
 // Bag: change a quantity and it saves (the Update button stays for keyboards without JavaScript).
 document.querySelectorAll('[data-autosubmit]').forEach((form) => {
     form.querySelector('[data-autosubmit-button]')?.classList.add('sr-only');
-    form.querySelector('select')?.addEventListener('change', () => form.requestSubmit());
+    form.querySelectorAll('select').forEach((select) => select.addEventListener('change', () => form.requestSubmit()));
 });
 
 // Checkout: show only the fields for pickup or delivery, and keep the total in step. The total

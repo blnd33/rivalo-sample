@@ -12,13 +12,15 @@ use App\Models\Sport;
 use App\Models\Tournament;
 use App\Queries\TournamentFixtures;
 use App\Queries\TournamentListing;
+use App\Support\Ics;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Public tournament pages: the list (with sport and list filters), a tournament's page and its
+ * Public tournament pages: the list (with list, sport, city, date and "registration open" filters), a tournament's page and its
  * fixtures. Every field shown comes from TournamentResource (the app's whitelist) or
  * TournamentFixtures, so the website can never show more than the app.
  */
@@ -34,6 +36,8 @@ class TournamentController extends Controller
             'scope' => ['nullable', Rule::in(TournamentListing::SCOPES)],
             'sport' => ['nullable', 'string', 'max:64'],
             'open' => ['nullable', 'boolean'],
+            'city' => ['nullable', 'string', 'max:80'],
+            'when' => ['nullable', Rule::in(TournamentListing::WHEN)],
         ]);
         $user = $request->user();
         $scope = $data['scope'] ?? 'upcoming';
@@ -50,11 +54,17 @@ class TournamentController extends Controller
             ->get(['id', 'slug', 'name', 'name_translations', 'icon']);
         $sport = isset($data['sport']) ? $sports->firstWhere('slug', $data['sport']) : null;
         $openOnly = ($data['open'] ?? false) && in_array($scope, ['upcoming', 'for_me'], true);
+        $cities = TournamentListing::cities();
+        $city = isset($data['city']) ? collect($cities)->first(fn ($c) => mb_strtolower($c) === mb_strtolower(trim($data['city']))) : null;
+        // Dates only make sense for tournaments still to come.
+        $when = in_array($scope, ['upcoming', 'for_me', 'mine'], true) ? ($data['when'] ?? null) : null;
 
         $page = TournamentListing::query([
             'scope' => $scope,
             'sport_id' => $sport?->id,
             'status' => $openOnly ? TournamentStatus::RegistrationOpen->value : null,
+            'city' => $city,
+            'when' => $when,
         ], $user)->paginate(self::PER_PAGE)->withQueryString();
 
         return view('site.tournaments.index', [
@@ -65,6 +75,9 @@ class TournamentController extends Controller
             'sports' => $sports,
             'sport' => $sport,
             'openOnly' => $openOnly,
+            'cities' => $cities,
+            'city' => $city,
+            'when' => $when,
             'hasSports' => $user && $user->disciplines()->exists(),
         ]);
     }
@@ -96,6 +109,56 @@ class TournamentController extends Controller
         return view('site.tournaments.fixtures', [
             't' => TournamentResource::make($tournament->load(['sport', 'discipline']))->resolve($request),
             'fixtures' => $this->fixtures->forTournament($tournament, $request->user()),
+        ]);
+    }
+
+    /**
+     * Venue TV screen: a full-screen page for a TV at the venue with the next matches (time and
+     * court), the latest approved results and the table or the current bracket round. Public
+     * facts only (the same as the fixtures page); it refreshes itself.
+     */
+    public function tv(Request $request, Tournament $tournament): View
+    {
+        abort_unless($tournament->status->isPublic(), 404);
+
+        $fixtures = $this->fixtures->forTournament($tournament, null);
+        $matches = collect($fixtures['stages'])->flatMap(fn ($s) => collect($s['rounds'])->flatMap(fn ($r) => $r['matches'])
+            ->merge(collect($s['groups'])->flatMap(fn ($g) => collect($g['matches'])->map(fn ($m) => $m + ['group' => $g['name']]))));
+
+        $next = $matches->filter(fn ($m) => in_array($m['status'], ['ready', 'pending'], true)
+            && collect($m['slots'])->every(fn ($slot) => $slot['name'] !== null))
+            ->sortBy(fn ($m) => [$m['scheduled_at'] === null ? 1 : 0, $m['scheduled_at'] ?? '', $m['round'], $m['position']])
+            ->take(8)->values()->all();
+        $results = $matches->filter(fn ($m) => $m['status'] === 'completed' && $m['result'])
+            ->sortByDesc(fn ($m) => $m['result']['approved_at'] ?? '')
+            ->take(6)->values()->all();
+
+        // The stage being played now: the first one not completed, else the last.
+        $stage = collect($fixtures['stages'])->first(fn ($s) => $s['status'] !== 'completed') ?? collect($fixtures['stages'])->last();
+        $round = null;
+        if ($stage && ! $stage['standings'] && ! count($stage['groups'])) {
+            $round = collect($stage['rounds'])->first(fn ($r) => collect($r['matches'])->contains(fn ($m) => ! in_array($m['status'], ['completed', 'cancelled', 'bye'], true)))
+                ?? collect($stage['rounds'])->last();
+        }
+
+        return view('site.tournaments.tv', [
+            't' => TournamentResource::make($tournament->load(['sport', 'discipline']))->resolve($request),
+            'next' => $next,
+            'results' => $results,
+            'stage' => $stage,
+            'round' => $round,
+            'placements' => $fixtures['placements_final'] ? array_slice($fixtures['placements'], 0, 8) : [],
+        ]);
+    }
+
+    /** "Add to calendar": a calendar file with the tournament's public details. */
+    public function calendar(Tournament $tournament): Response
+    {
+        abort_unless($tournament->status->isPublic() && $tournament->starts_at, 404);
+
+        return response(Ics::tournament($tournament, route('tournaments.show', $tournament->slug)), 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="'.$tournament->slug.'.ics"',
         ]);
     }
 

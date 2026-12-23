@@ -80,6 +80,12 @@ class EditTournament extends EditRecord
                 ->color('gray')
                 ->visible(fn (Tournament $record) => auth()->user()->can('manageFixtures', $record) || auth()->user()->can('reviewResults', $record))
                 ->url(fn (Tournament $record) => TournamentFixtures::getUrl(['tournament' => $record->id])),
+            Action::make('venueScreen')
+                ->label(__('Venue TV screen'))
+                ->icon(Heroicon::OutlinedTv)
+                ->color('gray')
+                ->visible(fn (Tournament $record) => $record->status->isPublic())
+                ->url(fn (Tournament $record) => route('tournaments.tv', $record->slug), shouldOpenInNewTab: true),
             Action::make('finance')
                 ->label(__('Finance'))
                 ->icon(Heroicon::OutlinedBanknotes)

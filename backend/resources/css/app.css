@@ -464,3 +464,12 @@
         scroll-behavior: auto !important;
     }
 }
+
+/* Share card preview (resources/js/app.js, "Share cards"). */
+.share-card-dialog {
+    margin: auto; max-width: min(92vw, 440px); max-height: 92dvh; padding: 16px; border: 0;
+    border-radius: 28px; background: #1C1C1E; color: #fff; box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
+}
+.share-card-dialog::backdrop { background: rgb(0 0 0 / 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.share-card-image { display: block; width: 100%; height: auto; max-height: 62dvh; object-fit: contain; border-radius: 18px; }
+.share-card-actions { display: grid; gap: 8px; margin-top: 14px; }

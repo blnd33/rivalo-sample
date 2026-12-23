@@ -14,6 +14,7 @@ use App\Models\Tournament;
 use App\Models\TournamentMatch;
 use App\Models\User;
 use App\Services\FixtureService;
+use App\Services\MatchHistoryService;
 use App\Services\PageService;
 use App\Services\PlayerStatsService;
 use App\Services\PointsService;
@@ -271,6 +272,98 @@ class PublicPagesTest extends TestCase
         auth('player')->logout();
         $this->get('/u/'.$winner->username)->assertOk()->assertDontSee('Wins');
         $this->getJson('/api/v1/users/'.$winner->username)->assertOk()->assertJsonPath('data.stats', null);
+    }
+
+    public function test_a_profile_lists_approved_matches_and_head_to_head_records(): void
+    {
+        [$t, $match] = $this->playedTournament();
+        $winner = User::where('display_name', 'Ranked Winner')->firstOrFail();
+        $runnerUp = User::where('display_name', 'Ranked Runner-up')->firstOrFail();
+
+        $mine = app(MatchHistoryService::class)->recent($winner);
+        $this->assertCount(1, $mine);
+        // Opponents are named as on the bracket (the entry's name).
+        $opponent = $match->participants()->where('slot', 2)->first()->entry->display_name;
+        $this->assertSame(['win', '5 – 2', $opponent], [$mine[0]['outcome'], $mine[0]['score_line'], $mine[0]['opponent']]);
+        // The loser sees the same match from their side: their score first.
+        $theirs = app(MatchHistoryService::class)->recent($runnerUp);
+        $this->assertSame(['loss', '2 – 5'], [$theirs[0]['outcome'], $theirs[0]['score_line']]);
+
+        $this->get('/u/'.$winner->username)->assertOk()->assertSee('Recent matches')->assertSee('vs '.$opponent);
+        $this->getJson('/api/v1/users/'.$winner->username)->assertOk()->assertJsonPath('data.recent_matches.0.outcome', 'win');
+
+        $h2h = app(MatchHistoryService::class)->headToHead($winner, $runnerUp);
+        $this->assertSame([1, 0, 0], [$h2h['wins'], $h2h['losses'], $h2h['draws']]);
+        $this->get("/u/{$runnerUp->username}/vs/{$winner->username}")->assertOk()
+            ->assertSee('Head-to-head')->assertSee('2 – 5');
+        $this->get("/u/{$winner->username}/vs/{$winner->username}")->assertNotFound();
+
+        // A result waiting for the referee is not history yet.
+        $this->assertSame(1, count(app(MatchHistoryService::class)->recent($winner)));
+
+        // Hidden tournament history hides matches and head-to-head too.
+        $winner->forceFill(['privacy' => ['show_tournament_history' => false] + User::DEFAULT_PRIVACY])->save();
+        $this->get('/u/'.$winner->username)->assertOk()->assertDontSee('vs '.$opponent);
+        $this->get("/u/{$runnerUp->username}/vs/{$winner->username}")->assertOk()
+            ->assertSee('keeps their results private')->assertDontSee('2 – 5');
+        foreach ($this->privateBits() as $bit) {
+            $this->get("/u/{$runnerUp->username}/vs/{$winner->username}")->assertDontSee($bit);
+        }
+    }
+
+    // ---------------------------------------------------------------- Event pages
+
+    public function test_a_live_tournament_refreshes_itself_and_has_a_venue_screen(): void
+    {
+        [$t, $match] = $this->playedTournament();
+        $t->forceFill(['status' => TournamentStatus::InProgress])->save();
+
+        $this->get("/tournaments/{$t->slug}/fixtures")->assertOk()->assertSee('data-live-region="fixtures"', false)->assertSee('data-live ', false);
+        $this->get("/tournaments/{$t->slug}/tv")->assertOk()
+            ->assertSee('Latest results')->assertSee('Ranked Winner')->assertSee('5 – 2')->assertSee('noindex', false);
+        // The approved match has a share card; finished events stop refreshing.
+        $this->get("/matches/{$match->id}")->assertOk()->assertSee('data-share-card', false);
+        $t->forceFill(['status' => TournamentStatus::Completed])->save();
+        $this->get("/tournaments/{$t->slug}/fixtures")->assertOk()->assertDontSee('data-live ', false);
+
+        $draft = $this->tournament(status: TournamentStatus::Draft);
+        $this->get("/tournaments/{$draft->slug}/tv")->assertNotFound();
+        $this->get("/tournaments/{$draft->slug}/calendar.ics")->assertNotFound();
+    }
+
+    public function test_a_tournament_can_be_added_to_a_calendar(): void
+    {
+        $t = $this->tournament(['name' => 'Calendar, Cup; Night', 'venue_name' => 'Hall 2', 'city' => 'Duhok', 'starts_at' => now()->addDays(3)->setTime(18, 0), 'ends_at' => now()->addDays(3)->setTime(22, 0)]);
+
+        $ics = $this->get("/tournaments/{$t->slug}/calendar.ics")->assertOk()
+            ->assertHeader('Content-Type', 'text/calendar; charset=utf-8')->getContent();
+        $this->assertStringStartsWith("BEGIN:VCALENDAR\r\n", $ics);
+        $this->assertStringContainsString('SUMMARY:Calendar\, Cup\; Night', $ics);
+        $this->assertStringContainsString('LOCATION:Hall 2\, Duhok', $ics);
+        $this->assertStringContainsString('DTSTART:'.$t->starts_at->utc()->format('Ymd\THis\Z'), $ics);
+        $this->assertStringContainsString('DTEND:', $ics);
+        foreach (explode("\r\n", $ics) as $line) {
+            $this->assertLessThanOrEqual(75, strlen($line));
+        }
+        $this->get("/tournaments/{$t->slug}")->assertSee('Add to calendar');
+    }
+
+    public function test_tournaments_can_be_filtered_by_city_and_date(): void
+    {
+        $this->tournament(['name' => 'Duhok Tonight', 'city' => 'Duhok', 'starts_at' => now()->addHours(2)]);
+        $this->tournament(['name' => 'Duhok Next Month', 'city' => 'duhok', 'starts_at' => now()->addDays(20)]);
+        $this->tournament(['name' => 'Erbil This Week', 'city' => 'Erbil', 'starts_at' => now()->addDays(4)]);
+
+        $this->get('/tournaments')->assertOk()->assertSee('All cities')->assertSeeInOrder(['Duhok', 'Erbil']);
+        $this->get('/tournaments?city=DUHOK')->assertOk()
+            ->assertSee('Duhok Tonight')->assertSee('Duhok Next Month')->assertDontSee('Erbil This Week');
+        $this->get('/tournaments?when=week')->assertOk()
+            ->assertSee('Duhok Tonight')->assertSee('Erbil This Week')->assertDontSee('Duhok Next Month');
+        $this->get('/tournaments?city=Duhok&when=today')->assertOk()
+            ->assertSee('Duhok Tonight')->assertDontSee('Duhok Next Month')->assertDontSee('Erbil This Week');
+        $this->get('/tournaments?city=Nowhere')->assertOk()->assertSee('Erbil This Week'); // unknown city: no filter
+        $this->get('/tournaments?when=year')->assertSessionHasErrors('when');
+        $this->getJson('/api/v1/tournaments?city=erbil&when=week')->assertOk()->assertJsonCount(1, 'data');
     }
 
     public function test_suspended_and_deleted_accounts_have_no_profile(): void

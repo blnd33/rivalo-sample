@@ -51,12 +51,15 @@ Route::middleware('site')->group(function () {
     Route::get('/tournaments', [TournamentController::class, 'index'])->name('tournaments.index');
     Route::get('/tournaments/{tournament}', [TournamentController::class, 'show'])->name('tournaments.show');
     Route::get('/tournaments/{tournament}/fixtures', [TournamentController::class, 'fixtures'])->name('tournaments.fixtures');
+    Route::get('/tournaments/{tournament}/tv', [TournamentController::class, 'tv'])->name('tournaments.tv');
+    Route::get('/tournaments/{tournament}/calendar.ics', [TournamentController::class, 'calendar'])->name('tournaments.calendar');
 
     // Matches, rankings, teams and player profiles. Public; same whitelists and privacy rules as the app.
     Route::get('/matches/{match}', [MatchController::class, 'show'])->whereNumber('match')->name('matches.show');
     Route::get('/rankings', RankingsController::class)->name('rankings');
     Route::get('/teams/{team}', [TeamController::class, 'show'])->name('teams.show');
     Route::get('/u/{username}', [ProfileController::class, 'show'])->where('username', '[A-Za-z0-9_.]+')->name('profile.show');
+    Route::get('/u/{a}/vs/{b}', [ProfileController::class, 'headToHead'])->where(['a' => '[A-Za-z0-9_.]+', 'b' => '[A-Za-z0-9_.]+'])->name('profile.h2h');
 
     // News and policy pages. Public; only published text for the reader's language.
     Route::get('/news', [NewsController::class, 'index'])->name('news.index');

@@ -18,6 +18,16 @@
 
             <x-site.player-stats :stats="$stats" />
 
+            @if (count($recentMatches))
+                <section aria-labelledby="recent-matches">
+                    <div class="mb-2 flex items-baseline justify-between gap-3 px-1">
+                        <h2 id="recent-matches" class="t-headline">{{ __('Recent matches') }}</h2>
+                        <a href="{{ route('profile.show', $user->username) }}" class="t-subhead text-tint hover:opacity-80">{{ __('See all') }}</a>
+                    </div>
+                    <x-site.match-history :matches="$recentMatches" />
+                </section>
+            @endif
+
             <section class="group-list with-icons" aria-label="{{ __('Email') }}">
                 <div class="list-row">
                     <span class="icon-tile tile-blue"><x-site.icon name="mail" /></span>
