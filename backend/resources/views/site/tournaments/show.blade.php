@@ -47,6 +47,10 @@
     <div class="page py-6 sm:py-8">
         <x-site.tournament-header :t="$t" active="overview" :has-fixtures="$hasFixtures" />
 
+        <x-site.event-updates :t="$t" class="mt-6" />
+
+        @include('site.tournaments.partials.mvp')
+
         @if ($t['status_reason'])
             <x-site.alert :tone="$t['status'] === 'cancelled' ? 'error' : 'warning'" class="mt-6">
                 <strong class="font-semibold">{{ __('Update from the organizers') }}:</strong> {{ $t['status_reason'] }}

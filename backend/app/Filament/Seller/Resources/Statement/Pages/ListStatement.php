@@ -4,6 +4,7 @@ namespace App\Filament\Seller\Resources\Statement\Pages;
 
 use App\Filament\Seller\Resources\Statement\StatementResource;
 use App\Services\SellerLedgerService;
+use App\Support\Exports;
 use App\Support\Money;
 use App\Support\SellerContext;
 use App\Support\SellerStatementCsv;
@@ -39,6 +40,11 @@ class ListStatement extends ListRecords
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
                 ->action(fn () => SellerStatementCsv::download(SellerContext::current())),
+            Action::make('xlsx')
+                ->label(__('Download Excel'))
+                ->icon(Heroicon::OutlinedTableCells)
+                ->color('gray')
+                ->action(fn () => Exports::statement(SellerContext::current(), auth()->user())),
         ];
     }
 }

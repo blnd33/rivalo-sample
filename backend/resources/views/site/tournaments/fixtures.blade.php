@@ -15,6 +15,7 @@
         @endif
 
         <div data-live-region="fixtures">
+            <x-site.event-updates :t="$t" class="mt-6" />
 
         @if ($fixtures['placements_final'] && count($fixtures['placements']))
             <section aria-labelledby="final" class="mt-8">

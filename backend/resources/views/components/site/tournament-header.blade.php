@@ -64,6 +64,8 @@
         </p>
     @endif
 
+    <x-site.sponsor-strip :sponsors="$t['sponsors'] ?? []" class="mt-4" />
+
     @if (count($tabs) > 1)
         <nav aria-label="{{ __('Tournament sections') }}" class="segmented mt-5 sm:max-w-sm">
             @foreach ($tabs as $key => $tab)

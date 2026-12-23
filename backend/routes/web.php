@@ -15,6 +15,7 @@ use App\Http\Controllers\Site\OrderController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\ProfileController;
 use App\Http\Controllers\Site\RankingsController;
+use App\Http\Controllers\Site\RefereeController;
 use App\Http\Controllers\Site\RegistrationController;
 use App\Http\Controllers\Site\SellController;
 use App\Http\Controllers\Site\SettingsController;
@@ -94,6 +95,7 @@ Route::middleware('site')->group(function () {
         // Tournament registration (same rules as the app: RegistrationService).
         Route::get('/tournaments/{tournament}/register', [RegistrationController::class, 'create'])->name('tournaments.register');
         Route::post('/tournaments/{tournament}/register', [RegistrationController::class, 'store'])->middleware('throttle:20,1');
+        Route::post('/tournaments/{tournament}/mvp', [TournamentController::class, 'voteMvp'])->middleware('throttle:20,1')->name('tournaments.mvp');
         Route::post('/me/entries/{entry}/cancel', [RegistrationController::class, 'cancel'])->middleware('throttle:20,1')->name('entries.cancel');
         Route::post('/store/bag', [StoreController::class, 'add'])->middleware('throttle:60,1')->name('store.bag.add');
         Route::post('/store/alerts/{variant}', [StoreController::class, 'alert'])->whereNumber('variant')->middleware('throttle:30,1')->name('store.alerts.store');
@@ -122,6 +124,13 @@ Route::middleware('site')->group(function () {
 
         // Teams (same rules as the app: TeamService and TeamPolicy). Changing a team needs a
         // verified email, as in the app.
+        // Courtside scoring for tournament staff (RefereeController; ResultService rules).
+        Route::get('/referee', [RefereeController::class, 'index'])->name('referee');
+        Route::get('/referee/matches/{match}', [RefereeController::class, 'show'])->whereNumber('match')->name('referee.match');
+        Route::post('/referee/matches/{match}', [RefereeController::class, 'score'])->whereNumber('match')->middleware('throttle:60,1')->name('referee.score');
+        Route::post('/referee/results/{result}/approve', [RefereeController::class, 'approve'])->whereNumber('result')->middleware('throttle:60,1')->name('referee.approve');
+        Route::post('/referee/tournaments/{tournament}/message', [RefereeController::class, 'message'])->middleware('throttle:10,1')->name('referee.message');
+        Route::post('/referee/results/{result}/reject', [RefereeController::class, 'reject'])->whereNumber('result')->middleware('throttle:60,1')->name('referee.reject');
         Route::post('/matches/{match}/result', [MatchResultController::class, 'submit'])->whereNumber('match')->middleware('throttle:uploads')->name('matches.result');
         Route::post('/matches/{match}/dispute', [MatchResultController::class, 'dispute'])->whereNumber('match')->middleware('throttle:uploads')->name('matches.dispute');
         Route::get('/me/inbox', [InboxController::class, 'index'])->name('inbox');

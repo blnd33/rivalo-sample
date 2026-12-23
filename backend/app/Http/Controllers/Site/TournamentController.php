@@ -5,13 +5,16 @@ namespace App\Http\Controllers\Site;
 use App\Enums\RegistrationStatus;
 use App\Enums\StageStatus;
 use App\Enums\TournamentStatus;
+use App\Exceptions\DomainRuleException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\TournamentEntryResource;
 use App\Http\Resources\TournamentResource;
 use App\Models\Sport;
 use App\Models\Tournament;
+use App\Models\User;
 use App\Queries\TournamentFixtures;
 use App\Queries\TournamentListing;
+use App\Services\MvpService;
 use App\Support\Ics;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -85,6 +88,9 @@ class TournamentController extends Controller
     public function show(Request $request, Tournament $tournament): View
     {
         abort_unless($tournament->status->isPublic(), 404);
+        // Close a player-of-the-tournament vote whose time is up (the scheduler does it too).
+        app(MvpService::class)->decide($tournament);
+        $tournament->refresh();
 
         $t = TournamentResource::make($tournament->load(['sport', 'discipline', 'season']))->detailed()->resolve($request);
         $myEntry = $this->myEntry($request, $tournament);
@@ -99,7 +105,47 @@ class TournamentController extends Controller
             'myEntry' => $myEntry,
             'canCancel' => $canCancel,
             'hasFixtures' => $this->hasPublishedFixtures($tournament),
+            'mvp' => $this->mvp($request, $tournament),
         ]);
+    }
+
+    /** Vote for the player of the tournament (MvpService rules). */
+    public function voteMvp(Request $request, Tournament $tournament): RedirectResponse
+    {
+        $data = $request->validate(['candidate' => ['required', 'integer']]);
+        try {
+            app(MvpService::class)->vote($tournament, $request->user(), (int) $data['candidate']);
+        } catch (DomainRuleException $e) {
+            return redirect()->to(route('tournaments.show', $tournament).'#mvp')->withErrors(['mvp' => $e->getMessage()]);
+        }
+
+        return redirect()->to(route('tournaments.show', $tournament).'#mvp')->with('status', __('Vote saved. You can change it until voting closes.'));
+    }
+
+    /** What the tournament page shows about the player-of-the-tournament vote. */
+    private function mvp(Request $request, Tournament $tournament): ?array
+    {
+        $service = app(MvpService::class);
+        $user = $request->user();
+        if ($tournament->mvp_decided_at) {
+            $winner = $tournament->mvp_user_id ? User::find($tournament->mvp_user_id) : null;
+
+            return ['state' => 'decided', 'winner' => $winner?->isActive() ? [
+                'name' => $winner->publicName(), 'username' => $winner->username, 'avatar_url' => $winner->avatarUrl(), 'votes' => (int) $tournament->mvp_votes,
+            ] : null];
+        }
+        if (! $service->isOpen($tournament)) {
+            return null;
+        }
+        $canVote = $user && $service->playerIds($tournament)->contains($user->id);
+
+        return [
+            'state' => 'open',
+            'closes_at' => $service->closesAt($tournament)->toIso8601String(),
+            'can_vote' => $canVote,
+            'my_vote' => $canVote ? $service->voteOf($tournament, $user) : null,
+            'candidates' => $canVote ? array_values(array_filter($service->candidates($tournament), fn ($c) => $c['user_id'] !== $user->id)) : [],
+        ];
     }
 
     public function fixtures(Request $request, Tournament $tournament): View
@@ -107,7 +153,7 @@ class TournamentController extends Controller
         abort_unless($tournament->status->isPublic(), 404);
 
         return view('site.tournaments.fixtures', [
-            't' => TournamentResource::make($tournament->load(['sport', 'discipline']))->resolve($request),
+            't' => TournamentResource::make($tournament->load(['sport', 'discipline', 'season']))->detailed()->resolve($request),
             'fixtures' => $this->fixtures->forTournament($tournament, $request->user()),
         ]);
     }
@@ -142,7 +188,7 @@ class TournamentController extends Controller
         }
 
         return view('site.tournaments.tv', [
-            't' => TournamentResource::make($tournament->load(['sport', 'discipline']))->resolve($request),
+            't' => TournamentResource::make($tournament->load(['sport', 'discipline', 'season']))->detailed()->resolve($request),
             'next' => $next,
             'results' => $results,
             'stage' => $stage,

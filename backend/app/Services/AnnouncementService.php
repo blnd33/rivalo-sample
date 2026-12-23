@@ -9,6 +9,7 @@ use App\Enums\UserStatus;
 use App\Exceptions\DomainRuleException;
 use App\Jobs\SendAnnouncement;
 use App\Models\Announcement;
+use App\Models\Tournament;
 use App\Models\TournamentEntryMember;
 use App\Models\User;
 use App\Support\Audit;
@@ -34,6 +35,78 @@ class AnnouncementService
                 ->where('is_active', true)
                 ->whereHas('entry', fn ($e) => $e->whereIn('registration_status', RegistrationStatus::activeValues()))
                 ->select('user_id')));
+    }
+
+    /**
+     * Event-day message from tournament staff to everyone registered in one tournament, e.g.
+     * "Court 3 is delayed 20 minutes". Organizers and referees of the tournament may send it, as
+     * may staff who send announcements. Optionally it also shows on the tournament page and the
+     * venue screen (TournamentResource "updates").
+     */
+    public function sendToTournament(Tournament $tournament, User $staff, string $body, bool $showOnEvent = true, bool $push = true): Announcement
+    {
+        if (! self::canMessage($staff, $tournament)) {
+            throw DomainRuleException::make('forbidden', 'Only this tournament’s organizers and referees can message its players.', 403);
+        }
+        if (! $tournament->status->isPublic()) {
+            throw DomainRuleException::make('tournament_not_public', 'Publish the tournament before messaging its players.', 409);
+        }
+        $body = trim(preg_replace('/\s+/u', ' ', $body));
+        if (mb_strlen($body) < 3 || mb_strlen($body) > self::EVENT_MESSAGE_MAX) {
+            throw DomainRuleException::make('invalid_message', 'Write a message of 3 to :max characters.', 422, ['max' => self::EVENT_MESSAGE_MAX]);
+        }
+
+        return DB::transaction(function () use ($tournament, $staff, $body, $showOnEvent, $push) {
+            Tournament::whereKey($tournament->id)->lockForUpdate()->first();
+            // A double tap sends once.
+            $twin = Announcement::where('audience', AnnouncementAudience::TournamentEntrants->value)->where('audience_ref', $tournament->id)
+                ->where('body', $body)->where('created_at', '>=', now()->subMinutes(2))->first();
+            if ($twin) {
+                return $twin;
+            }
+            $a = Announcement::create([
+                'title' => $tournament->name,
+                'body' => $body,
+                'category' => 'venue_changes',
+                'audience' => AnnouncementAudience::TournamentEntrants,
+                'audience_ref' => $tournament->id,
+                'link_kind' => 'tournament',
+                'link_ref' => $tournament->slug,
+                'send_push' => $push,
+                'show_on_event' => $showOnEvent,
+                'status' => AnnouncementStatus::Sending,
+                'created_by_id' => $staff->id,
+                'sent_by_id' => $staff->id,
+                'sent_at' => now(),
+            ]);
+            Audit::record('announcement.sent', $a, new: ['audience' => 'tournament_entrants', 'tournament_id' => $tournament->id, 'shown_on_event' => $showOnEvent, 'recipients' => $this->recipients($a)->count()], actorId: $staff->id);
+            DB::afterCommit(fn () => SendAnnouncement::dispatch($a->id));
+
+            return $a;
+        });
+    }
+
+    public const EVENT_MESSAGE_MAX = 280;
+
+    public static function canMessage(User $staff, Tournament $tournament): bool
+    {
+        return $staff->can('announcements.send') || $staff->can('manageFixtures', $tournament) || $staff->can('reviewResults', $tournament);
+    }
+
+    /** Messages shown on the tournament page and venue screen: the last 3, sent in the last 2 days. */
+    public static function eventUpdates(Tournament $tournament): array
+    {
+        return Announcement::query()
+            ->where('audience', AnnouncementAudience::TournamentEntrants->value)
+            ->where('audience_ref', $tournament->id)
+            ->where('show_on_event', true)
+            ->whereIn('status', [AnnouncementStatus::Sending->value, AnnouncementStatus::Sent->value])
+            ->where('created_at', '>=', now()->subDays(2))
+            ->latest('id')
+            ->limit(3)
+            ->get()
+            ->map(fn (Announcement $a) => ['id' => $a->id, 'body' => $a->body, 'sent_at' => ($a->sent_at ?? $a->created_at)->toIso8601String()])
+            ->all();
     }
 
     public function sendNow(Announcement $a, User $staff): Announcement

@@ -10,6 +10,7 @@ use App\Filament\Resources\Sellers\SellerResource;
 use App\Services\SellerLedgerService;
 use App\Services\SellerService;
 use App\Services\StoreService;
+use App\Support\Exports;
 use App\Support\SellerStatementCsv;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -200,6 +201,11 @@ class ViewSeller extends ViewRecord
                     ->label(__('Download statement (CSV)'))
                     ->icon(Heroicon::OutlinedArrowDownTray)
                     ->action(fn () => SellerStatementCsv::download($this->record)),
+                Action::make('statementXlsx')
+                    ->label(__('Download Excel'))
+                    ->icon(Heroicon::OutlinedTableCells)
+                    ->visible(fn () => auth()->user()->can('finance.manage'))
+                    ->action(fn () => Exports::statement($this->record, auth()->user())),
             ])->label(__('More'))->button()->color('gray'),
             EditAction::make()->visible($canManage),
         ];

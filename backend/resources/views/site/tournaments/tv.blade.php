@@ -36,6 +36,19 @@
         </div>
     </header>
 
+    {{-- The newest message from the staff, for three hours after it was sent. --}}
+    <div data-live-region="tv-updates">
+        @php
+            $update = collect($t['updates'] ?? [])->first(fn ($u) => \Illuminate\Support\Carbon::parse($u['sent_at'])->gt(now()->subHours(3)));
+        @endphp
+        @if ($update)
+            <section class="flex items-center gap-[1.4vw] rounded-[1.4vw] bg-[#FF453A] px-[1.6vw] py-[1vw] text-white shadow-[0_0_3vw_rgba(255,69,58,.35)]" aria-label="{{ __('Updates from the venue') }}" role="status">
+                <span class="shrink-0 rounded-full bg-black/25 px-[1vw] py-[0.3vw] text-[1vw] font-bold uppercase tracking-wider">{{ __('Update') }} · <span dir="ltr">{{ $time($update['sent_at']) }}</span></span>
+                <p class="min-w-0 flex-1 text-[1.7vw] font-bold leading-tight">{{ $update['body'] }}</p>
+            </section>
+        @endif
+    </div>
+
     <div class="grid min-h-0 flex-1 grid-cols-[1.05fr_1fr_1fr] gap-[1.6vw]" data-live-region="tv">
         {{-- Next matches --}}
         <section class="flex min-h-0 flex-col rounded-[1.6vw] bg-[#1C1C1E]/90 p-[1.4vw]" aria-labelledby="tv-next">
@@ -126,9 +139,21 @@
         </section>
     </div>
 
-    <footer class="flex items-center justify-between text-[1vw] text-white/45">
-        <p>{{ __('Only results approved by a referee are shown.') }}</p>
-        <p dir="ltr">{{ preg_replace('#^https?://#', '', route('tournaments.fixtures', $t['slug'])) }}</p>
+    <footer class="flex items-center justify-between gap-[2vw] text-[0.95vw] text-white/45">
+        <p class="w-[20vw] shrink-0 leading-snug">{{ __('Only results approved by a referee are shown.') }}</p>
+        @if (! empty($t['sponsors']))
+            {{-- Sponsors who agreed to be shown; three at a time, rotating (resources/js/app.js). --}}
+            <div class="flex min-w-0 flex-1 items-center justify-center gap-[1.4vw]" data-tv-sponsors aria-label="{{ __('Supported by') }}">
+                <span class="shrink-0 text-[0.85vw] uppercase tracking-wider">{{ __('Supported by') }}</span>
+                @foreach ($t['sponsors'] as $s)
+                    <span class="flex h-[2.8vw] min-w-0 max-w-[14vw] shrink items-center gap-[0.6vw] rounded-[0.8vw] bg-white px-[0.9vw] text-[1vw] font-bold text-black" data-tv-sponsor @if ($loop->index >= 3) hidden @endif>
+                        @if ($s['logo_url'])<img src="{{ $s['logo_url'] }}" alt="" class="h-[2vw] w-auto max-w-[6vw] shrink-0 object-contain">@endif
+                        <span class="truncate">{{ $s['name'] }}</span>
+                    </span>
+                @endforeach
+            </div>
+        @endif
+        <p class="w-[20vw] shrink-0 truncate text-end" dir="ltr">{{ preg_replace('#^https?://#', '', route('tournaments.fixtures', $t['slug'])) }}</p>
     </footer>
 </main>
 </body>

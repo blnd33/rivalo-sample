@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\UserBlock;
 use App\Services\AchievementService;
 use App\Services\MatchHistoryService;
+use App\Services\MvpService;
 use App\Services\PlayerStatsService;
 use App\Services\PointsService;
 use Illuminate\Http\Request;
@@ -65,6 +66,8 @@ class PublicProfileResource extends JsonResource
             'stats' => $showHistory ? app(PlayerStatsService::class)->summary($this->resource) : null,
             // Latest approved match results, from this player's side (MatchHistoryService).
             'recent_matches' => $showHistory ? app(MatchHistoryService::class)->recent($this->resource) : null,
+            // Tournaments where the other players voted this player best (MvpService).
+            'player_of_the_tournament' => $showHistory ? app(MvpService::class)->awardsFor($this->resource) : null,
             'badges' => $showHistory
                 ? array_map(fn ($b) => array_intersect_key($b, array_flip(['key', 'name', 'description', 'icon', 'awarded_at'])), app(AchievementService::class)->progress($this->resource, earnedOnly: true))
                 : null,

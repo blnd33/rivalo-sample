@@ -78,9 +78,27 @@
             <h2 id="badges" class="t-title2 mb-3">{{ __('Achievements') }}</h2>
             @if ($p['badges'] === null)
                 <p class="t-subhead text-text-2">{{ $hiddenNote }}</p>
-            @elseif (count($p['badges']))
+            @elseif (count($p['badges']) || ! empty($p['player_of_the_tournament']))
+                @if (! empty($p['player_of_the_tournament']))
+                    <ul class="mb-3 grid gap-3 sm:grid-cols-2" aria-label="{{ __('Player of the tournament') }}">
+                        @foreach ($p['player_of_the_tournament'] as $award)
+                            <li>
+                                <a href="{{ route('tournaments.show', $award['slug']) }}#mvp" class="card card-link flex gap-3 bg-[radial-gradient(120%_120%_at_0%_0%,rgba(255,214,10,.16),transparent_60%)] p-4">
+                                    <x-site.icon name="star" class="mt-0.5 size-6 shrink-0 text-gold" />
+                                    <div class="min-w-0">
+                                        <h3 class="t-headline">{{ __('Player of the tournament') }}</h3>
+                                        <p class="t-subhead mt-0.5 truncate text-text-2">{{ $award['name'] }}</p>
+                                        <p class="t-footnote mt-1 text-text-3">{{ trans_choice(':count vote|:count votes', $award['votes'], ['count' => $award['votes']]) }} · {{ SiteFormat::date($award['decided_at']) }}</p>
+                                    </div>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
                 <ul class="grid gap-3 sm:grid-cols-2">
                     @foreach ($p['badges'] as $b)
+                        {{-- The player-of-the-tournament badge is shown by the cards above, one per tournament. --}}
+                        @continue($b['key'] === \App\Services\MvpService::BADGE_KEY && ! empty($p['player_of_the_tournament']))
                         <li class="card flex gap-3 p-4">
                             <x-site.icon name="medal" class="mt-0.5 size-6 shrink-0 text-gold" />
                             <div class="min-w-0">

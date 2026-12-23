@@ -142,6 +142,29 @@ document.querySelectorAll('[data-slider]').forEach((slider) => {
     }
 });
 
+// ---------------------------------------------------------------- Venue screen sponsors
+// Three sponsors at a time; the next group shows every 8 seconds.
+const tvSponsors = [...document.querySelectorAll('[data-tv-sponsors] [data-tv-sponsor]')];
+if (tvSponsors.length > 3) {
+    let first = 0;
+    setInterval(() => {
+        first = (first + 3) % tvSponsors.length;
+        tvSponsors.forEach((el, i) => { el.hidden = !((i - first + tvSponsors.length) % tvSponsors.length < 3); });
+    }, 8000);
+}
+
+// ---------------------------------------------------------------- Score steppers
+// Courtside scoring: big + and − buttons next to a number field (the field still works alone).
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-stepper] [data-step]');
+    if (!button) return;
+    const input = button.closest('[data-stepper]').querySelector('input[type="number"]');
+    const next = Math.min(999, Math.max(0, (parseInt(input.value, 10) || 0) + Number(button.dataset.step)));
+    input.value = String(next);
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    navigator.vibrate?.(10);
+});
+
 // ---------------------------------------------------------------- Share
 // The phone's own share sheet (WhatsApp, Telegram…) where there is one; otherwise copy the link.
 // The button stays hidden when JavaScript does not run.

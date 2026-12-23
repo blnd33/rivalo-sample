@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Achievement;
+use App\Services\MvpService;
 use Illuminate\Database\Seeder;
 
 /**
@@ -44,5 +45,8 @@ class AchievementsSeeder extends Seeder
                 'status' => 'active',
             ]);
         }
+
+        // Won by vote, not counted (MvpService).
+        Achievement::firstOrCreate(['key' => MvpService::BADGE_KEY], MvpService::BADGE);
     }
 }

@@ -6,6 +6,7 @@ use App\Enums\CheckInStatus;
 use App\Enums\ContributionStatus;
 use App\Models\Sponsor;
 use App\Models\Tournament;
+use App\Services\AnnouncementService;
 use App\Services\FinanceService;
 use App\Support\Money;
 use Illuminate\Http\Request;
@@ -105,6 +106,8 @@ class TournamentResource extends JsonResource
             'season' => $this->season ? ['id' => $this->season->id, 'name' => $this->season->name] : null,
             'prizes' => $this->publicPrizes(),
             'sponsors' => $this->publicSponsors(),
+            // Event-day messages staff chose to show publicly (AnnouncementService::eventUpdates).
+            'updates' => AnnouncementService::eventUpdates($this->resource),
             // Fixtures and brackets arrive in Milestone 5.
             'features' => ['fixtures' => false, 'bracket' => false, 'sponsors' => true],
         ];

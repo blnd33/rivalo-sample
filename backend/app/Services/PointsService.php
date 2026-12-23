@@ -287,6 +287,8 @@ class PointsService
 
             Audit::record('tournament.placements_finalized', $tournament, new: ['placements' => $places, 'points_rules' => $set?->id], actorId: $actor->id);
             app(AchievementService::class)->evaluateEntries(array_keys($places));
+            // Players may now vote for the player of the tournament (MvpService).
+            app(MvpService::class)->opened($tournament);
 
             return $places;
         });

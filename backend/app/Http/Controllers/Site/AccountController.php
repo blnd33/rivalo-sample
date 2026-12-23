@@ -25,6 +25,7 @@ class AccountController extends Controller
             'user' => $user,
             'stats' => $stats->summary($user),
             'recentMatches' => $history->recent($user, 5),
+            'scoringCount' => $user->isStaff() ? RefereeController::tournamentsFor($user)->count() : 0,
             'disciplines' => $user->disciplines()->active()->with('sport')->orderBy('name')->get(),
         ]);
     }

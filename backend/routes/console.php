@@ -6,6 +6,7 @@ use App\Enums\UserStatus;
 use App\Models\User;
 use App\Services\AccountService;
 use App\Services\AnnouncementService;
+use App\Services\MvpService;
 use App\Services\ReminderService;
 use App\Services\SellerLedgerService;
 use Illuminate\Support\Carbon;
@@ -38,6 +39,12 @@ Artisan::command('rivalo:dispatch-announcements', function (AnnouncementService 
 })->purpose('Send scheduled announcements whose time has come');
 
 Schedule::command('rivalo:send-reminders')->everyFiveMinutes()->withoutOverlapping();
+
+Artisan::command('rivalo:decide-mvp', function (MvpService $mvp) {
+    $this->info('Player of the tournament votes closed: '.$mvp->decideDue());
+})->purpose('Close player-of-the-tournament votes whose time is up and announce the winners');
+
+Schedule::command('rivalo:decide-mvp')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::command('rivalo:dispatch-announcements')->everyMinute()->withoutOverlapping();
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
 Schedule::command('auth:clear-resets')->everyFifteenMinutes();

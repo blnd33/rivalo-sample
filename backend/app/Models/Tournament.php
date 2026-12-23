@@ -71,6 +71,8 @@ class Tournament extends Model
             'published_at' => 'datetime',
             'financial_rules_locked_at' => 'datetime',
             'points_rules_locked_at' => 'datetime',
+            'placements_finalized_at' => 'datetime',
+            'mvp_decided_at' => 'datetime',
         ];
     }
 

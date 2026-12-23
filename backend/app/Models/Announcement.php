@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'title', 'body', 'category', 'audience', 'audience_ref', 'locale', 'link_kind', 'link_ref', 'send_push',
+    'title', 'body', 'category', 'audience', 'audience_ref', 'locale', 'link_kind', 'link_ref', 'send_push', 'show_on_event',
     'status', 'send_at', 'sent_at', 'recipients_count', 'created_by_id', 'sent_by_id',
 ])]
 class Announcement extends Model
@@ -22,6 +22,7 @@ class Announcement extends Model
             'status' => AnnouncementStatus::class,
             'audience' => AnnouncementAudience::class,
             'send_push' => 'boolean',
+            'show_on_event' => 'boolean',
             'send_at' => 'datetime',
             'sent_at' => 'datetime',
             'is_sample_data' => 'boolean',

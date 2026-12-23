@@ -177,6 +177,7 @@ final class SiteFormat
             'walkover' => __('Walkover'),
             'forfeit' => __('Forfeit'),
             'no_show' => __('No-show'),
+            'disqualification' => __('Disqualification'),
             default => __('Played'),
         };
     }

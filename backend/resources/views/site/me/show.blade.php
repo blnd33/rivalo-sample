@@ -51,6 +51,19 @@
                 </a>
             </section>
 
+            @if ($scoringCount > 0)
+                <section class="group-list with-icons" aria-label="{{ __('Tournament staff') }}">
+                    <a href="{{ route('referee') }}" class="list-row">
+                        <span class="icon-tile tile-red"><x-site.icon name="whistle" /></span>
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate">{{ __('Courtside scoring') }}</p>
+                            <p class="t-footnote truncate text-text-3">{{ trans_choice('Enter and approve scores · :count running tournament|Enter and approve scores · :count running tournaments', $scoringCount, ['count' => $scoringCount]) }}</p>
+                        </div>
+                        {!! $chevron !!}
+                    </a>
+                </section>
+            @endif
+
             <section class="group-list with-icons" aria-label="{{ __('Profile') }}">
                 <a href="{{ route('me.tournaments') }}" class="list-row">
                     <span class="icon-tile tile-red"><x-site.icon name="trophy" /></span>

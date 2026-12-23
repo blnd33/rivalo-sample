@@ -5,9 +5,12 @@ namespace Tests\Feature\Marketplace;
 use App\Enums\OrderStatus;
 use App\Enums\RoleName;
 use App\Exceptions\DomainRuleException;
+use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Seller\Pages\ShopProfile;
 use App\Filament\Seller\Pages\ShopTeam;
+use App\Filament\Seller\Resources\Orders\Pages\ListShopOrders;
 use App\Filament\Seller\Resources\Sales\SaleResource;
+use App\Filament\Seller\Resources\Statement\Pages\ListStatement;
 use App\Filament\Seller\Resources\Statement\StatementResource;
 use App\Filament\Widgets\PlayersPerSportChart;
 use App\Filament\Widgets\RegistrationsChart;
@@ -30,11 +33,14 @@ use App\Services\SellerService;
 use App\Services\SellerStaffService;
 use App\Services\StockAlertService;
 use App\Services\StoreService;
+use App\Support\Exports;
 use App\Support\FeatureFlags;
 use App\Support\SellerContext;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
+use OpenSpout\Reader\XLSX\Reader;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 /**
@@ -310,5 +316,75 @@ class ShopTeamAndStockAlertsTest extends TestCase
         $this->assertFalse(StoreSalesChart::canView());
         $this->get('/admin')->assertOk();
         $this->assertTrue(RegistrationsChart::canView());
+    }
+
+    // ---------------------------------------------------------------- Excel exports
+
+    public function test_orders_and_statements_export_to_excel_for_the_people_who_see_them(): void
+    {
+        $shop = $this->shop();
+        $other = $this->shop('Other Shop');
+        $variant = $this->listing($shop, stock: 5);
+        $order = $this->shopOrder($this->player(), $variant, $shop);
+        foreach (['confirm', 'markOutForDelivery', 'recordPayment', 'complete'] as $step) {
+            $order = app(OrderService::class)->{$step}($order->fresh(), $shop->user);
+        }
+        $this->shopOrder($this->player(), $this->listing($other, stock: 5), $other);
+
+        // The shop owner: their own orders only (with the customer's phone they already see).
+        $this->enterHub($shop);
+        $rows = $this->sheet(Livewire::test(ListShopOrders::class)->callAction('xlsx'));
+        $this->assertSame('Order', $rows[0][0]);
+        $this->assertCount(2, $rows);
+        $this->assertSame($order->number, $rows[1][0]);
+        $this->assertContains('+964 751 000 1111', $rows[1]);
+
+        $rows = $this->sheet(Livewire::test(ListStatement::class)->callAction('xlsx'));
+        $this->assertSame(['Date', 'Type', 'Details'], array_slice($rows[0], 0, 3));
+        $this->assertGreaterThanOrEqual(2, count($rows));
+
+        // Staff of the shop see the orders page but never the statement.
+        $helper = $this->player();
+        app(SellerStaffService::class)->add($shop, $shop->user, $helper->username);
+        $this->actingAs($this->withMfa($helper));
+        $this->assertCount(2, $this->sheet(Livewire::test(ListShopOrders::class)->callAction('xlsx')));
+        $this->expectException(HttpException::class);
+        Exports::statement($shop, $helper);
+    }
+
+    public function test_store_staff_export_every_order(): void
+    {
+        $shop = $this->shop();
+        $this->shopOrder($this->player(), $this->listing($shop), $shop);
+        $this->shopOrder($this->player(), $this->listing($this->shop('Second')), Seller::where('name', 'Second')->first());
+
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs($this->manager);
+        $rows = $this->sheet(Livewire::test(ListOrders::class)->callAction('xlsx'));
+        $this->assertCount(3, $rows);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'export.orders']);
+    }
+
+    /** Run an export action and read the downloaded .xlsx back as rows. */
+    private function sheet($livewire): array
+    {
+        $download = $livewire->effects['download'] ?? null;
+        $this->assertNotNull($download, 'The action should download a file.');
+        $this->assertStringEndsWith('.xlsx', $download['name']);
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($path, base64_decode($download['content']));
+        $reader = new Reader;
+        $reader->open($path);
+        $rows = [];
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $rows[] = $row->toArray();
+            }
+            break;
+        }
+        $reader->close();
+        unlink($path);
+
+        return $rows;
     }
 }
