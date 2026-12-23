@@ -92,6 +92,7 @@ class RegistrationService
                     'status' => $entry->registration_status->value,
                     'members' => $roster->map(fn ($r) => $r['user']->id)->all(),
                 ], actorId: $actor->id);
+                app(FollowService::class)->joined($entry);
 
                 return $entry->load('activeMembers');
             });

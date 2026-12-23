@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Services\InviteService;
 use App\Services\SignInService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
 
@@ -16,7 +18,7 @@ use Illuminate\View\View;
  */
 class AuthController extends Controller
 {
-    public function __construct(private readonly SignInService $signIn) {}
+    public function __construct(private readonly SignInService $signIn, private readonly InviteService $invites) {}
 
     public function showSignIn(Request $request): View
     {
@@ -44,7 +46,7 @@ class AuthController extends Controller
     {
         $this->rememberReturnPath($request);
 
-        return view('site.auth.register');
+        return view('site.auth.register', ['inviter' => $this->invites->inviter(InviteController::pendingCode($request))]);
     }
 
     public function register(Request $request): RedirectResponse
@@ -53,6 +55,9 @@ class AuthController extends Controller
         $data['locale'] = app()->getLocale();
 
         $user = $this->signIn->register($data);
+        $this->invites->credit($user, InviteController::pendingCode($request));
+        $request->session()->forget('invite_code');
+        Cookie::queue(Cookie::forget(InviteController::COOKIE));
 
         Auth::guard('player')->login($user, remember: true);
         $request->session()->regenerate();

@@ -121,6 +121,17 @@ final class SiteFormat
     }
 
     /** "3 places left", "1 place left" or "Full". */
+    /** A final place in words: Champion, Runner-up, Third place, else "Place 5". */
+    public static function finish(int $place): string
+    {
+        return match ($place) {
+            1 => __('Champion'),
+            2 => __('Runner-up'),
+            3 => __('Third place'),
+            default => __('Place :place', ['place' => $place]),
+        };
+    }
+
     public static function placesLeft(int $count): string
     {
         return match (true) {

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MeResource;
 use App\Models\User;
+use App\Services\InviteService;
 use App\Services\SignInService;
 use App\Support\Audit;
 use Illuminate\Auth\Events\PasswordReset;
@@ -23,9 +24,11 @@ class AuthController extends Controller
     {
         $data = $request->validate(SignInService::registrationRules() + [
             'device_name' => ['required', 'string', 'max:80'],
+            'invite_code' => ['nullable', 'string', 'max:16'],
         ]);
 
         $user = $this->signIn->register($data);
+        app(InviteService::class)->credit($user, $data['invite_code'] ?? null);
         $token = $user->createToken($data['device_name'])->plainTextToken;
 
         return response()->json([

@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Storage;
     'slug', 'name', 'cover_path', 'sport_id', 'discipline_id', 'season_id', 'description',
     'registration_type', 'eligibility_notes', 'min_entrants', 'max_entrants', 'roster_min',
     'roster_max', 'substitutes_max', 'registration_opens_at', 'registration_closes_at',
-    'check_in_closes_at', 'starts_at', 'ends_at', 'timezone', 'venue_name', 'venue_address',
+    'check_in_closes_at', 'starts_at', 'ends_at', 'timezone', 'venue_id', 'venue_name', 'venue_address',
     'city', 'online_region', 'lobby_details', 'rules', 'format', 'third_place_method',
     'third_place_notes', 'funding_model', 'entry_fee_minor', 'currency', 'prize_rules',
     'ranking_eligible',
@@ -219,6 +219,16 @@ class Tournament extends Model
     public function formattedEntryFee(): string
     {
         return $this->isPaidEntry() ? Money::format($this->entry_fee_minor, $this->currency) : __('Free');
+    }
+
+    public function venue(): BelongsTo
+    {
+        return $this->belongsTo(Venue::class);
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(TournamentPhoto::class)->orderBy('sort')->orderBy('id');
     }
 
     public function coverUrl(): ?string

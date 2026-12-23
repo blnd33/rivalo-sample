@@ -27,15 +27,29 @@
             </div>
         </header>
 
+        @unless ($self)
+            <x-site.follow-button type="player" :target="$p['username']" :following="$follow['following']" :count="$follow['count']" class="mt-4" />
+        @else
+            <p class="t-footnote mt-3 text-text-2">{{ trans_choice(':count follower|:count followers', $follow['count'], ['count' => number_format($follow['count'])]) }}</p>
+        @endunless
+        @error('follow')<x-site.alert tone="error" class="mt-3">{{ $message }}</x-site.alert>@enderror
+
         @if ($p['stats'] !== null)
             <x-site.player-stats :stats="$p['stats']" class="mt-6" />
         @endif
 
-        @if (auth()->check() && ! $self && auth()->user()->username)
-            <a href="{{ route('profile.h2h', [auth()->user()->username, $p['username']]) }}" class="btn btn-secondary btn-compact mt-4">
-                <x-site.icon name="bracket" class="size-4" />{{ __('Head-to-head with you') }}
-            </a>
-        @endif
+        <div class="mt-4 flex flex-wrap gap-2">
+            @if ($p['stats'] !== null)
+                <a href="{{ route('profile.stats', $p['username']) }}" class="btn btn-secondary btn-compact">
+                    <x-site.icon name="rankings" class="size-4" />{{ __('All stats') }}
+                </a>
+            @endif
+            @if (auth()->check() && ! $self && auth()->user()->username)
+                <a href="{{ route('profile.h2h', [auth()->user()->username, $p['username']]) }}" class="btn btn-secondary btn-compact">
+                    <x-site.icon name="bracket" class="size-4" />{{ __('Head-to-head with you') }}
+                </a>
+            @endif
+        </div>
 
         <section aria-labelledby="sports" class="mt-8">
             <h2 id="sports" class="t-title2 mb-3">{{ __('Sports') }}</h2>

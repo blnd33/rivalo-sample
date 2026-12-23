@@ -1,5 +1,11 @@
 <x-site.layout :title="__('Create account')" :description="__('Create a free RIVALO account to register for tournaments, join teams and earn points from approved results.')">
     <x-site.auth-card :title="__('Create account')" :subtitle="__('Free. Register for tournaments, join teams and earn points from approved results.')">
+        @if (! empty($inviter))
+            <div class="card mb-5 flex items-center gap-3 p-3">
+                <x-site.avatar :url="$inviter->avatarUrl()" :name="$inviter->username" size="40" />
+                <p class="t-subhead">{{ __(':name invited you to RIVALO.', ['name' => $inviter->publicName()]) }}</p>
+            </div>
+        @endif
         <form method="POST" action="{{ route('register') }}" class="space-y-4" novalidate>
             @csrf
             <x-site.field name="username" :label="__('Username')" :hint="__('3–30 characters: letters, numbers, _ and . This is public.')"

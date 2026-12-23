@@ -19,6 +19,7 @@ final class InboxLink
             $n->link_kind === 'tournament' && $ref !== null => route('tournaments.show', $ref),
             $n->link_kind === 'match' && ctype_digit((string) $ref) => route('matches.show', (int) $ref),
             $n->link_kind === 'team' && $ref !== null => route('teams.show', $ref),
+            $n->link_kind === 'player' && $ref !== null => route('profile.show', $ref),
             $n->link_kind === 'news' && $ref !== null => route('news.show', $ref),
             $n->link_kind === 'invitations' => route('me.teams'),
             $n->link_kind === 'order' && $ref !== null => route('orders.show', $ref),

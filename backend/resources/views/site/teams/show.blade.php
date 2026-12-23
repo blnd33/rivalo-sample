@@ -25,6 +25,10 @@
             </div>
         </header>
 
+        @unless ($disbanded)
+            <x-site.follow-button type="team" :target="$team['slug']" :following="$follow['following']" :count="$follow['count']" class="mt-4" />
+        @endunless
+        @error('follow')<x-site.alert tone="error" class="mt-3">{{ $message }}</x-site.alert>@enderror
         @error('team')<x-site.alert tone="error" class="mt-6">{{ $message }}</x-site.alert>@enderror
 
         @if (! $disbanded && $team['viewer']['is_captain'])

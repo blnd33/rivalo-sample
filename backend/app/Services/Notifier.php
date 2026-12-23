@@ -42,6 +42,14 @@ class Notifier
         'mvp_won' => 'points_and_achievements',
         'mvp_announced' => 'points_and_achievements',
         'announcement' => 'news',
+        // People you follow, and friends you invited.
+        'follow_joined' => 'following',
+        'follow_match' => 'following',
+        'follow_won' => 'following',
+        'friend_joined' => 'following',
+        // Find a partner
+        'partner_reply' => 'registration_updates',
+        'partner_matched' => 'registration_updates',
         // Safety and account messages: inbox only ("account" is not a phone-notification preference).
         'moderation_warning' => 'account',
         'moderation_photo_removed' => 'account',
@@ -188,6 +196,12 @@ class Notifier
             'mvp_vote_open' => [__('Vote for the player of the tournament'), __(':tournament is over. Who was the best player? Voting closes in :hours hours.', $p)],
             'mvp_won' => [__('You are the player of the tournament'), __('The other players of :tournament voted for you (:votes votes).', $p)],
             'mvp_announced' => [__('Player of the tournament: :player', $p), __('The votes for :tournament are in.', $p)],
+            'follow_joined' => [__(':name joined a tournament', $p), __(':name is playing in :tournament.', $p)],
+            'follow_match' => [__(':name plays soon', $p), __(':name vs :opponent at :time in :tournament.', $p)],
+            'follow_won' => [__(':name won', $p), __(':tournament: :score', $p)],
+            'friend_joined' => [__('Your friend joined RIVALO'), __(':name signed up with your invite link.', $p)],
+            'partner_reply' => [__('Someone wants to be your partner'), __(':name replied to your partner post for :tournament.', $p)],
+            'partner_matched' => [__('You have a partner'), __(':name teamed up with you for :tournament. You are registered together.', $p)],
             'moderation_warning' => [__('A message from the RIVALO team'), filled($p['message'] ?? null) ? $p['message'] : __('Please read our community guidelines. Repeated breaches can lead to suspension.')],
             'moderation_photo_removed' => [__('Profile photo removed'), __('Your profile photo was removed because it did not follow our community guidelines. You can choose another one.')],
             'moderation_logo_removed' => [__('Team logo removed'), __('The logo of :team was removed because it did not follow our community guidelines.', $p)],

@@ -12,9 +12,11 @@ use App\Filament\Resources\Tournaments\Pages\CreateTournament;
 use App\Filament\Resources\Tournaments\Pages\EditTournament;
 use App\Filament\Resources\Tournaments\Pages\ListTournaments;
 use App\Filament\Resources\Tournaments\RelationManagers\EntriesRelationManager;
+use App\Filament\Resources\Tournaments\RelationManagers\PhotosRelationManager;
 use App\Filament\Resources\Tournaments\RelationManagers\StaffRelationManager;
 use App\Models\Discipline;
 use App\Models\Tournament;
+use App\Models\Venue;
 use App\Support\FeatureFlags;
 use App\Support\Money;
 use BackedEnum;
@@ -32,6 +34,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
@@ -137,6 +140,17 @@ class TournamentResource extends Resource
                         DateTimePicker::make('check_in_closes_at')->seconds(false)->timezone(fn (Get $get) => $get('timezone') ?: 'UTC'),
                         DateTimePicker::make('starts_at')->seconds(false)->timezone(fn (Get $get) => $get('timezone') ?: 'UTC'),
                         DateTimePicker::make('ends_at')->seconds(false)->afterOrEqual('starts_at')->timezone(fn (Get $get) => $get('timezone') ?: 'UTC'),
+                        Select::make('venue_id')->label(__('Venue page'))
+                            ->relationship('venue', 'name', fn ($query) => $query->where('is_active', true))
+                            ->searchable()->preload()->native(false)->live()->columnSpanFull()
+                            ->afterStateUpdated(function ($state, Set $set) {
+                                if ($venue = Venue::find($state)) {
+                                    $set('venue_name', $venue->name);
+                                    $set('city', $venue->city);
+                                    $set('venue_address', $venue->address);
+                                }
+                            })
+                            ->helperText(__('Links the tournament to the venue’s page and fills in the name and address below.')),
                         TextInput::make('venue_name')->maxLength(120),
                         TextInput::make('city')->maxLength(80),
                         TextInput::make('venue_address')->maxLength(255)->columnSpanFull(),
@@ -220,6 +234,7 @@ class TournamentResource extends Resource
         return [
             EntriesRelationManager::class,
             StaffRelationManager::class,
+            PhotosRelationManager::class,
         ];
     }
 

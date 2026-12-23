@@ -6,8 +6,10 @@ use App\Enums\CheckInStatus;
 use App\Enums\ContributionStatus;
 use App\Models\Sponsor;
 use App\Models\Tournament;
+use App\Models\Venue;
 use App\Services\AnnouncementService;
 use App\Services\FinanceService;
+use App\Services\GalleryService;
 use App\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -108,6 +110,10 @@ class TournamentResource extends JsonResource
             'sponsors' => $this->publicSponsors(),
             // Event-day messages staff chose to show publicly (AnnouncementService::eventUpdates).
             'updates' => AnnouncementService::eventUpdates($this->resource),
+            // The venue's own page, when the tournament is linked to one (VenueController).
+            'venue' => $this->venue_id ? Venue::whereKey($this->venue_id)->where('is_active', true)->first(['slug', 'name'])?->only(['slug', 'name']) : null,
+            // The photo gallery staff added (GalleryService).
+            'photos' => GalleryService::publicPhotos($this->resource),
             // Fixtures and brackets arrive in Milestone 5.
             'features' => ['fixtures' => false, 'bracket' => false, 'sponsors' => true],
         ];

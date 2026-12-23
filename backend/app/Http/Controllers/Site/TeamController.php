@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\TeamResource;
 use App\Models\Team;
+use App\Services\FollowService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -18,6 +19,11 @@ class TeamController extends Controller
     {
         $team->load(['sport', 'captain', 'activeMemberships.user'])->loadCount('activeMemberships');
 
-        return view('site.teams.show', ['team' => TeamResource::make($team)->toResponse($request)->getData(true)['data']]);
+        $follows = app(FollowService::class);
+
+        return view('site.teams.show', [
+            'team' => TeamResource::make($team)->toResponse($request)->getData(true)['data'],
+            'follow' => ['following' => $follows->isFollowing($request->user(), $team), 'count' => $follows->followerCount($team)],
+        ]);
     }
 }

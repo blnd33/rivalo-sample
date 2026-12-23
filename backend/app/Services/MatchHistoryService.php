@@ -6,6 +6,8 @@ use App\Enums\MatchStatus;
 use App\Enums\StageStatus;
 use App\Enums\TournamentStatus;
 use App\Models\MatchResult;
+use App\Models\Sport;
+use App\Models\TournamentEntry;
 use App\Models\TournamentEntryMember;
 use App\Models\TournamentMatch;
 use App\Models\User;
@@ -72,6 +74,93 @@ class MatchHistoryService
         ];
     }
 
+    /**
+     * The numbers on a player's stats page (/u/{username}/stats), from approved results only:
+     * results per sport with a win rate, the current and longest winning streaks, the best
+     * finish, podiums and the biggest win by score margin.
+     *
+     * @return array<string, mixed>
+     */
+    public function stats(User $user): array
+    {
+        $entryIds = $this->entryIds($user);
+        $matches = $entryIds->isEmpty() ? collect() : $this->approvedMatches($entryIds)->limit(2000)->get();
+
+        $rows = $matches->map(function (TournamentMatch $m) use ($entryIds) {
+            $row = $this->row($m, $entryIds);
+            $slot = $m->participants->first(fn ($p) => $entryIds->contains((int) $p->tournament_entry_id))?->slot ?? 1;
+            $s = $m->approvedResult->scores ?? [];
+            $row['sport_id'] = $m->tournament->sport_id;
+            $row['margin'] = $row['result_type'] === 'normal' && isset($s['slot1'], $s['slot2']) && is_numeric($s['slot1']) && is_numeric($s['slot2'])
+                ? (int) ($slot === 1 ? $s['slot1'] - $s['slot2'] : $s['slot2'] - $s['slot1'])
+                : null;
+
+            return $row;
+        });
+
+        $sports = Sport::whereIn('id', $rows->pluck('sport_id')->unique())->get()->keyBy('id');
+        $bySport = $rows->groupBy('sport_id')->map(function (Collection $r, $sportId) use ($sports) {
+            $wins = $r->where('outcome', 'win')->count();
+
+            return [
+                'sport' => $sports[$sportId]?->localizedName(),
+                'played' => $r->count(),
+                'wins' => $wins,
+                'losses' => $r->where('outcome', 'loss')->count(),
+                'draws' => $r->where('outcome', 'draw')->count(),
+                'win_rate' => (int) round($wins / max(1, $r->count()) * 100),
+            ];
+        })->sortByDesc('played')->values();
+
+        // Newest first: the current streak is the run of wins at the start.
+        $current = 0;
+        foreach ($rows as $row) {
+            if ($row['outcome'] !== 'win') {
+                break;
+            }
+            $current++;
+        }
+        $longest = 0;
+        $run = 0;
+        foreach ($rows->reverse() as $row) {
+            $run = $row['outcome'] === 'win' ? $run + 1 : 0;
+            $longest = max($longest, $run);
+        }
+
+        $biggest = $rows->where('outcome', 'win')->filter(fn ($r) => ($r['margin'] ?? 0) > 0)
+            ->sortByDesc('margin')->first(); // sortByDesc keeps the newest first among equal margins
+
+        $places = TournamentEntry::query()
+            ->whereIn('tournament_entries.id', $entryIds->isEmpty() ? [0] : $entryIds)
+            ->whereNotNull('final_place')
+            ->whereHas('tournament', fn ($q) => $q->where('status', TournamentStatus::Completed->value))
+            ->with('tournament:id,slug,name,sport_id,ends_at')
+            ->get();
+        $best = $places->sortBy([['final_place', 'asc'], [fn ($e) => -($e->tournament->ends_at?->getTimestamp() ?? 0), 'asc']])->first();
+
+        $all = $rows->count();
+        $allWins = $rows->where('outcome', 'win')->count();
+
+        return [
+            'played' => $all,
+            'wins' => $allWins,
+            'losses' => $rows->where('outcome', 'loss')->count(),
+            'draws' => $rows->where('outcome', 'draw')->count(),
+            'win_rate' => $all ? (int) round($allWins / $all * 100) : null,
+            'by_sport' => $bySport->all(),
+            'current_streak' => $current,
+            'longest_streak' => $longest,
+            'podiums' => $places->where('final_place', '<=', 3)->count(),
+            'titles' => $places->where('final_place', 1)->count(),
+            'best_finish' => $best ? [
+                'place' => (int) $best->final_place,
+                'tournament' => ['slug' => $best->tournament->slug, 'name' => $best->tournament->name],
+                'sport' => $sports[$best->tournament->sport_id]?->localizedName() ?? Sport::find($best->tournament->sport_id)?->localizedName(),
+            ] : null,
+            'biggest_win' => $biggest ? array_intersect_key($biggest, array_flip(['match_id', 'tournament', 'label', 'opponent', 'score_line', 'margin', 'played_at'])) : null,
+        ];
+    }
+
     /** @return Collection<int, int> */
     private function entryIds(User $user): Collection
     {
@@ -87,7 +176,7 @@ class MatchHistoryService
             ->whereHas('participants', fn ($q) => $q->whereIn('tournament_entry_id', $entryIds->isEmpty() ? [0] : $entryIds))
             ->whereHas('tournament', fn ($q) => $q->where('status', '!=', TournamentStatus::Draft->value))
             ->whereHas('stage', fn ($q) => $q->where('status', '!=', StageStatus::Draft->value))
-            ->with(['participants.entry:id,display_name', 'approvedResult', 'tournament:id,slug,name,status'])
+            ->with(['participants.entry:id,display_name', 'approvedResult', 'tournament:id,slug,name,status,sport_id'])
             ->leftJoin('match_results as approved', 'approved.id', '=', 'matches.approved_result_id')
             ->select('matches.*')
             ->orderByDesc('approved.reviewed_at')

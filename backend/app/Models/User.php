@@ -18,6 +18,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -63,6 +64,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         'venue_changes' => true,
         'results' => true,
         'points_and_achievements' => true,
+        'following' => true,
         'news' => false,
         'orders' => true,
     ];
@@ -272,5 +274,17 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     {
         $this->app_authentication_recovery_codes = $codes;
         $this->save();
+    }
+
+    /** The player whose invite link this player signed up with. */
+    public function invitedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'invited_by_id');
+    }
+
+    /** Players who signed up with this player's invite link. */
+    public function invitedPlayers(): HasMany
+    {
+        return $this->hasMany(User::class, 'invited_by_id');
     }
 }

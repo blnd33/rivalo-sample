@@ -21,9 +21,12 @@
     :description="__('Find football, padel, cue sports and e-sports tournaments near you. Free to join, with points from approved results.')"
     :noindex="$page->currentPage() > 1 || in_array($scope, ['mine', 'for_me'], true)">
     <div class="page py-6 sm:py-10">
-        <header class="mb-6">
-            <h1 class="t-large-title">{{ $title }}</h1>
-            <p class="t-subhead mt-2 text-text-2">{{ __('Register, check in at the venue and earn points from approved results.') }}</p>
+        <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h1 class="t-large-title">{{ $title }}</h1>
+                <p class="t-subhead mt-2 text-text-2">{{ __('Register, check in at the venue and earn points from approved results.') }}</p>
+            </div>
+            <a href="{{ route('venues.index') }}" class="btn btn-secondary btn-compact"><x-site.icon name="map-pin" class="size-4" />{{ __('Venues') }}</a>
         </header>
 
         {{-- List: upcoming, past, and for signed-in players their own and their sports. --}}

@@ -6,6 +6,7 @@ use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PublicProfileResource;
 use App\Models\User;
+use App\Services\FollowService;
 use App\Services\MatchHistoryService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,10 +17,27 @@ use Illuminate\View\View;
  */
 class ProfileController extends Controller
 {
-    public function show(Request $request, string $username): View
+    public function show(Request $request, string $username, FollowService $follows): View
     {
+        $user = $this->player($username);
+
         return view('site.profile', [
-            'p' => PublicProfileResource::make($this->player($username))->toResponse($request)->getData(true)['data'],
+            'p' => PublicProfileResource::make($user)->toResponse($request)->getData(true)['data'],
+            'follow' => ['following' => $follows->isFollowing($request->user(), $user), 'count' => $follows->followerCount($user)],
+        ]);
+    }
+
+    /**
+     * Stats (/u/{username}/stats): win rate per sport, winning streaks, best finish and biggest
+     * win, from approved results only. Hidden when the player hides their tournament history.
+     */
+    public function stats(Request $request, string $username, MatchHistoryService $history): View
+    {
+        $user = $this->player($username);
+
+        return view('site.stats', [
+            'p' => PublicProfileResource::make($user)->toResponse($request)->getData(true)['data'],
+            'stats' => $user->privacySetting('show_tournament_history') ? $history->stats($user) : null,
         ]);
     }
 

@@ -14,7 +14,9 @@ use App\Models\Tournament;
 use App\Models\User;
 use App\Queries\TournamentFixtures;
 use App\Queries\TournamentListing;
+use App\Services\GalleryService;
 use App\Services\MvpService;
+use App\Services\PartnerService;
 use App\Support\Ics;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -106,6 +108,35 @@ class TournamentController extends Controller
             'canCancel' => $canCancel,
             'hasFixtures' => $this->hasPublishedFixtures($tournament),
             'mvp' => $this->mvp($request, $tournament),
+            'partners' => app(PartnerService::class)->board($tournament, $request->user()),
+        ]);
+    }
+
+    /** Every photo in the tournament's gallery. */
+    public function photos(Request $request, Tournament $tournament): View
+    {
+        abort_unless($tournament->status->isPublic(), 404);
+
+        return view('site.tournaments.photos', [
+            't' => TournamentResource::make($tournament->load(['sport', 'discipline', 'season']))->detailed()->resolve($request),
+        ]);
+    }
+
+    /** One photo, with previous / next and a share button (its own link for sharing). */
+    public function photo(Request $request, Tournament $tournament, int $photo): View
+    {
+        abort_unless($tournament->status->isPublic(), 404);
+        $photos = GalleryService::publicPhotos($tournament);
+        $index = collect($photos)->search(fn ($p) => $p['id'] === $photo);
+        abort_if($index === false, 404);
+
+        return view('site.tournaments.photo', [
+            't' => ['slug' => $tournament->slug, 'name' => $tournament->name],
+            'photo' => $photos[$index],
+            'index' => $index,
+            'count' => count($photos),
+            'prev' => $photos[$index - 1]['id'] ?? null,
+            'next' => $photos[$index + 1]['id'] ?? null,
         ]);
     }
 

@@ -34,6 +34,7 @@ class ReminderService
                 'tournament' => $m->tournament->name,
                 'time' => $m->scheduled_at->copy()->timezone($m->tournament->timezone)->format('H:i'),
             ], ['match', $m->id], "match_reminder:{$m->id}");
+            app(FollowService::class)->matchSoon($m);
         }
 
         $checkIns = 0;

@@ -14,6 +14,7 @@
         'venue_changes' => __('Venue and schedule changes'),
         'results' => __('Results'),
         'points_and_achievements' => __('Points and achievements'),
+        'following' => __('Players and teams you follow'),
         'news' => __('News'),
         'orders' => __('Store orders'),
     ];

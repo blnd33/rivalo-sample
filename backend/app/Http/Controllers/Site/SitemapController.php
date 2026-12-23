@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\NewsArticle;
 use App\Models\Page;
 use App\Models\Tournament;
+use App\Models\Venue;
 use App\Services\SellerService;
 use Illuminate\Http\Response;
 
@@ -47,6 +48,10 @@ class SitemapController extends Controller
             ->latest('published_at')->limit(self::LIMIT)
             ->get(['slug', 'updated_at'])
             ->each(fn ($a) => $urls->push(['loc' => route('news.show', $a->slug), 'lastmod' => $a->updated_at]));
+
+        Venue::query()->where('is_active', true)->where('is_sample_data', false)->limit(self::LIMIT)
+            ->get(['slug', 'updated_at'])
+            ->each(fn ($v) => $urls->push(['loc' => route('venues.show', $v->slug), 'lastmod' => $v->updated_at]));
 
         Page::query()
             ->where('current_version', '>', 0)

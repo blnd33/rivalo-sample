@@ -109,11 +109,17 @@ class UserResource extends Resource
                     ->getStateUsing(fn (User $record) => filled($record->app_authentication_secret))
                     ->toggleable(),
                 TextColumn::make('last_login_at')->since()->label(__('Last sign-in'))->toggleable(),
+                TextColumn::make('invitedBy.username')->label(__('Invited by'))->toggleable()
+                    ->url(fn (User $record) => $record->invited_by_id ? static::getUrl('edit', ['record' => $record->invited_by_id]) : null),
+                TextColumn::make('invited_count')->counts('invitedPlayers')->label(__('Friends invited'))
+                    ->sortable()->toggleable()->alignEnd(),
             ])
             ->filters([
                 SelectFilter::make('status')->options(UserStatus::options()),
                 SelectFilter::make('roles')->relationship('roles', 'name')->multiple(),
                 TernaryFilter::make('is_sample_data')->label(__('Sample data')),
+                TernaryFilter::make('invited')->label(__('Joined with an invite link'))
+                    ->queries(true: fn ($q) => $q->whereNotNull('invited_by_id'), false: fn ($q) => $q->whereNull('invited_by_id')),
             ])
             ->recordActions([
                 EditAction::make(),

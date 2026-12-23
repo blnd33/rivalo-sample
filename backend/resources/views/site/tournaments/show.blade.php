@@ -51,6 +51,8 @@
 
         @include('site.tournaments.partials.mvp')
 
+        @include('site.tournaments.partials.gallery')
+
         @if ($t['status_reason'])
             <x-site.alert :tone="$t['status'] === 'cancelled' ? 'error' : 'warning'" class="mt-6">
                 <strong class="font-semibold">{{ __('Update from the organizers') }}:</strong> {{ $t['status_reason'] }}
@@ -170,6 +172,8 @@
                     @endif
 
                 </section>
+
+                @include('site.tournaments.partials.partners')
             </aside>
 
             <div class="min-w-0 space-y-10 lg:order-1">
@@ -206,7 +210,11 @@
                                 <x-site.icon :name="$t['online_region'] && ! $t['venue_name'] ? 'globe' : 'map-pin'" class="size-5" />
                             </span>
                             <div class="min-w-0 flex-1">
-                                <p class="t-headline">{{ $t['venue_name'] ?: ($t['city'] ?: $t['online_region']) }}</p>
+                                @if (! empty($t['venue']))
+                                    <a href="{{ route('venues.show', $t['venue']['slug']) }}" class="t-headline inline-flex items-center gap-1 hover:underline">{{ $t['venue_name'] ?: $t['venue']['name'] }}<x-site.icon name="chevron-right" class="size-4 text-text-3 flip-rtl" /></a>
+                                @else
+                                    <p class="t-headline">{{ $t['venue_name'] ?: ($t['city'] ?: $t['online_region']) }}</p>
+                                @endif
                                 @if ($t['venue_address'])<p class="t-subhead mt-1 whitespace-pre-line text-text-2">{{ $t['venue_address'] }}</p>@endif
                                 @if ($t['city'] && $t['venue_name'])<p class="t-subhead text-text-2">{{ $t['city'] }}</p>@endif
                                 @if ($t['online_region'] && $t['venue_name'])<p class="t-subhead text-text-2">{{ __('Online region') }}: {{ $t['online_region'] }}</p>@endif

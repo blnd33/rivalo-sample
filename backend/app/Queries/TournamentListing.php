@@ -44,6 +44,7 @@ final class TournamentListing
             ->withCount(['reservedEntries', 'waitlistedEntries'])
             ->when($filters['sport_id'] ?? null, fn ($q, $v) => $q->where('sport_id', $v))
             ->when($filters['discipline_id'] ?? null, fn ($q, $v) => $q->where('discipline_id', $v))
+            ->when($filters['venue_id'] ?? null, fn ($q, $v) => $q->where('venue_id', $v))
             ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
             ->when($filters['city'] ?? null, fn ($q, $v) => $q->whereRaw('LOWER(city) = ?', [mb_strtolower(trim($v))]))
             ->when(in_array($filters['when'] ?? null, self::WHEN, true), function ($q) use ($filters) {

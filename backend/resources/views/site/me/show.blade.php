@@ -73,6 +73,22 @@
                     </div>
                     {!! $chevron !!}
                 </a>
+                <a href="{{ route('me.invite') }}" class="list-row">
+                    <span class="icon-tile tile-green"><x-site.icon name="share" /></span>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate">{{ __('Invite friends') }}</p>
+                        <p class="t-footnote truncate text-text-3">{{ __('Your personal link and who joined with it') }}</p>
+                    </div>
+                    {!! $chevron !!}
+                </a>
+                <a href="{{ route('me.following') }}" class="list-row">
+                    <span class="icon-tile tile-orange"><x-site.icon name="users" /></span>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate">{{ __('Following') }}</p>
+                        <p class="t-footnote truncate text-text-3">{{ __('Players and teams you follow') }}</p>
+                    </div>
+                    {!! $chevron !!}
+                </a>
                 <a href="{{ route('inbox') }}" class="list-row">
                     <span class="icon-tile tile-blue"><x-site.icon name="bell" /></span>
                     <p class="min-w-0 flex-1 truncate">{{ __('Inbox') }}</p>

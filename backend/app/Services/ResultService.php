@@ -293,6 +293,9 @@ class ResultService
             'score' => $a.' '.$result->scoreLine().' '.$b,
         ], ['match', $match->id], "result:{$result->id}");
         app(AchievementService::class)->evaluateEntries($entryIds);
+        if ($type === 'result_approved') {
+            app(FollowService::class)->matchWon($match, $a.' '.$result->scoreLine().' '.$b);
+        }
     }
 
     private function applyToMatch(TournamentMatch $match, MatchResult $result): void

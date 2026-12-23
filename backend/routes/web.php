@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Site\AccountController;
 use App\Http\Controllers\Site\AuthController;
+use App\Http\Controllers\Site\FollowController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\InboxController;
+use App\Http\Controllers\Site\InviteController;
 use App\Http\Controllers\Site\LanguageController;
 use App\Http\Controllers\Site\MatchController;
 use App\Http\Controllers\Site\MatchResultController;
@@ -13,6 +15,7 @@ use App\Http\Controllers\Site\NewsController;
 use App\Http\Controllers\Site\OnboardingController;
 use App\Http\Controllers\Site\OrderController;
 use App\Http\Controllers\Site\PageController;
+use App\Http\Controllers\Site\PartnerController;
 use App\Http\Controllers\Site\ProfileController;
 use App\Http\Controllers\Site\RankingsController;
 use App\Http\Controllers\Site\RefereeController;
@@ -24,6 +27,7 @@ use App\Http\Controllers\Site\StoreController;
 use App\Http\Controllers\Site\TeamController;
 use App\Http\Controllers\Site\TeamManageController;
 use App\Http\Controllers\Site\TournamentController;
+use App\Http\Controllers\Site\VenueController;
 use App\Http\Controllers\Site\VerificationController;
 use App\Http\Controllers\Web\AccountLinkController;
 use App\Http\Middleware\SetAdminLocale;
@@ -52,14 +56,20 @@ Route::middleware('site')->group(function () {
     Route::get('/tournaments', [TournamentController::class, 'index'])->name('tournaments.index');
     Route::get('/tournaments/{tournament}', [TournamentController::class, 'show'])->name('tournaments.show');
     Route::get('/tournaments/{tournament}/fixtures', [TournamentController::class, 'fixtures'])->name('tournaments.fixtures');
+    Route::get('/tournaments/{tournament}/photos', [TournamentController::class, 'photos'])->name('tournaments.photos');
+    Route::get('/tournaments/{tournament}/photos/{photo}', [TournamentController::class, 'photo'])->whereNumber('photo')->name('tournaments.photo');
     Route::get('/tournaments/{tournament}/tv', [TournamentController::class, 'tv'])->name('tournaments.tv');
     Route::get('/tournaments/{tournament}/calendar.ics', [TournamentController::class, 'calendar'])->name('tournaments.calendar');
 
     // Matches, rankings, teams and player profiles. Public; same whitelists and privacy rules as the app.
     Route::get('/matches/{match}', [MatchController::class, 'show'])->whereNumber('match')->name('matches.show');
     Route::get('/rankings', RankingsController::class)->name('rankings');
+    Route::get('/venues', [VenueController::class, 'index'])->name('venues.index');
+    Route::get('/venues/{venue:slug}', [VenueController::class, 'show'])->name('venues.show');
     Route::get('/teams/{team}', [TeamController::class, 'show'])->name('teams.show');
     Route::get('/u/{username}', [ProfileController::class, 'show'])->where('username', '[A-Za-z0-9_.]+')->name('profile.show');
+    Route::get('/join/{code}', [InviteController::class, 'join'])->where('code', '[A-Za-z0-9]{4,16}')->middleware('throttle:60,1')->name('invite');
+    Route::get('/u/{username}/stats', [ProfileController::class, 'stats'])->where('username', '[A-Za-z0-9_.]+')->name('profile.stats');
     Route::get('/u/{a}/vs/{b}', [ProfileController::class, 'headToHead'])->where(['a' => '[A-Za-z0-9_.]+', 'b' => '[A-Za-z0-9_.]+'])->name('profile.h2h');
 
     // News and policy pages. Public; only published text for the reader's language.
@@ -95,6 +105,12 @@ Route::middleware('site')->group(function () {
         // Tournament registration (same rules as the app: RegistrationService).
         Route::get('/tournaments/{tournament}/register', [RegistrationController::class, 'create'])->name('tournaments.register');
         Route::post('/tournaments/{tournament}/register', [RegistrationController::class, 'store'])->middleware('throttle:20,1');
+        Route::post('/tournaments/{tournament}/partners', [PartnerController::class, 'store'])->middleware('throttle:10,1')->name('partners.store');
+        Route::delete('/partners/{partnerRequest}', [PartnerController::class, 'destroy'])->whereNumber('partnerRequest')->middleware('throttle:20,1')->name('partners.destroy');
+        Route::post('/partners/{partnerRequest}/reply', [PartnerController::class, 'reply'])->whereNumber('partnerRequest')->middleware('throttle:20,1')->name('partners.reply');
+        Route::delete('/partners/{partnerRequest}/reply', [PartnerController::class, 'withdraw'])->whereNumber('partnerRequest')->middleware('throttle:20,1');
+        Route::post('/partners/replies/{reply}/accept', [PartnerController::class, 'accept'])->whereNumber('reply')->middleware('throttle:20,1')->name('partners.accept');
+        Route::post('/partners/replies/{reply}/decline', [PartnerController::class, 'decline'])->whereNumber('reply')->middleware('throttle:20,1')->name('partners.decline');
         Route::post('/tournaments/{tournament}/mvp', [TournamentController::class, 'voteMvp'])->middleware('throttle:20,1')->name('tournaments.mvp');
         Route::post('/me/entries/{entry}/cancel', [RegistrationController::class, 'cancel'])->middleware('throttle:20,1')->name('entries.cancel');
         Route::post('/store/bag', [StoreController::class, 'add'])->middleware('throttle:60,1')->name('store.bag.add');
@@ -134,6 +150,10 @@ Route::middleware('site')->group(function () {
         Route::post('/matches/{match}/result', [MatchResultController::class, 'submit'])->whereNumber('match')->middleware('throttle:uploads')->name('matches.result');
         Route::post('/matches/{match}/dispute', [MatchResultController::class, 'dispute'])->whereNumber('match')->middleware('throttle:uploads')->name('matches.dispute');
         Route::get('/me/inbox', [InboxController::class, 'index'])->name('inbox');
+        Route::get('/me/invite', [InviteController::class, 'show'])->name('me.invite');
+        Route::get('/me/following', [FollowController::class, 'index'])->name('me.following');
+        Route::post('/follow/{type}/{key}', [FollowController::class, 'store'])->where(['type' => 'player|team', 'key' => '[A-Za-z0-9_.-]+'])->middleware('throttle:60,1')->name('follow');
+        Route::delete('/follow/{type}/{key}', [FollowController::class, 'destroy'])->where(['type' => 'player|team', 'key' => '[A-Za-z0-9_.-]+'])->middleware('throttle:60,1');
         Route::post('/me/inbox/read-all', [InboxController::class, 'readAll'])->middleware('throttle:30,1')->name('inbox.read-all');
         Route::post('/me/inbox/{id}', [InboxController::class, 'open'])->whereNumber('id')->middleware('throttle:120,1')->name('inbox.open');
         Route::get('/me/tournaments', [MyTournamentsController::class, 'index'])->name('me.tournaments');
