@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\ProductStatus;
 use App\Enums\SellerLedgerType;
 use App\Filament\Seller\Resources\Listings\ListingResource;
+use App\Filament\Seller\Resources\Orders\ShopOrderResource;
 use App\Filament\Seller\Resources\Sales\SaleResource;
 use App\Filament\Seller\Resources\Statement\StatementResource;
 use App\Models\OrderItem;
@@ -48,6 +49,8 @@ class SellerOverview extends Widget
 
         return [
             'seller' => $seller,
+            'isOwner' => SellerContext::isOwner(),
+            'ordersUrl' => ShopOrderResource::getUrl(),
             'owed' => Money::format($summary['owed'], $currency),
             'owedNegative' => $summary['owed'] < 0,
             'paid' => Money::format($summary['paid'], $currency),

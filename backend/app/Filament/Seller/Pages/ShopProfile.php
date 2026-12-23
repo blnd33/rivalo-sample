@@ -49,7 +49,7 @@ class ShopProfile extends Page
 
     public static function canAccess(): bool
     {
-        return SellerContext::current() !== null;
+        return SellerContext::isOwner();
     }
 
     public static function getNavigationLabel(): string
@@ -91,7 +91,7 @@ class ShopProfile extends Page
                 ->extraInputAttributes(['dir' => $locale === 'ar' ? 'rtl' : 'ltr']),
         ]);
 
-        return $schema->statePath('data')->disabled(! SellerContext::canWrite())->components([
+        return $schema->statePath('data')->disabled(! SellerContext::canManageShop())->components([
             Section::make(__('Set by RIVALO'))->columns(3)->schema([
                 TextEntry::make('name')->label(__('Shop name'))->state($s->name),
                 TextEntry::make('commission')->label(__('Commission'))->state($s->commissionLabel()),
@@ -145,7 +145,7 @@ class ShopProfile extends Page
 
     public function save(): void
     {
-        abort_unless(SellerContext::canWrite(), 403);
+        abort_unless(SellerContext::canManageShop(), 403);
         $seller = Seller::whereKey($this->seller()->id)->firstOrFail();
         $data = $this->form->getState();
         $oldLogo = $seller->logo_path;

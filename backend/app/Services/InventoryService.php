@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\DB;
  */
 class InventoryService
 {
+    public function __construct(private readonly StockAlertService $alerts) {}
+
     /** Callers must hold a lock on $variant (lockForUpdate) inside a transaction. */
     public function move(ProductVariant $variant, int $delta, InventoryReason $reason, ?int $orderId = null, ?string $note = null, ?int $actorId = null): InventoryMovement
     {
@@ -37,7 +39,10 @@ class InventoryService
             'note' => $note !== null ? mb_substr($note, 0, 255) : null,
             'created_by_id' => $actorId,
         ]);
+        $before = $variant->stock;
         $variant->forceFill(['stock' => $balance])->save();
+        // Low / sold out for the shop, back in stock for customers who asked (sent after commit).
+        $this->alerts->changed($variant, $before, $balance, $movement);
 
         return $movement;
     }
@@ -82,7 +87,7 @@ class InventoryService
 
     /**
      * A shop that delivers its own orders keeps its stock itself and sets the count in the Seller
-     * Hub. Not for stock RIVALO holds for a shop: staff count that.
+     * Hub (the owner or their shop staff). Not for stock RIVALO holds for a shop: staff count that.
      */
     public function setCountByShop(ProductVariant $variant, User $owner, int $counted): ProductVariant
     {
@@ -93,7 +98,7 @@ class InventoryService
         return DB::transaction(function () use ($variant, $owner, $counted) {
             $locked = ProductVariant::whereKey($variant->id)->lockForUpdate()->firstOrFail();
             $seller = Seller::whereKey(Product::whereKey($locked->product_id)->value('seller_id'))->first();
-            if (! $seller || $seller->user_id !== $owner->id || ! $seller->isActive() || ! $seller->deliversOwnOrders()) {
+            if (! $seller || ! in_array($owner->id, $seller->teamUserIds(), true) || ! $seller->isActive() || ! $seller->deliversOwnOrders()) {
                 throw DomainRuleException::make('forbidden', 'Only a shop that delivers its own orders can change its stock.', 403);
             }
             $before = $locked->stock;

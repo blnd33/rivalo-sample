@@ -96,6 +96,8 @@ Route::middleware('site')->group(function () {
         Route::post('/tournaments/{tournament}/register', [RegistrationController::class, 'store'])->middleware('throttle:20,1');
         Route::post('/me/entries/{entry}/cancel', [RegistrationController::class, 'cancel'])->middleware('throttle:20,1')->name('entries.cancel');
         Route::post('/store/bag', [StoreController::class, 'add'])->middleware('throttle:60,1')->name('store.bag.add');
+        Route::post('/store/alerts/{variant}', [StoreController::class, 'alert'])->whereNumber('variant')->middleware('throttle:30,1')->name('store.alerts.store');
+        Route::delete('/store/alerts/{variant}', [StoreController::class, 'cancelAlert'])->whereNumber('variant')->middleware('throttle:30,1')->name('store.alerts.destroy');
         Route::get('/me/bag', [OrderController::class, 'bag'])->name('bag');
         Route::post('/me/bag/{variant}', [OrderController::class, 'updateBag'])->middleware('throttle:60,1')->name('bag.update');
         Route::get('/me/checkout', [OrderController::class, 'checkout'])->name('checkout');

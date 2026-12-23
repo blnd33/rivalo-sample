@@ -47,7 +47,7 @@ class SizesRelationManager extends RelationManager
     /** Read-only unless the listing is a draft or was sent back for changes, in an active shop. */
     public function isReadOnly(): bool
     {
-        return parent::isReadOnly() || ! SellerContext::canWrite() || ! $this->getOwnerRecord()->status->sellerEditable();
+        return parent::isReadOnly() || ! SellerContext::canManageShop() || ! $this->getOwnerRecord()->status->sellerEditable();
     }
 
     public function form(Schema $schema): Schema

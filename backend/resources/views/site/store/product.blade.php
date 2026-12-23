@@ -83,6 +83,42 @@
                     </div>
                 @endif
 
+                {{-- "Tell me when it's back" for sold-out sizes (an inbox message when stock returns). --}}
+                @php $soldOut = collect($p['variants'])->where('availability', 'sold_out'); @endphp
+                @if ($soldOut->isNotEmpty())
+                    <section class="card mt-6 p-4" aria-labelledby="back-in-stock">
+                        <h2 id="back-in-stock" class="t-headline flex items-center gap-2"><x-site.icon name="bell" class="size-5 text-text-2" />{{ __('Sold out? We can tell you when it’s back.') }}</h2>
+                        @if (session('stock_alert'))
+                            <p class="t-footnote mt-1 text-success" role="status">{{ session('stock_alert') }}</p>
+                        @endif
+                        @error('stock_alert')
+                            <p class="t-footnote mt-1 text-error" role="alert">{{ $message }}</p>
+                        @enderror
+                        <ul class="mt-3 divide-y divide-separator">
+                            @foreach ($soldOut as $v)
+                                @php $waiting = in_array($v['id'], $waitingFor, true); @endphp
+                                <li class="flex min-h-12 items-center gap-3 py-1.5">
+                                    <span class="min-w-0 flex-1 truncate">{{ $v['label'] }}</span>
+                                    @if (! $user)
+                                        <a href="{{ route('login', ['return' => request()->getRequestUri()]) }}" class="btn btn-secondary btn-compact">{{ __('Sign in to get a message') }}</a>
+                                    @elseif ($waiting)
+                                        <span class="t-footnote text-success">{{ __('We’ll tell you') }}</span>
+                                        <form method="POST" action="{{ route('store.alerts.destroy', $v['id']) }}">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="btn btn-ghost btn-compact">{{ __('Cancel') }}</button>
+                                        </form>
+                                    @else
+                                        <form method="POST" action="{{ route('store.alerts.store', $v['id']) }}">
+                                            @csrf
+                                            <button type="submit" class="btn btn-secondary btn-compact"><x-site.icon name="bell" class="size-4" />{{ __('Tell me when it’s back') }}</button>
+                                        </form>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+
                 <h2 class="t-headline mb-2 mt-8">{{ __('Getting it') }}</h2>
                 <x-site.handover :shop="$shop" :currency="$p['currency']" />
 

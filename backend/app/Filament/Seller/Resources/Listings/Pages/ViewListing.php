@@ -26,7 +26,7 @@ class ViewListing extends ViewRecord
                 ->label(fn () => $this->record->status === ProductStatus::Active ? __('Take off sale to edit') : __('Stop the review to edit'))
                 ->icon(Heroicon::OutlinedPencilSquare)
                 ->color('gray')
-                ->visible(fn () => SellerContext::canWrite() && in_array($this->record->status, [ProductStatus::Active, ProductStatus::PendingReview], true))
+                ->visible(fn () => SellerContext::canManageShop() && in_array($this->record->status, [ProductStatus::Active, ProductStatus::PendingReview], true))
                 ->requiresConfirmation()
                 ->modalDescription(__('The product leaves the store until RIVALO approves it again. Orders already placed are not affected.'))
                 ->action(function () {

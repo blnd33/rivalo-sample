@@ -11,13 +11,14 @@ class SellerLedgerEntryPolicy
 {
     public function viewAny(User $user): bool
     {
-        return SellerContext::current() ? true : ($user->can('sellers.manage') || $user->can('finance.manage'));
+        // Money is the shop owner's: staff in the Seller Hub never see the statement.
+        return SellerContext::current() ? SellerContext::isOwner() : ($user->can('sellers.manage') || $user->can('finance.manage'));
     }
 
     public function view(User $user, SellerLedgerEntry $entry): bool
     {
         if ($seller = SellerContext::current()) {
-            return $entry->seller_id === $seller->id;
+            return $entry->seller_id === $seller->id && SellerContext::isOwner();
         }
 
         return $user->can('sellers.manage') || $user->can('finance.manage');

@@ -30,13 +30,13 @@ class ProductPolicy
 
     public function create(User $user): bool
     {
-        return SellerContext::current() ? SellerContext::canWrite() : $user->can('store.manage');
+        return SellerContext::current() ? SellerContext::canManageShop() : $user->can('store.manage');
     }
 
     public function update(User $user, Product $product): bool
     {
         if ($seller = SellerContext::current()) {
-            return SellerContext::canWrite() && $product->seller_id === $seller->id && $product->status->sellerEditable();
+            return SellerContext::canManageShop() && $product->seller_id === $seller->id && $product->status->sellerEditable();
         }
 
         return $user->can('store.manage');

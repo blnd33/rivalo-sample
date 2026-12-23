@@ -5,6 +5,9 @@ namespace App\Providers\Filament;
 use App\Enums\AdminNavigationGroup;
 use App\Filament\Widgets\NeedsAttention;
 use App\Filament\Widgets\PlatformOverview;
+use App\Filament\Widgets\PlayersPerSportChart;
+use App\Filament\Widgets\RegistrationsChart;
+use App\Filament\Widgets\StoreSalesChart;
 use App\Http\Middleware\UseEnglishLocale;
 use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -70,6 +73,9 @@ class AdminPanelProvider extends PanelProvider
             ->widgets([
                 NeedsAttention::class,
                 PlatformOverview::class,
+                RegistrationsChart::class,
+                PlayersPerSportChart::class,
+                StoreSalesChart::class,
             ])
             ->middleware([
                 EncryptCookies::class,

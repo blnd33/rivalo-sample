@@ -30,7 +30,9 @@ final class SellerContext
         $attributes = request()->attributes;
         $key = 'rivalo.seller_context.'.$user->getAuthIdentifier();
         if (! $attributes->has($key)) {
-            $attributes->set($key, Seller::where('user_id', $user->getAuthIdentifier())->first());
+            // The owner's shop, else the shop this person is staff at.
+            $attributes->set($key, Seller::where('user_id', $user->getAuthIdentifier())->first()
+                ?? Seller::whereHas('staff', fn ($q) => $q->where('user_id', $user->getAuthIdentifier()))->first());
         }
 
         return $attributes->get($key);
@@ -41,9 +43,26 @@ final class SellerContext
         return self::current()?->id;
     }
 
-    /** True in the Seller Hub while the shop is active (suspended and closed shops are read-only). */
+    /**
+     * True in the Seller Hub while the shop is active (suspended and closed shops are read-only).
+     * Covers day-to-day work: orders and stock counts, for the owner and staff.
+     */
     public static function canWrite(): bool
     {
         return self::current()?->isActive() ?? false;
+    }
+
+    /** The signed-in person owns the shop (not staff). */
+    public static function isOwner(): bool
+    {
+        $seller = self::current();
+
+        return $seller !== null && (int) $seller->user_id === (int) auth()->id();
+    }
+
+    /** Owner-only work: listings, photos, shop profile, sales, statement and the team. */
+    public static function canManageShop(): bool
+    {
+        return self::canWrite() && self::isOwner();
     }
 }

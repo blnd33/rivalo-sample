@@ -35,7 +35,7 @@ class SellerPolicy
     public function update(User $user, Seller $seller): bool
     {
         if ($own = SellerContext::current()) {
-            return $own->id === $seller->id && SellerContext::canWrite();
+            return $own->id === $seller->id && SellerContext::canManageShop();
         }
 
         return $user->can('sellers.manage') && $seller->user_id !== $user->id;

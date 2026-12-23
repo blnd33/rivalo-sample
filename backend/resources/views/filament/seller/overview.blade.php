@@ -17,6 +17,7 @@
             </x-filament::section>
         @endif
 
+        @if ($d['isOwner'])
         <x-filament::section>
             <x-slot name="heading">{{ $seller->name }}</x-slot>
             <x-slot name="description">{{ __('RIVALO commission: :rate of the item price, as in your agreement.', ['rate' => $d['commission']]) }}</x-slot>
@@ -38,6 +39,17 @@
                 </a>
             </div>
         </x-filament::section>
+        @else
+            {{-- Shop staff: orders and stock only, no money. --}}
+            <x-filament::section>
+                <x-slot name="heading">{{ $seller->name }}</x-slot>
+                <x-slot name="description">{{ __('You help this shop with orders and stock. Money and listings are handled by the shop owner.') }}</x-slot>
+                <a href="{{ $d['ordersUrl'] }}" style="{{ $card }}">
+                    <div style="font-size:.75rem;opacity:.7">{{ __('Items in orders in progress') }}</div>
+                    <div style="font-size:1.35rem;font-weight:800">{{ number_format($d['inOpenOrders']) }}</div>
+                </a>
+            </x-filament::section>
+        @endif
 
         <x-filament::section>
             <x-slot name="heading">{{ __('Your products') }}</x-slot>

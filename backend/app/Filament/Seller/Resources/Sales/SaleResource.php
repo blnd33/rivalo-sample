@@ -45,7 +45,7 @@ class SaleResource extends Resource
     {
         $seller = SellerContext::current();
 
-        return parent::canAccess() && $seller !== null && (! $seller->deliversOwnOrders()
+        return parent::canAccess() && $seller !== null && SellerContext::isOwner() && (! $seller->deliversOwnOrders()
             || OrderItem::where('seller_id', $seller->id)->whereIn('order_id', Order::select('id')->whereNull('seller_id'))->exists());
     }
 

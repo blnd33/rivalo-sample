@@ -19,7 +19,7 @@ class CreateListing extends CreateRecord
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $seller = SellerContext::current();
-        abort_unless($seller && SellerContext::canWrite(), 403);
+        abort_unless($seller && SellerContext::canManageShop(), 403);
 
         $base = Str::limit(Str::slug($seller->slug.' '.($data['name_translations']['en'] ?? 'product')), 70, '');
         $slug = $base;

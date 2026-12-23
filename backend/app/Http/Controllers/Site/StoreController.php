@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Seller;
 use App\Services\SellerService;
+use App\Services\StockAlertService;
 use App\Services\StoreService;
 use App\Support\FeatureFlags;
 use Illuminate\Http\RedirectResponse;
@@ -80,7 +81,28 @@ class StoreController extends Controller
             'p' => ProductResource::make($product)->resolve($request),
             'shop' => $shop ? SellerResource::make($shop)->resolve($request) : null,
             'seller' => $product->seller ? SellerResource::make($product->seller)->resolve($request) : null,
+            'waitingFor' => app(StockAlertService::class)->waitingFor($product, $request->user()),
         ]);
+    }
+
+    /** "Tell me when it's back" for a sold-out size. */
+    public function alert(Request $request, ProductVariant $variant): RedirectResponse
+    {
+        abort_unless(self::open(), 404);
+        try {
+            app(StockAlertService::class)->request($variant, $request->user());
+        } catch (DomainRuleException $e) {
+            return back()->withErrors(['stock_alert' => $e->getMessage()]);
+        }
+
+        return back()->with('stock_alert', __('Done. We’ll send you a message when :size is back.', ['size' => $variant->option_label]));
+    }
+
+    public function cancelAlert(Request $request, ProductVariant $variant): RedirectResponse
+    {
+        app(StockAlertService::class)->cancel($variant, $request->user());
+
+        return back()->with('stock_alert', __('You won’t get a message about :size.', ['size' => $variant->option_label]));
     }
 
     public function shop(Request $request, Seller $seller): View

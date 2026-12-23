@@ -22,6 +22,7 @@ final class InboxLink
             $n->link_kind === 'news' && $ref !== null => route('news.show', $ref),
             $n->link_kind === 'invitations' => route('me.teams'),
             $n->link_kind === 'order' && $ref !== null => route('orders.show', $ref),
+            $n->link_kind === 'product' && $ref !== null => route('store.product', $ref),
             $n->link_kind === 'page' && $ref !== null => route('legal.show', $ref),
             $n->link_kind === 'seller' && str_starts_with($n->type, 'seller_application') => route('sell'),
             $n->link_kind === 'seller' => url('/seller'),

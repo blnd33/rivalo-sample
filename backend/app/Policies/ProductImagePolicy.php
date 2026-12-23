@@ -22,13 +22,13 @@ class ProductImagePolicy
 
     public function create(User $user): bool
     {
-        return SellerContext::current() ? SellerContext::canWrite() : $user->can('store.manage');
+        return SellerContext::current() ? SellerContext::canManageShop() : $user->can('store.manage');
     }
 
     public function update(User $user, ProductImage $image): bool
     {
         if (SellerContext::current()) {
-            return SellerContext::canWrite() && (bool) $this->ownProduct($image)?->status->sellerEditable();
+            return SellerContext::canManageShop() && (bool) $this->ownProduct($image)?->status->sellerEditable();
         }
 
         return $user->can('store.manage');

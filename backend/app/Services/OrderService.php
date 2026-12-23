@@ -43,15 +43,16 @@ class OrderService
         }
     }
 
-    /** Store staff, or the active shop that hands this order over. */
+    /** Store staff, or the active shop that hands this order over (its owner or shop staff). */
     public static function canHandle(Order $order, User $actor): bool
     {
         if ($actor->can('store.manage')) {
             return true;
         }
 
-        return $order->seller_id !== null
-            && Seller::whereKey($order->seller_id)->where('user_id', $actor->id)->where('status', SellerStatus::Active->value)->exists();
+        $shop = $order->seller_id !== null ? Seller::whereKey($order->seller_id)->where('status', SellerStatus::Active->value)->first() : null;
+
+        return $shop !== null && in_array($actor->id, $shop->teamUserIds(), true);
     }
 
     private function assertCanHandle(Order $order, User $actor): void
@@ -64,7 +65,7 @@ class OrderService
     /** "customer", "staff" or "shop": who acted, for cancellations. */
     private static function actorRole(Order $order, User $actor): string
     {
-        return $order->seller_id !== null && Seller::whereKey($order->seller_id)->value('user_id') === $actor->id ? 'shop' : 'staff';
+        return $order->seller_id !== null && in_array($actor->id, Seller::find($order->seller_id)?->teamUserIds() ?? [], true) ? 'shop' : 'staff';
     }
 
     /** @param  callable(Order): void  $change */
@@ -201,7 +202,7 @@ class OrderService
         });
         $this->notifier->send([$order->user_id], 'order_cancelled', ['number' => $order->number, 'reason' => $order->cancel_reason], ['order', $order->number], "order_cancelled:{$order->id}");
         if ($order->seller_id && $by !== 'shop') {
-            $this->notifier->send([Seller::whereKey($order->seller_id)->value('user_id')], 'shop_order_cancelled', ['number' => $order->number], ['seller', null], "shop_order_cancelled:{$order->id}");
+            $this->notifier->send(Seller::find($order->seller_id)?->teamUserIds() ?? [], 'shop_order_cancelled', ['number' => $order->number], ['seller', null], "shop_order_cancelled:{$order->id}");
         }
 
         return $order;

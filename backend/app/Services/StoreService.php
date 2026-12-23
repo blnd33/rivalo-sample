@@ -341,7 +341,7 @@ class StoreService
             Audit::record('order.placed', $order, new: ['total_minor' => $total, 'currency' => $order->currency, 'fulfillment' => $fulfillment->value, 'shop' => $shop?->slug, 'channel' => $order->channel->value], actorId: $user->id);
             $this->notifier->send($user, 'order_placed', ['number' => $order->number], ['order', $order->number], "order_placed:{$order->id}");
             if ($shop) {
-                $this->notifier->send([$shop->user_id], 'shop_order_placed', ['number' => $order->number, 'total' => Money::format($total, $order->currency)], ['seller', null], "shop_order_placed:{$order->id}");
+                $this->notifier->send($shop->teamUserIds(), 'shop_order_placed', ['number' => $order->number, 'total' => Money::format($total, $order->currency)], ['seller', null], "shop_order_placed:{$order->id}");
             }
 
             return $order;
@@ -453,7 +453,7 @@ class StoreService
             ]);
             Audit::record('order.cancelled', $order, new: ['by' => 'customer'], reason: $reason, actorId: $user->id);
             if ($order->seller_id) {
-                $this->notifier->send([Seller::whereKey($order->seller_id)->value('user_id')], 'shop_order_cancelled', ['number' => $order->number], ['seller', null], "shop_order_cancelled:{$order->id}");
+                $this->notifier->send(Seller::find($order->seller_id)?->teamUserIds() ?? [], 'shop_order_cancelled', ['number' => $order->number], ['seller', null], "shop_order_cancelled:{$order->id}");
             }
 
             return $order;

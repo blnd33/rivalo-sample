@@ -27,13 +27,13 @@ class ProductVariantPolicy
     /** In the Seller Hub the sizes table also checks that its listing is editable. */
     public function create(User $user): bool
     {
-        return SellerContext::current() ? SellerContext::canWrite() : $user->can('store.manage');
+        return SellerContext::current() ? SellerContext::canManageShop() : $user->can('store.manage');
     }
 
     public function update(User $user, ProductVariant $productVariant): bool
     {
         if (SellerContext::current()) {
-            return SellerContext::canWrite() && (bool) $this->ownProduct($productVariant)?->status->sellerEditable();
+            return SellerContext::canManageShop() && (bool) $this->ownProduct($productVariant)?->status->sellerEditable();
         }
 
         return $user->can('store.manage');

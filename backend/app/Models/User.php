@@ -235,7 +235,8 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         }
 
         return $panel->getId() === 'seller'
-            ? $this->hasPermissionTo(Permission::SellerManageOwn->value) && Seller::where('user_id', $this->id)->exists()
+            ? ($this->hasPermissionTo(Permission::SellerManageOwn->value) && Seller::where('user_id', $this->id)->exists())
+                || SellerStaff::where('user_id', $this->id)->exists()
             : $this->isStaff();
     }
 

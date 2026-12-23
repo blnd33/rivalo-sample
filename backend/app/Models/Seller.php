@@ -73,6 +73,22 @@ class Seller extends Model
         return $this->hasMany(SellerLedgerEntry::class);
     }
 
+    public function staff(): HasMany
+    {
+        return $this->hasMany(SellerStaff::class);
+    }
+
+    /**
+     * Everyone who runs the shop day to day: the owner and their staff (for order and stock
+     * messages). Money messages go to the owner only.
+     *
+     * @return list<int>
+     */
+    public function teamUserIds(): array
+    {
+        return array_values(array_unique(array_merge([(int) $this->user_id], $this->staff()->pluck('user_id')->map(fn ($id) => (int) $id)->all())));
+    }
+
     public function isActive(): bool
     {
         return $this->status === SellerStatus::Active;
