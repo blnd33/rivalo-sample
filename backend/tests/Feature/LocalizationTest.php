@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\RoleName;
 use App\Enums\TournamentStatus;
 use App\Filament\Resources\Tournaments\TournamentResource;
+use App\Http\Middleware\SetAdminLocale;
 use App\Support\Locales;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Tests\TestCase;
@@ -74,36 +75,34 @@ class LocalizationTest extends TestCase
             ->assertUnprocessable();
     }
 
-    public function test_admin_panel_renders_in_arabic_right_to_left(): void
+    public function test_admin_panel_is_english_only(): void
     {
+        // Even a staff member who chose Arabic in the Seller Hub sees the admin panel in English.
         $admin = $this->staff(RoleName::SuperAdmin, ['admin_locale' => 'ar']);
         $admin->saveAppAuthenticationSecret(app(AppAuthentication::class)->generateSecret());
 
         $this->actingAs($admin)->get(TournamentResource::getUrl('index'))
             ->assertOk()
-            ->assertSee('dir="rtl"', false)
-            ->assertSee('البطولات')
-            ->assertSee('المنافسات')
-            ->assertSee('English'); // switch back to English in the user menu
-    }
-
-    public function test_admin_panel_defaults_to_english(): void
-    {
-        $admin = $this->staff(RoleName::SuperAdmin);
-        $admin->saveAppAuthenticationSecret(app(AppAuthentication::class)->generateSecret());
-
-        $this->actingAs($admin)->get(TournamentResource::getUrl('index'))
-            ->assertOk()
             ->assertSee('Tournaments')
-            ->assertSee('العربية')
+            ->assertDontSee('العربية')
             ->assertDontSee('dir="rtl"', false);
+        $this->get('/admin/login')->assertDontSee('العربية');
     }
 
-    public function test_admin_language_switch_supports_english_and_arabic_only(): void
+    public function test_seller_hub_renders_in_arabic_right_to_left(): void
+    {
+        $this->get('/seller/login')->assertOk()->assertSee('العربية');
+        $this->withSession([SetAdminLocale::SESSION_KEY => 'ar'])->get('/seller/login')
+            ->assertOk()
+            ->assertSee('dir="rtl"', false)
+            ->assertSee('English');
+    }
+
+    public function test_seller_hub_language_switch_supports_english_and_arabic_only(): void
     {
         $admin = $this->staff(RoleName::SuperAdmin);
 
-        $this->actingAs($admin)->get('/admin-language/ar')->assertRedirect();
+        $this->actingAs($admin)->get('/admin-language/ar')->assertRedirect('/seller');
         $this->assertSame('ar', $admin->fresh()->admin_locale);
 
         $this->actingAs($admin)->get('/admin-language/kmr')->assertNotFound();

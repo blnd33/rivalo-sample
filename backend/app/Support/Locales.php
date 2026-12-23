@@ -5,7 +5,7 @@ namespace App\Support;
 /**
  * Supported languages.
  *  - App (mobile): English, Arabic (RTL), Kurdish Kurmanji in Latin script (LTR, code "kmr").
- *  - Admin panel: English and Arabic only.
+ *  - Seller Hub: English and Arabic (ADMIN; the name predates it). The staff admin panel is English only.
  */
 final class Locales
 {

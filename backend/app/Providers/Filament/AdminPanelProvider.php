@@ -5,7 +5,7 @@ namespace App\Providers\Filament;
 use App\Enums\AdminNavigationGroup;
 use App\Filament\Widgets\NeedsAttention;
 use App\Filament\Widgets\PlatformOverview;
-use App\Http\Middleware\SetAdminLocale;
+use App\Http\Middleware\UseEnglishLocale;
 use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Enums\ThemeMode;
@@ -82,8 +82,8 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
-            // Persistent so Livewire requests (forms, tables, actions) use the same language.
-            ->middleware([SetAdminLocale::class], isPersistent: true)
+            // English only; persistent so Livewire requests (forms, tables, actions) stay in English.
+            ->middleware([UseEnglishLocale::class], isPersistent: true)
             ->authMiddleware([
                 Authenticate::class,
             ]);
@@ -99,8 +99,8 @@ class AdminPanelProvider extends PanelProvider
     }
 
     /**
-     * RIVALO look shared by the admin panel and the Seller Hub: black and red, dark mode,
-     * system font, and the English / Arabic switch (Arabic switches the panel to right-to-left).
+     * RIVALO look shared by the admin panel and the Seller Hub: black and red, dark mode and the
+     * system font. The Seller Hub adds the language switch (languageSwitch()).
      */
     public static function brand(Panel $panel): Panel
     {
@@ -118,8 +118,16 @@ class AdminPanelProvider extends PanelProvider
                 'danger' => Color::hex('#FF626D'),
                 'info' => Color::hex('#4DA3FF'),
             ])
-            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => view('filament.theme'))
-            // English / Arabic switch for staff (Arabic switches the panel to right-to-left).
+            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => view('filament.theme'));
+    }
+
+    /**
+     * English / Arabic switch for the Seller Hub (Arabic switches the panel to right-to-left).
+     * The staff admin panel is English only, so only the Seller Hub adds this.
+     */
+    public static function languageSwitch(Panel $panel): Panel
+    {
+        return $panel
             ->userMenuItems([
                 Action::make('language')
                     ->label(fn () => app()->getLocale() === 'ar' ? 'English' : 'العربية')

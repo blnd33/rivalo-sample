@@ -8,7 +8,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Admin panel language (English or Arabic; Arabic switches Filament to right-to-left).
+ * Seller Hub language (English or Arabic; Arabic switches Filament to right-to-left).
+ * The staff admin panel is English only (UseEnglishLocale).
  *
  * The latest explicit choice wins: a language picked with the switch (on the sign-in page or
  * in the user menu) is kept in the session and saved to the staff member's account, so it

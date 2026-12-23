@@ -24,14 +24,14 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
  * Sellers sign in with their RIVALO account and must use an authenticator app, like staff.
  * Everything is limited to the seller's own shop: each screen filters by the shop, and policies
  * apply seller rules while the Seller Hub is the current panel (SellerContext). Sellers never
- * see customers' names, phone numbers or addresses. Like the admin panel, the Hub is in English
- * and Arabic.
+ * see customers' names, phone numbers or addresses. The Hub is in English and Arabic (the staff
+ * admin panel is English only).
  */
 class SellerPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return AdminPanelProvider::brand($panel)
+        return AdminPanelProvider::languageSwitch(AdminPanelProvider::brand($panel))
             ->id('seller')
             ->path('seller')
             ->login()

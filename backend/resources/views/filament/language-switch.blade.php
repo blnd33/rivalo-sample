@@ -1,4 +1,4 @@
-{{-- Language switch on sign-in and other simple pages (staff choose English or Arabic). --}}
+{{-- Seller Hub language switch on sign-in and other simple pages (English or Arabic). --}}
 @php($isArabic = app()->getLocale() === 'ar')
 <div style="display:flex;justify-content:center;margin-top:1rem">
     <a href="{{ route('admin.language', $isArabic ? 'en' : 'ar') }}"

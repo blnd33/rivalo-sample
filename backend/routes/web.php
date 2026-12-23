@@ -158,15 +158,14 @@ Route::middleware('site')->group(function () {
         ->name('password.update');
 });
 
-// Admin panel and Seller Hub language switch (English / Arabic). Only changes the caller's own preference.
+// Seller Hub language switch (English / Arabic). Only changes the caller's own preference.
+// The staff admin panel is English only.
 Route::get('/admin-language/{locale}', function (Request $request, string $locale) {
     $request->session()->put(SetAdminLocale::SESSION_KEY, $locale);
     $request->user()?->forceFill(['admin_locale' => $locale])->save();
 
     $back = url()->previous();
 
-    // Back to the page it was chosen on, in the admin panel or the Seller Hub (Milestone 9).
-    $inPanel = str_starts_with($back, url('/admin')) || str_starts_with($back, url('/seller'));
-
-    return redirect()->to($inPanel ? $back : url('/admin'));
+    // Back to the Seller Hub page it was chosen on.
+    return redirect()->to(str_starts_with($back, url('/seller')) ? $back : url('/seller'));
 })->whereIn('locale', Locales::ADMIN)->middleware('throttle:30,1')->name('admin.language');
