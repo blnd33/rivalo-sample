@@ -15,6 +15,7 @@ use App\Models\TournamentMatch;
 use App\Models\User;
 use App\Services\FixtureService;
 use App\Services\PageService;
+use App\Services\PlayerStatsService;
 use App\Services\PointsService;
 use App\Services\RegistrationService;
 use App\Services\ResultService;
@@ -245,6 +246,31 @@ class PublicPagesTest extends TestCase
             ->assertDontSee('>Points<', false);
 
         $this->actingAs($player, 'player')->get('/u/pubpro')->assertOk()->assertSee('This is how other people see your profile.');
+    }
+
+    public function test_a_profile_shows_career_totals_from_verified_results_only(): void
+    {
+        [$t] = $this->playedTournament();
+        $winner = User::where('display_name', 'Ranked Winner')->firstOrFail();
+        $runnerUp = User::where('display_name', 'Ranked Runner-up')->firstOrFail();
+
+        // One approved win worth 10 points; the tournament is not completed yet.
+        $this->assertSame(['points' => 10, 'tournaments' => 0, 'wins' => 1], app(PlayerStatsService::class)->summary($winner));
+        $this->assertSame(['points' => 0, 'tournaments' => 0, 'wins' => 0], app(PlayerStatsService::class)->summary($runnerUp));
+
+        $t->forceFill(['status' => TournamentStatus::Completed])->save();
+        $this->assertSame(['points' => 10, 'tournaments' => 1, 'wins' => 1], app(PlayerStatsService::class)->summary($winner));
+        $this->assertSame(1, app(PlayerStatsService::class)->summary($runnerUp)['tournaments']);
+
+        $this->get('/u/'.$winner->username)->assertOk()->assertSeeInOrder(['10', 'Points', '1', 'Tournaments', '1', 'Wins']);
+        $this->actingAs($winner, 'player')->get('/me')->assertOk()->assertSeeInOrder(['Points', 'Tournaments', 'Wins']);
+        $this->getJson('/api/v1/users/'.$winner->username)->assertOk()->assertJsonPath('data.stats', ['points' => 10, 'tournaments' => 1, 'wins' => 1]);
+
+        // Totals reveal results, so they follow the tournament-history privacy setting.
+        $winner->forceFill(['privacy' => ['show_tournament_history' => false] + User::DEFAULT_PRIVACY])->save();
+        auth('player')->logout();
+        $this->get('/u/'.$winner->username)->assertOk()->assertDontSee('Wins');
+        $this->getJson('/api/v1/users/'.$winner->username)->assertOk()->assertJsonPath('data.stats', null);
     }
 
     public function test_suspended_and_deleted_accounts_have_no_profile(): void

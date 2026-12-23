@@ -34,6 +34,7 @@ class StoreController extends Controller
             'sport' => ['nullable', 'integer'],
             'seller' => ['nullable', 'string', 'max:80'],
             'official' => ['nullable', 'boolean'],
+            'q' => ['nullable', 'string', 'max:'.StoreService::SEARCH_MAX],
         ]);
 
         $products = Product::onSale()
@@ -41,6 +42,7 @@ class StoreController extends Controller
             ->when($data['sport'] ?? null, fn ($q, $s) => $q->where('sport_id', $s))
             ->when($data['seller'] ?? null, fn ($q, $slug) => $q->whereIn('seller_id', Seller::select('id')->where('slug', $slug)))
             ->when($request->boolean('official'), fn ($q) => $q->whereNull('seller_id'))
+            ->when(trim((string) ($data['q'] ?? '')) !== '', fn ($q) => StoreService::search($q, $data['q']))
             ->with(['variants', 'images', 'sport', 'seller'])
             ->orderByDesc('is_featured')->orderBy('sort_order')->orderBy('id')
             ->limit(200)

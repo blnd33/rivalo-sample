@@ -2159,5 +2159,11 @@
     "Send result": "إرسال النتيجة",
     "Send the result": "إرسال النتيجة",
     "Up to :count photos of the scoreboard or score sheet. Only the players in this match and the referees see them.": "حتى :count صور للوحة النتائج أو ورقة النتيجة. لا يراها إلا لاعبو هذه المباراة والحكام.",
-    "What is wrong?": "ما الخطأ في النتيجة؟"
+    "What is wrong?": "ما الخطأ في النتيجة؟",
+    "Search the store": "ابحث في المتجر",
+    "Jerseys, cues, padel balls": "قمصان، عصي بلياردو، كرات بادل",
+    "Clear search": "مسح البحث",
+    "Results for “:query”": "نتائج «:query»",
+    "No products match “:query”": "لا توجد منتجات تطابق «:query»",
+    "Check the spelling, or search for something else.": "تحقّق من الكتابة، أو ابحث عن شيء آخر."
 }

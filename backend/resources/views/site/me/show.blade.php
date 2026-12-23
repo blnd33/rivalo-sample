@@ -16,6 +16,8 @@
                 <p class="t-subhead mt-0.5 text-text-2"><bdi>{{ '@'.$user->username }}</bdi> · {{ __('Member since :date', ['date' => $user->created_at?->translatedFormat('F Y')]) }}</p>
             </section>
 
+            <x-site.player-stats :stats="$stats" />
+
             <section class="group-list with-icons" aria-label="{{ __('Email') }}">
                 <div class="list-row">
                     <span class="icon-tile tile-blue"><x-site.icon name="mail" /></span>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Services\PlayerStatsService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -12,7 +13,7 @@ use Illuminate\View\View;
  */
 class AccountController extends Controller
 {
-    public function show(Request $request): View
+    public function show(Request $request, PlayerStatsService $stats): View
     {
         $user = $request->user();
         if (! $user) {
@@ -21,6 +22,7 @@ class AccountController extends Controller
 
         return view('site.me.show', [
             'user' => $user,
+            'stats' => $stats->summary($user),
             'disciplines' => $user->disciplines()->active()->with('sport')->orderBy('name')->get(),
         ]);
     }

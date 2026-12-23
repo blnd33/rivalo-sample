@@ -7,6 +7,7 @@ use App\Enums\TournamentStatus;
 use App\Models\User;
 use App\Models\UserBlock;
 use App\Services\AchievementService;
+use App\Services\PlayerStatsService;
 use App\Services\PointsService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -59,6 +60,8 @@ class PublicProfileResource extends JsonResource
                 : null,
             // Badges and points reveal results, so they follow the tournament-history privacy setting.
             'points' => $showHistory ? ['total' => app(PointsService::class)->totalFor($this->resource)] : null,
+            // Career totals: points, completed tournaments and match wins (PlayerStatsService).
+            'stats' => $showHistory ? app(PlayerStatsService::class)->summary($this->resource) : null,
             'badges' => $showHistory
                 ? array_map(fn ($b) => array_intersect_key($b, array_flip(['key', 'name', 'description', 'icon', 'awarded_at'])), app(AchievementService::class)->progress($this->resource, earnedOnly: true))
                 : null,

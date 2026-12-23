@@ -21,7 +21,7 @@ use Illuminate\View\View;
 
 /**
  * Public store pages: the store home (products, with category and shop filters, and the shops),
- * a product and a shop. Shapes come from the app's whitelists (ProductResource, SellerResource),
+ * a product and a shop. Products can be searched by name (any language) or shop name. Shapes come from the app's whitelists (ProductResource, SellerResource),
  * so the website never shows more than the app: no commission, subscription or contact details.
  * Closed with the store_enabled flag; shops also need marketplace_enabled.
  */
@@ -42,7 +42,9 @@ class StoreController extends Controller
         $data = $request->validate([
             'category' => ['nullable', Rule::enum(ProductCategory::class)],
             'shop' => ['nullable', 'string', 'max:80'],
+            'q' => ['nullable', 'string', 'max:'.StoreService::SEARCH_MAX],
         ]);
+        $query = trim((string) ($data['q'] ?? ''));
         $marketplace = SellerService::marketplaceOpen();
         $shops = $marketplace
             ? Seller::takingOrders()->whereHas('products', fn ($q) => $q->onSale())->orderBy('name')->limit(50)->get()
@@ -52,6 +54,7 @@ class StoreController extends Controller
         $page = Product::onSale()
             ->when($data['category'] ?? null, fn ($q, $c) => $q->where('category', $c))
             ->when($shop, fn ($q) => $q->where('seller_id', $shop->id))
+            ->when($query !== '', fn ($q) => StoreService::search($q, $query))
             ->with(['variants', 'images', 'sport', 'seller'])
             ->orderByDesc('is_featured')->orderBy('sort_order')->orderBy('id')
             ->paginate(self::PER_PAGE)->withQueryString();
@@ -61,6 +64,7 @@ class StoreController extends Controller
             'page' => $page,
             'category' => $data['category'] ?? null,
             'shop' => $shop,
+            'query' => $query,
             'shops' => SellerResource::collection($shops)->resolve($request),
         ]);
     }

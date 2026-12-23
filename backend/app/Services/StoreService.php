@@ -20,6 +20,7 @@ use App\Models\User;
 use App\Support\Audit;
 use App\Support\FeatureFlags;
 use App\Support\Money;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -48,6 +49,46 @@ class StoreService
     public static function currency(): string
     {
         return strtoupper((string) config('rivalo.store.currency', 'IQD'));
+    }
+
+    /** Longest search text accepted from the store search box. */
+    public const SEARCH_MAX = 60;
+
+    /**
+     * Narrows a product query to products whose name (in any language) or shop name contains
+     * every word of $term. Matching ignores letter case, Arabic letter forms (أ إ آ → ا, ة → ه,
+     * ى → ي, short vowels) and Kurmanji accents (ê → e, ş → s), so "cue", "Cue" and "قميص"
+     * find what players type. The catalogue is small, so matching runs in PHP: Arabic is stored
+     * escaped in the JSON names, which SQL LIKE cannot search reliably on every database.
+     */
+    public static function search(Builder $products, string $term): Builder
+    {
+        $words = array_values(array_filter(preg_split('/\s+/u', self::fold($term)) ?: []));
+        if ($words === []) {
+            return $products;
+        }
+
+        $ids = (clone $products)->with('seller:id,name')->get(['products.id', 'products.name_translations', 'products.seller_id'])
+            ->filter(function (Product $p) use ($words) {
+                $haystack = self::fold(implode(' ', array_filter([...array_values($p->name_translations ?? []), $p->seller?->name, $p->seller ? null : 'RIVALO'])));
+
+                return collect($words)->every(fn (string $w) => str_contains($haystack, $w));
+            })
+            ->pluck('id');
+
+        return $products->whereIn('products.id', $ids);
+    }
+
+    /** Lower case without accents, Arabic short vowels or letter variants (see search()). */
+    public static function fold(string $text): string
+    {
+        $text = mb_strtolower(trim(mb_substr($text, 0, 200)));
+        $text = preg_replace('/[\x{064B}-\x{065F}\x{0670}\x{0640}]/u', '', $text) ?? $text;
+
+        return strtr($text, [
+            'أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ٱ' => 'ا', 'ة' => 'ه', 'ى' => 'ي', 'ؤ' => 'و', 'ئ' => 'ي',
+            'ê' => 'e', 'î' => 'i', 'û' => 'u', 'ç' => 'c', 'ş' => 's', 'é' => 'e', 'á' => 'a',
+        ]);
     }
 
     public function assertOpen(): void

@@ -168,6 +168,27 @@ class StorePagesTest extends TestCase
         $this->get('/me/checkout')->assertRedirect('/me/bag');
     }
 
+    public function test_the_store_can_be_searched_by_name_in_any_language_or_by_shop(): void
+    {
+        $shop = $this->shop();
+        $grip = $this->product($shop, 'Pro Overgrip', 6000);
+        $jersey = $this->product(null, 'Home jersey');
+        $jersey->product->forceFill(['name_translations' => ['en' => 'Home jersey', 'ar' => 'قميص الفريق', 'kmr' => 'Kirasê malê']])->save();
+
+        $this->get('/store?q=overgrip')->assertOk()->assertSee('Pro Overgrip')->assertDontSee('Home jersey')
+            ->assertSee('Results for “overgrip”', false)->assertSee('noindex', false);
+        $this->get('/store?q=PRO grip')->assertOk()->assertSee('Pro Overgrip');
+        $this->get('/store?q=padel point')->assertOk()->assertSee('Pro Overgrip')->assertDontSee('Home jersey');
+        // Arabic letter forms and Kurmanji accents are folded.
+        $this->get('/store?q='.urlencode('قميص'))->assertOk()->assertSee('Home jersey')->assertDontSee('Pro Overgrip');
+        $this->get('/store?q=kirase')->assertOk()->assertSee('Home jersey');
+        // The search keeps the category filter, and says so when nothing matches.
+        $this->get('/store?q=jersey&category=apparel')->assertOk()->assertDontSee('Home jersey')->assertSee('No products match “jersey”', false)->assertSee('Clear search');
+        $this->get('/store?q='.str_repeat('a', 61))->assertRedirect();
+
+        $this->getJson('/api/v1/store/products?q=overgrip')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.slug', $grip->product->slug);
+    }
+
     public function test_store_pages_need_an_account_for_the_bag_and_orders(): void
     {
         $this->get('/me/bag')->assertRedirect('/sign-in');

@@ -27,12 +27,8 @@
             </div>
         </header>
 
-        @if ($p['points'] !== null)
-            <div class="card mt-6 flex items-center gap-3 p-4">
-                <x-site.icon name="star" class="size-6 text-gold" />
-                <span class="t-subhead text-text-2">{{ __('Points') }}</span>
-                <span class="ms-auto t-title2 tabular-nums">{{ $p['points']['total'] }}</span>
-            </div>
+        @if ($p['stats'] !== null)
+            <x-site.player-stats :stats="$p['stats']" class="mt-6" />
         @endif
 
         <section aria-labelledby="sports" class="mt-8">
