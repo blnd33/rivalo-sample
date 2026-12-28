@@ -141,7 +141,7 @@
                 </a>
             @elseif (! $anonymous)
                 <a href="{{ route('login') }}" class="btn btn-ghost btn-compact hidden min-h-10 sm:inline-flex">{{ __('Sign in') }}</a>
-                <a href="{{ route('register') }}" class="btn btn-light btn-compact min-h-10 px-4">{{ __('Create account') }}</a>
+                <a href="{{ route('register') }}" class="btn btn-light btn-compact min-h-10 whitespace-nowrap px-4"><span class="sm:hidden">{{ __('Join') }}</span><span class="hidden sm:inline">{{ __('Create account') }}</span></a>
             @endif
         </div>
     </div>

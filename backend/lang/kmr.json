@@ -1241,5 +1241,6 @@
     ":count match|:count matches": ":count maç|:count maç",
     ":count upcoming tournament|:count upcoming tournaments": ":count tûrnûvaya bê|:count tûrnûvayên bê",
     "See all :count photo|See all :count photos": "Wêneyê :count bibîne|Hemû :count wêneyan bibîne",
-    ":wins won · :losses lost": ":wins serketin · :losses têkçûn"
+    ":wins won · :losses lost": ":wins serketin · :losses têkçûn",
+    "Join": "Tevlî bibe"
 }

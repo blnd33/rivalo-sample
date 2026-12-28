@@ -122,7 +122,7 @@ class NeedsAttention extends Widget
             }
             $pending = $pages->filter(fn (Page $p) => $p->isPublished() && $p->legalStatus() === 'pending')->count();
             if ($pending > 0) {
-                $items[] = $this->item(__('Policy pages pending legal review'), __('Shown in the app as a draft. Needed before public launch (D6).'), $pending, PageResource::getUrl(), 'warning', 'heroicon-o-document-magnifying-glass');
+                $items[] = $this->item(__('Policy pages pending legal review'), __('Shown in the app as a draft. Needed before public launch.'), $pending, PageResource::getUrl(), 'warning', 'heroicon-o-document-magnifying-glass');
             }
         }
 

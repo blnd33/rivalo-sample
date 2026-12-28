@@ -481,3 +481,13 @@ document.querySelectorAll('[data-whatsapp-auto]').forEach((el) => {
     sessionStorage.setItem(key, '1');
     setTimeout(() => { window.location.href = el.dataset.whatsappAuto; }, 900);
 });
+
+// Sideways chip rows: bring the selected chip into view (it can sit past the screen edge on phones).
+document.querySelectorAll('.rail [aria-current="page"]').forEach((chip) => {
+    const rail = chip.closest('.rail');
+    if (rail.scrollWidth > rail.clientWidth) {
+        const c = chip.getBoundingClientRect();
+        const r = rail.getBoundingClientRect();
+        rail.scrollLeft += getComputedStyle(rail).direction === 'rtl' ? c.right - r.right + 16 : c.left - r.left - 16;
+    }
+});

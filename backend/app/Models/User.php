@@ -7,11 +7,13 @@ use App\Enums\Permission;
 use App\Enums\UserStatus;
 use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyEmailNotification;
+use App\Support\Initials;
 use App\Support\Locales;
 use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasAvatar;
 use Filament\Models\Contracts\HasName;
 use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -35,7 +37,7 @@ use Spatie\Permission\Traits\HasRoles;
 #[Hidden([
     'password', 'remember_token', 'app_authentication_secret', 'app_authentication_recovery_codes',
 ])]
-class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasName, MustVerifyEmail
+class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasAvatar, HasName, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable;
@@ -245,6 +247,12 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function getFilamentName(): string
     {
         return $this->display_name ?: $this->username;
+    }
+
+    /** The profile photo, or initials drawn here: no outside avatar service sees staff names. */
+    public function getFilamentAvatarUrl(): ?string
+    {
+        return $this->avatarUrl() ?? Initials::svgDataUri($this->getFilamentName());
     }
 
     public function getAppAuthenticationSecret(): ?string

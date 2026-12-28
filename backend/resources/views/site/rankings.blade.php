@@ -7,7 +7,9 @@
         'season' => $seasonKey,
         'view' => $view === 'teams' ? 'teams' : null,
     ], $change)));
-    $boardName = $discipline ? $discipline->sport->localizedName().' · '.$discipline->localizedName() : null;
+    // "Football 7v7" rather than "Football · Football 7v7" when the discipline already names the sport.
+    $label = fn ($sport, $d) => str_contains(mb_strtolower($d->localizedName()), mb_strtolower($sport->localizedName())) ? $d->localizedName() : $sport->localizedName().' · '.$d->localizedName();
+    $boardName = $discipline ? $label($discipline->sport, $discipline) : null;
     $title = $boardName ? __('Rankings').' · '.$boardName : __('Rankings');
     $medal = [1 => 'text-gold bg-gold/15', 2 => 'text-silver bg-silver/15', 3 => 'text-bronze bg-bronze/15'];
 @endphp
@@ -28,7 +30,7 @@
                 @foreach ($sports as $s)
                     @foreach ($s->disciplines as $d)
                         <a href="{{ $link(['sport' => $s->slug, 'discipline' => $d->slug]) }}" class="chip shrink-0" @if ($discipline?->is($d)) aria-current="page" @endif>
-                            <x-site.icon :name="'sport-'.$s->icon" class="size-4" />{{ $s->disciplines->count() > 1 ? $s->localizedName().' · '.$d->localizedName() : $s->localizedName() }}
+                            <x-site.icon :name="'sport-'.$s->icon" class="size-4" />{{ $s->disciplines->count() > 1 ? $label($s, $d) : $s->localizedName() }}
                         </a>
                     @endforeach
                 @endforeach

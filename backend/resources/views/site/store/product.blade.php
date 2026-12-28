@@ -28,7 +28,7 @@
                         @endforeach
                     </ul>
                 @else
-                    <div class="flex aspect-square items-center justify-center rounded-[var(--radius-lg)] bg-fill text-text-3"><x-site.icon name="bag" class="size-16" /></div>
+                    <div class="aspect-square overflow-hidden rounded-[var(--radius-lg)]"><x-site.product-art :category="$p['category'] ?? null" :seed="$p['slug']" /></div>
                 @endif
             </div>
 

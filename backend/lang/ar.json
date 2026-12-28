@@ -1045,7 +1045,6 @@
     "Policy pages not published": "صفحات سياسات غير منشورة",
     "Players cannot read them in the app yet.": "لا يستطيع اللاعبون قراءتها في التطبيق بعد.",
     "Policy pages pending legal review": "صفحات سياسات بانتظار المراجعة القانونية",
-    "Shown in the app as a draft. Needed before public launch (D6).": "تظهر في التطبيق كمسودة. مطلوبة قبل الإطلاق العام (D6).",
     "Scheduler is not running": "المُجدوِل لا يعمل",
     "Reminders and scheduled announcements are not being sent.": "لا تُرسل التذكيرات والإعلانات المجدولة.",
     "Failed background jobs": "مهام خلفية فاشلة",
@@ -2453,5 +2452,7 @@
     ":count upcoming tournament|:count upcoming tournaments": ":count بطولة قادمة|:count بطولات قادمة",
     "See all :count photo|See all :count photos": "عرض :count صورة|عرض كل الصور :count",
     ":count photo added|:count photos added": "أُضيفت :count صورة|أُضيفت :count صور",
-    ":wins won · :losses lost": ":wins فوز · :losses خسارة"
+    ":wins won · :losses lost": ":wins فوز · :losses خسارة",
+    "Join": "انضم",
+    "Shown in the app as a draft. Needed before public launch.": "تظهر في التطبيق كمسودة. مطلوبة قبل الإطلاق العام."
 }

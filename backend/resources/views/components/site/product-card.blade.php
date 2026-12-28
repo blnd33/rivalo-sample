@@ -11,7 +11,7 @@
         @if ($image)
             <img src="{{ $image['url'] }}" alt="{{ $image['alt'] ?? '' }}" loading="lazy" decoding="async" class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
         @else
-            <span class="flex size-full items-center justify-center text-white/25"><x-site.icon name="bag" class="size-12" stroke-width="1.4" /></span>
+            <x-site.product-art :category="$p['category'] ?? null" :seed="$p['slug']" class="transition-transform duration-300 group-hover:scale-[1.03]" />
         @endif
         @if ($p['sold_out'])
             <x-site.pill tone="neutral" class="absolute start-2 top-2 bg-black/60 backdrop-blur">{{ __('Sold out') }}</x-site.pill>
