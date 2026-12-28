@@ -491,3 +491,42 @@ document.querySelectorAll('.rail [aria-current="page"]').forEach((chip) => {
         rail.scrollLeft += getComputedStyle(rail).direction === 'rtl' ? c.right - r.right + 16 : c.left - r.left - 16;
     }
 });
+
+// ---------------------------------------------------------------- Page-change line
+// A thin blue line at the top while the next page loads. Shown only if loading takes longer
+// than a moment, so quick page changes stay clean. The opening screen shows only on the first
+// page of a visit (components/site/splash.blade.php).
+const progress = document.getElementById('rv-progress');
+let progressTimer = null;
+
+function startProgress() {
+    if (!progress) return;
+    clearTimeout(progressTimer);
+    progressTimer = setTimeout(() => progress.classList.add('is-loading'), 150);
+}
+
+function stopProgress() {
+    clearTimeout(progressTimer);
+    progress?.classList.remove('is-loading');
+}
+
+document.addEventListener('click', (event) => {
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
+    if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
+    if (/\.(ics|xlsx|csv|pdf|png|jpe?g)$/i.test(url.pathname)) return;
+    startProgress();
+});
+
+document.addEventListener('submit', (event) => {
+    // Runs after the page's own submit handlers, so forms that stay on the page are skipped.
+    setTimeout(() => {
+        if (!event.defaultPrevented && event.target instanceof HTMLFormElement && (event.target.method || 'get').toLowerCase() !== 'dialog') startProgress();
+    }, 0);
+});
+
+// Coming back with the Back button shows the stored page: the line must not stay on it.
+window.addEventListener('pageshow', stopProgress);

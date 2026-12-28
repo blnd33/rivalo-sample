@@ -91,9 +91,14 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="RIVALO">
 
+    {{-- Opening screen: once per visit (first page in a tab), decided before the first paint. --}}
+    <script>try{if(!sessionStorage.getItem('rivalo.opened')){sessionStorage.setItem('rivalo.opened','1');document.documentElement.classList.add('rv-splash')}}catch(e){}</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-bg font-sans text-text">
+<x-site.splash />
+{{-- Thin line at the top while the next page loads --}}
+<div id="rv-progress" aria-hidden="true"></div>
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:font-bold focus:text-on-primary">{{ __('Skip to content') }}</a>
 
 {{-- Header: wordmark, navigation on wide screens, language and account --}}
