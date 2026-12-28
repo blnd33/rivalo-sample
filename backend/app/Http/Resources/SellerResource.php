@@ -22,6 +22,7 @@ class SellerResource extends JsonResource
             'name' => $this->name,
             'bio' => $this->bio(),
             'logo_url' => $this->logoUrl(),
+            'cover_url' => $this->coverUrl(),
             'product_count' => $this->whenCounted('products'),
             'delivers_own_orders' => $this->deliversOwnOrders(),
             'handover' => $this->deliversOwnOrders() ? StoreService::shopSummary($this->resource) : null,

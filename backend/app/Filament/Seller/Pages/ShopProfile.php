@@ -76,6 +76,7 @@ class ShopProfile extends Page
         $this->form->fill([
             'bio_translations' => $s->bio_translations ?? [],
             'logo_path' => $s->logo_path,
+            'cover_path' => $s->cover_path,
             'contact_phone' => $s->contact_phone,
             'contact_email' => $s->contact_email,
             'business_address' => $s->business_address,
@@ -129,6 +130,10 @@ class ShopProfile extends Page
                         return $path;
                     })
                     ->helperText(__('Use only images you own.')),
+                FileUpload::make('cover_path')->label(__('Cover photo'))->image()->disk('public')->directory('sellers')->maxSize(6144)
+                    ->imageAspectRatio('2:1')->automaticallyCropImagesToAspectRatio()
+                    ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file) => ImageSanitizer::store($file, 'sellers', 1600))
+                    ->helperText(__('A wide photo of your shop or products, shown at the top of your shop page. Use only images you own.')),
                 Tabs::make('bio')->label(__('About your shop'))->tabs([
                     $bio('en', 'English'),
                     $bio('ar', 'العربية'),
@@ -148,10 +153,11 @@ class ShopProfile extends Page
         abort_unless(SellerContext::canManageShop(), 403);
         $seller = Seller::whereKey($this->seller()->id)->firstOrFail();
         $data = $this->form->getState();
-        $oldLogo = $seller->logo_path;
+        $oldFiles = $seller->only(['logo_path', 'cover_path']);
         $seller->update([
             'bio_translations' => array_filter($data['bio_translations'] ?? [], 'filled') ?: null,
             'logo_path' => $data['logo_path'] ?? null,
+            'cover_path' => $data['cover_path'] ?? null,
             'contact_phone' => $data['contact_phone'] ?? null,
             'contact_email' => $data['contact_email'] ?? null,
             'business_address' => $data['business_address'] ?? null,
@@ -159,8 +165,10 @@ class ShopProfile extends Page
         if ($seller->deliversOwnOrders()) {
             self::attempt(fn () => app(SellerService::class)->updateHandover($seller, auth()->user(), $data['handover'] ?? []));
         }
-        if ($oldLogo && $oldLogo !== $seller->logo_path) {
-            Storage::disk('public')->delete($oldLogo);
+        foreach ($oldFiles as $field => $old) {
+            if ($old && $old !== $seller->{$field}) {
+                Storage::disk('public')->delete($old);
+            }
         }
         Audit::record('seller.profile_updated', $seller);
         Notification::make()->success()->title(__('Saved'))->send();

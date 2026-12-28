@@ -80,6 +80,7 @@ Route::middleware('site')->group(function () {
     // Store (Phase 5): behind store_enabled; shops also behind marketplace_enabled.
     Route::get('/store', [StoreController::class, 'index'])->name('store.index');
     Route::get('/store/p/{product:slug}', [StoreController::class, 'product'])->name('store.product');
+    Route::get('/store/rivalo', [StoreController::class, 'official'])->name('store.official');
     Route::get('/store/s/{seller:slug}', [StoreController::class, 'shop'])->name('store.shop');
     Route::get('/sell', [SellController::class, 'show'])->name('sell');
 

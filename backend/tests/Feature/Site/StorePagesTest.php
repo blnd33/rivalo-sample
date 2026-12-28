@@ -18,6 +18,7 @@ use App\Services\ListingService;
 use App\Services\SellerService;
 use App\Services\StoreService;
 use App\Support\FeatureFlags;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /** Website store (Phase 5): store, product and shop pages, bag, checkout per shop, orders. */
@@ -85,9 +86,14 @@ class StorePagesTest extends TestCase
         $grip = $this->product($shop, 'Overgrip', 6000);
         $this->product(null, 'RIVALO cap');
 
-        $html = $this->get('/store')->assertOk()->assertSee('Overgrip')->assertSee('RIVALO cap')->assertSee('Padel Point')->getContent();
-        $this->get('/store?shop='.$shop->slug)->assertOk()->assertSee('Overgrip')->assertDontSee('RIVALO cap');
-        $shopPage = $this->get('/store/s/'.$shop->slug)->assertOk()->assertSee('Shop street 5, Duhok')->assertSee('Duhok city')->assertSee('3,000 IQD')->getContent();
+        // The store lists the shops (RIVALO's own first); each shop page shows only its own products.
+        $html = $this->get('/store')->assertOk()->assertSeeInOrder(['RIVALO', 'Padel Point'])
+            ->assertSee(route('store.official'))->assertSee(route('store.shop', $shop->slug))->assertDontSee('Overgrip')->getContent();
+        $this->get('/store?shop='.$shop->slug)->assertRedirect(route('store.shop', $shop->slug));
+        $shopPage = $this->get('/store/s/'.$shop->slug)->assertOk()->assertSee('Overgrip')->assertDontSee('RIVALO cap')
+            ->assertSee('Shop street 5, Duhok')->assertSee('Duhok city')->assertSee('3,000 IQD')->getContent();
+        $this->get('/store/rivalo')->assertOk()->assertSee('RIVALO cap')->assertDontSee('Overgrip');
+        $this->get('/store?q=Overgrip')->assertOk()->assertSee('Overgrip')->assertDontSee('RIVALO cap');
         $this->get('/store/p/'.$grip->product->slug)->assertOk()
             ->assertSee('Sold by')->assertSee('Sign in to buy')->assertSee('return=', false);
         foreach ([$html, $shopPage] as $page) {
@@ -99,7 +105,7 @@ class StorePagesTest extends TestCase
         $this->flags(true, false);
         $this->get('/store/s/'.$shop->slug)->assertNotFound();
         $this->get('/store/p/'.$grip->product->slug)->assertNotFound();
-        $this->get('/store')->assertOk()->assertDontSee('Overgrip');
+        $this->get('/store')->assertOk()->assertSee('RIVALO cap')->assertDontSee('Overgrip');
         $this->flags(false, false);
         $this->get('/store')->assertNotFound();
         $this->actingAs($this->player(), 'player')->get('/me/bag')->assertNotFound();
@@ -223,5 +229,16 @@ class StorePagesTest extends TestCase
 
         $this->flags(false, false);
         $this->get('/')->assertOk()->assertDontSee('From the store')->assertDontSee('RIVALO cap');
+    }
+
+    public function test_a_shop_shows_its_cover_photo_on_its_card_and_page(): void
+    {
+        $shop = $this->shop();
+        $this->product($shop, 'Overgrip');
+        $shop->forceFill(['cover_path' => 'sellers/cover-test.jpg'])->save();
+        $cover = Storage::disk('public')->url('sellers/cover-test.jpg');
+
+        $this->get('/store')->assertOk()->assertSee($cover, false);
+        $this->get('/store/s/'.$shop->slug)->assertOk()->assertSee($cover, false);
     }
 }

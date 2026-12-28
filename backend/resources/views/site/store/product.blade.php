@@ -8,12 +8,15 @@
     $maxQty = min(10, $p['max_per_order']);
     $price = Money::format($p['price_minor'], $p['currency']);
     $from = $seller ? $seller['name'] : 'RIVALO';
+    // Back goes to the shop the product came from (or the store when shops are closed).
+    $shopUrl = ! \App\Services\SellerService::marketplaceOpen() ? route('store.index')
+        : ($p['seller']['slug'] ?? null ? route('store.shop', $p['seller']['slug']) : route('store.official'));
 @endphp
 <x-site.layout :title="$p['name']" :description="$p['description'] ? \Illuminate\Support\Str::limit($p['description'], 180) : __(':product from :shop on RIVALO.', ['product' => $p['name'], 'shop' => $from])"
-    :image="$images[0]['url'] ?? null" type="product" :back="route('store.index')">
+    :image="$images[0]['url'] ?? null" type="product" :back="$shopUrl">
     <div class="page py-6 sm:py-10">
-        <a href="{{ route('store.index') }}" class="-ms-2 mb-2 hidden min-h-11 items-center gap-0.5 rounded-full px-2 text-[17px] text-tint hover:opacity-80 md:inline-flex">
-            <x-site.icon name="chevron-left" class="size-5 flip-rtl" stroke-width="2.2" />{{ __('Store') }}
+        <a href="{{ $shopUrl }}" class="-ms-2 mb-2 hidden min-h-11 items-center gap-0.5 rounded-full px-2 text-[17px] text-tint hover:opacity-80 md:inline-flex">
+            <x-site.icon name="chevron-left" class="size-5 flip-rtl" stroke-width="2.2" />{{ $from }}
         </a>
 
         <div class="grid gap-8 md:grid-cols-2 md:gap-10">

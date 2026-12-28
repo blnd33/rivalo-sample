@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Storage;
  * agreement and verification notes, balance.
  */
 #[Fillable([
-    'user_id', 'slug', 'name', 'bio_translations', 'logo_path', 'contact_phone', 'contact_email', 'business_address',
+    'user_id', 'slug', 'name', 'bio_translations', 'logo_path', 'cover_path', 'contact_phone', 'contact_email', 'business_address',
     'status', 'status_reason', 'commission_bps', 'agreement_reference', 'verification_note', 'approved_by_id', 'approved_at',
     'fulfilment', 'whatsapp_phone', 'offers_pickup', 'pickup_address', 'pickup_hours', 'offers_delivery', 'delivery_area',
     'delivery_fee_minor', 'delivery_estimate', 'subscription_fee_minor', 'subscription_starts_on',
@@ -147,6 +147,11 @@ class Seller extends Model
     public function logoUrl(): ?string
     {
         return $this->logo_path ? Storage::disk('public')->url($this->logo_path) : null;
+    }
+
+    public function coverUrl(): ?string
+    {
+        return $this->cover_path ? Storage::disk('public')->url($this->cover_path) : null;
     }
 
     /** "12.5 %" */

@@ -205,10 +205,10 @@ class AccountService
                 if ($seller->status !== SellerStatus::Closed) {
                     app(SellerService::class)->close($seller, null, 'Account deleted');
                 }
-                if ($seller->logo_path) {
-                    Storage::disk('public')->delete($seller->logo_path);
+                foreach (array_filter([$seller->logo_path, $seller->cover_path]) as $file) {
+                    Storage::disk('public')->delete($file);
                 }
-                $seller->forceFill(['contact_phone' => null, 'contact_email' => null, 'business_address' => null, 'bio_translations' => null, 'logo_path' => null])->save();
+                $seller->forceFill(['contact_phone' => null, 'contact_email' => null, 'business_address' => null, 'bio_translations' => null, 'logo_path' => null, 'cover_path' => null])->save();
             }
             SellerApplication::where('user_id', $user->id)->delete();
             // Delivery details of finished orders (open orders keep them until handed over).

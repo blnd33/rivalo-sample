@@ -72,6 +72,10 @@ class SellerResource extends Resource
                 FileUpload::make('logo_path')->label(__('Logo'))->image()->avatar()->disk('public')->directory('sellers')->maxSize(4096)
                     ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file) => ImageSanitizer::store($file, 'sellers', 800))
                     ->helperText(__('Use only images you own.')),
+                FileUpload::make('cover_path')->label(__('Cover photo'))->image()->disk('public')->directory('sellers')->maxSize(6144)
+                    ->imageAspectRatio('2:1')->automaticallyCropImagesToAspectRatio()
+                    ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file) => ImageSanitizer::store($file, 'sellers', 1600))
+                    ->helperText(__('Use only images you own.')),
                 Tabs::make('bio')->label(__('About the shop'))->tabs([$bio('en', 'English'), $bio('ar', 'العربية'), $bio('kmr', 'Kurdî (Badînî)')]),
             ]),
             Section::make(__('Private contact details'))->schema([

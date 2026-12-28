@@ -14,11 +14,12 @@ class EditSeller extends EditRecord
 
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
-        $old = $record->only(['name', 'slug', 'logo_path']);
-        $previousLogo = $record->logo_path;
+        $old = $record->only(['name', 'slug', 'logo_path', 'cover_path']);
         $record->update($data);
-        if ($previousLogo && $previousLogo !== $record->logo_path) {
-            Storage::disk('public')->delete($previousLogo);
+        foreach (['logo_path', 'cover_path'] as $field) {
+            if ($old[$field] && $old[$field] !== $record->{$field}) {
+                Storage::disk('public')->delete($old[$field]);
+            }
         }
         $changed = array_intersect_key($record->getChanges(), $old);
         Audit::record('seller.updated', $record, array_intersect_key($old, $changed), $changed);

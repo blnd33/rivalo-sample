@@ -41,17 +41,22 @@ class RankingsController extends Controller
             ->values();
         $disciplines = $sports->flatMap(fn (Sport $s) => $s->disciplines->each(fn ($d) => $d->setRelation('sport', $s)));
 
-        // Chosen in the link, else one of the signed-in player's disciplines, else the first.
+        $hasTable = fn ($d) => PointsRuleSet::where('discipline_id', $d->id)->where('status', 'published')->exists();
+        // Chosen in the link; a sport alone opens its discipline that has points (else its first).
         $discipline = isset($data['sport'], $data['discipline'])
             ? $disciplines->first(fn ($d) => $d->sport->slug === $data['sport'] && $d->slug === $data['discipline'])
             : null;
+        if (! $discipline && isset($data['sport'])) {
+            $ofSport = $disciplines->filter(fn ($d) => $d->sport->slug === $data['sport']);
+            $discipline = $ofSport->first($hasTable) ?? $ofSport->first();
+        }
+        // Else one of the signed-in player's disciplines, else one with points, else the first.
         if (! $discipline && $user) {
             $mine = $user->disciplines()->pluck('disciplines.id');
             $discipline = $disciplines->first(fn ($d) => $mine->contains($d->id));
         }
         // Otherwise open on a discipline that has a published points table, so the page isn't empty.
-        $discipline ??= $disciplines->first(fn ($d) => PointsRuleSet::where('discipline_id', $d->id)->where('status', 'published')->exists())
-            ?? $disciplines->first();
+        $discipline ??= $disciplines->first($hasTable) ?? $disciplines->first();
 
         $seasons = Season::whereIn('status', [SeasonStatus::Active->value, SeasonStatus::Closed->value])->orderByDesc('starts_on')->get();
         $active = $seasons->firstWhere('status', SeasonStatus::Active);

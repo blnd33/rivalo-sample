@@ -10,6 +10,14 @@
     // "Football 7v7" rather than "Football · Football 7v7" when the discipline already names the sport.
     $label = fn ($sport, $d) => str_contains(mb_strtolower($d->localizedName()), mb_strtolower($sport->localizedName())) ? $d->localizedName() : $sport->localizedName().' · '.$d->localizedName();
     $boardName = $discipline ? $label($discipline->sport, $discipline) : null;
+    // A discipline's name inside its sport: "7v7" under Football, "Doubles" under Padel.
+    $short = function ($sport, $d) {
+        $name = $d->localizedName();
+        $sportName = $sport->localizedName();
+        $rest = mb_stripos($name, $sportName) === 0 ? trim(mb_substr($name, mb_strlen($sportName))) : '';
+
+        return $rest !== '' ? mb_strtoupper(mb_substr($rest, 0, 1)).mb_substr($rest, 1) : $name;
+    };
     $title = $boardName ? __('Rankings').' · '.$boardName : __('Rankings');
     $medal = [1 => 'text-gold bg-gold/15', 2 => 'text-silver bg-silver/15', 3 => 'text-bronze bg-bronze/15'];
 @endphp
@@ -25,25 +33,40 @@
         @if ($sports->isEmpty())
             <x-site.empty-state icon="rankings" :title="__('No points yet')" :body="__('Points appear once referees approve results in ranking tournaments.')" />
         @else
-            {{-- One chip per discipline, grouped by sport. --}}
-            <nav aria-label="{{ __('Disciplines') }}" class="rail -mx-4 mb-4 flex scroll-px-4 gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:scroll-px-0 sm:px-0">
+            {{-- First the sport, then every type of that sport. --}}
+            @php
+                $sportColors = ['football' => 'from-[#34A853] to-[#174A1B]', 'padel' => 'from-[#2F8CFF] to-[#0D4A8C]', 'cue' => 'from-[#E0161E] to-[#6E0F0F]', 'controller' => 'from-[#9B4DFF] to-[#3E0F57]'];
+                $currentSport = $discipline?->sport;
+            @endphp
+            <nav aria-label="{{ __('Sport') }}" class="mb-5 grid grid-cols-4 gap-2 sm:flex sm:gap-3">
                 @foreach ($sports as $s)
-                    @foreach ($s->disciplines as $d)
-                        <a href="{{ $link(['sport' => $s->slug, 'discipline' => $d->slug]) }}" class="chip shrink-0" @if ($discipline?->is($d)) aria-current="page" @endif>
-                            <x-site.icon :name="'sport-'.$s->icon" class="size-4" />{{ $s->disciplines->count() > 1 ? $label($s, $d) : $s->localizedName() }}
-                        </a>
-                    @endforeach
+                    @php $on = $currentSport?->is($s); @endphp
+                    <a href="{{ $link(['sport' => $s->slug, 'discipline' => null]) }}" @if ($on) aria-current="page" @endif
+                       class="group flex flex-col items-center gap-2 rounded-[18px] px-1 py-3 text-center transition-colors sm:w-28 {{ $on ? 'bg-white/10' : 'hover:bg-white/5' }}">
+                        <span class="inline-flex size-14 items-center justify-center rounded-full bg-gradient-to-br {{ $sportColors[$s->icon] ?? 'from-[#48484A] to-[#1C1C1E]' }} text-white transition-transform group-active:scale-95 {{ $on ? 'ring-2 ring-white ring-offset-2 ring-offset-black' : 'opacity-70 group-hover:opacity-100' }}">
+                            <x-site.icon :name="'sport-'.$s->icon" class="size-7" />
+                        </span>
+                        <span class="text-[13px] font-semibold leading-tight {{ $on ? 'text-text' : 'text-text-2' }}">{{ $s->localizedName() }}</span>
+                    </a>
                 @endforeach
             </nav>
 
+            @if ($currentSport && $currentSport->disciplines->count() > 1)
+                <nav aria-label="{{ __('Disciplines') }}" class="mb-4 flex flex-wrap gap-2">
+                    @foreach ($currentSport->disciplines as $d)
+                        <a href="{{ $link(['sport' => $currentSport->slug, 'discipline' => $d->slug]) }}" class="chip" @if ($discipline?->is($d)) aria-current="page" @endif>{{ $short($currentSport, $d) }}</a>
+                    @endforeach
+                </nav>
+            @endif
+
             @if ($seasons->isNotEmpty())
-                <nav aria-label="{{ __('Season') }}" class="rail -mx-4 mb-8 flex scroll-px-4 gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:scroll-px-0 sm:px-0">
+                <nav aria-label="{{ __('Season') }}" class="mb-8 flex flex-wrap items-center gap-x-4 gap-y-1">
                     @foreach ($seasons as $s)
-                        <a href="{{ $link(['season' => $s->is($active) ? null : $s->id]) }}" class="chip shrink-0" @if ($season?->is($s)) aria-current="page" @endif>
-                            {{ $s->is($active) ? __('This season').' · '.$s->name : $s->name }}
+                        <a href="{{ $link(['season' => $s->is($active) ? null : $s->id]) }}" class="t-subhead min-h-9 inline-flex items-center font-semibold {{ $season?->is($s) ? 'text-text underline decoration-tint decoration-2 underline-offset-8' : 'text-text-2 hover:text-text' }}" @if ($season?->is($s)) aria-current="page" @endif>
+                            {{ $s->is($active) ? __('This season') : $s->name }}
                         </a>
                     @endforeach
-                    <a href="{{ $link(['season' => 'all']) }}" class="chip shrink-0" @if (! $season) aria-current="page" @endif>{{ __('All time') }}</a>
+                    <a href="{{ $link(['season' => 'all']) }}" class="t-subhead min-h-9 inline-flex items-center font-semibold {{ ! $season ? 'text-text underline decoration-tint decoration-2 underline-offset-8' : 'text-text-2 hover:text-text' }}" @if (! $season) aria-current="page" @endif>{{ __('All time') }}</a>
                 </nav>
             @endif
 

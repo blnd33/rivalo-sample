@@ -184,6 +184,8 @@ class PublicPagesTest extends TestCase
         $this->get(route('rankings', $query))->assertOk()->assertDontSee('Ranked Winner')->assertSee($winner->username);
 
         $this->get(route('rankings', $query + ['season' => 'all']))->assertOk()->assertSee($winner->username);
+        // Picking only the sport opens its discipline that has points.
+        $this->get(route('rankings', ['sport' => $discipline->sport->slug]))->assertOk()->assertSee($winner->username);
         $this->actingAs($winner, 'player')->get(route('rankings', $query))->assertOk()->assertSee('bg-accent/10', false);
     }
 
