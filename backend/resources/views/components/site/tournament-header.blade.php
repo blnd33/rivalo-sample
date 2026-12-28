@@ -42,9 +42,6 @@
                     <span class="glass inline-flex min-h-[26px] items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold">
                         <x-site.icon :name="'sport-'.$t['sport']['icon']" class="size-3.5" />{{ $t['discipline']['name'] }}
                     </span>
-                    @if ($t['is_sample_data'])
-                        <x-site.pill tone="warning" class="backdrop-blur">{{ __('Sample data') }}</x-site.pill>
-                    @endif
                 </div>
                 <h1 class="mt-2 text-[30px] font-bold leading-[1.08] tracking-[-0.02em] sm:text-[44px]">{{ $t['name'] }}</h1>
                 <p class="t-subhead mt-1 text-white/75">{{ $t['sport']['name'] }}</p>
@@ -53,9 +50,6 @@
     @else
         <div class="flex flex-wrap items-center gap-2">
             <x-site.pill :tone="$status['tone']" :icon="$status['icon']">{{ $status['label'] }}</x-site.pill>
-            @if ($t['is_sample_data'])
-                <x-site.pill tone="warning">{{ __('Sample data') }}</x-site.pill>
-            @endif
         </div>
         <h1 class="t-title2 mt-3">{{ $t['name'] }}</h1>
         <p class="t-subhead mt-1 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-text-2">

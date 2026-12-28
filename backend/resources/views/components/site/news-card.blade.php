@@ -14,7 +14,6 @@
             <h3 class="t-headline mt-1.5 line-clamp-2">{{ $a['title'] }}</h3>
             <p class="t-footnote mt-1.5 text-text-3">
                 {{ SiteFormat::date($a['published_at']) }} · {{ __(':minutes min read', ['minutes' => $a['reading_minutes']]) }}
-                @if ($a['is_sample_data']) · <span class="text-warning">{{ __('Sample') }}</span>@endif
             </p>
         </div>
     </a>
@@ -32,7 +31,6 @@
         <div class="absolute inset-x-0 bottom-0 p-5 md:p-8">
             <div class="flex flex-wrap items-center gap-2">
                 <span class="pill pill-accent bg-black/60">{{ $a['category_label'] }}</span>
-                @if ($a['is_sample_data'])<span class="pill pill-warning bg-black/60">{{ __('Sample') }}</span>@endif
             </div>
             <h3 class="t-title1 mt-3 max-w-3xl line-clamp-3 md:text-[36px] md:leading-[1.15]">{{ $a['title'] }}</h3>
             @if ($a['summary'])<p class="t-callout mt-2 line-clamp-2 max-w-2xl text-text-2">{{ $a['summary'] }}</p>@endif

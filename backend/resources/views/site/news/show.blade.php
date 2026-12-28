@@ -21,7 +21,6 @@
             <div class="flex flex-wrap items-center gap-2">
                 <span class="pill pill-accent">{{ $a['category_label'] }}</span>
                 @if ($a['sport'])<span class="pill pill-neutral"><x-site.icon :name="'sport-'.($a['sport']['icon'] ?? 'controller')" class="size-3.5" />{{ $a['sport']['name'] }}</span>@endif
-                @if ($a['is_sample_data'])<span class="pill pill-warning">{{ __('Sample') }}</span>@endif
             </div>
             <h1 class="t-title1 mt-3 md:text-[40px] md:leading-[1.1]">{{ $a['title'] }}</h1>
             @if ($a['summary'])<p class="t-callout mt-3 text-text-2">{{ $a['summary'] }}</p>@endif
@@ -33,10 +32,6 @@
 
         @if ($a['cover_url'])
             <img src="{{ $a['cover_url'] }}" alt="" decoding="async" class="mt-6 aspect-[16/9] w-full rounded-[20px] border border-separator object-cover">
-        @endif
-
-        @if ($a['is_sample_data'])
-            <x-site.alert tone="warning" class="mt-6">{{ __('Sample article for testing. Not real news.') }}</x-site.alert>
         @endif
 
         <x-site.plain-text :text="$a['body']" class="t-body mt-8" />

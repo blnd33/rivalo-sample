@@ -282,7 +282,6 @@
                                             <span class="inline-flex size-12 items-center justify-center rounded-full bg-fill text-lg font-bold text-text-2">{{ preg_match('/[\p{L}\p{N}]/u', $sponsor['name'], $initial) ? mb_strtoupper($initial[0]) : '·' }}</span>
                                         @endif
                                         <span class="t-subhead font-semibold">{{ $sponsor['name'] }}</span>
-                                        @if ($sponsor['is_sample_data'])<span class="pill pill-warning">{{ __('Sample') }}</span>@endif
                                     </{{ $tag }}>
                                 </li>
                             @endforeach

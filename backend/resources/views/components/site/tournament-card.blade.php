@@ -20,9 +20,6 @@
             <span class="glass inline-flex min-h-7 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold">
                 <x-site.icon :name="$status['icon'] ?? 'info'" class="size-3.5 {{ $toneText }}" />{{ $status['label'] }}
             </span>
-            @if ($t['is_sample_data'])
-                <span class="pill pill-warning bg-black/60 backdrop-blur">{{ __('Sample') }}</span>
-            @endif
         </div>
         @if ($countdown)
             <span class="glass absolute bottom-3 start-3 inline-flex min-h-7 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold">

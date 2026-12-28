@@ -6,12 +6,13 @@ use App\Models\Announcement;
 use App\Models\User;
 use App\Services\AchievementService;
 use App\Services\AnnouncementService;
+use App\Support\DemoData;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
 /**
  * DEVELOPMENT SAMPLE: works out sample players' badges from their (sample) results and sends one
- * "[SAMPLE]" announcement so the inbox has content. Refuses to run in production.
+ * welcome announcement so the inbox has content. Refuses to run in production.
  */
 class SampleEngagementSeeder extends Seeder
 {
@@ -30,13 +31,13 @@ class SampleEngagementSeeder extends Seeder
             $achievements->evaluate($user);
         }
 
-        $admin = User::where('username', 'sample_admin')->first();
+        $admin = User::where('email', DemoData::email('sample_admin'))->first();
         if (! $admin) {
             return;
         }
         $a = Announcement::create([
-            'title' => '[SAMPLE] Welcome to the RIVALO pilot',
-            'body' => 'This is a sample announcement for development. Real announcements are written by staff in the admin panel.',
+            'title' => 'Welcome to RIVALO',
+            'body' => 'Thanks for joining RIVALO. Find a tournament near you, register in a few taps and earn points from approved results.',
             'audience' => 'everyone',
             'category' => 'news',
             'send_push' => false,

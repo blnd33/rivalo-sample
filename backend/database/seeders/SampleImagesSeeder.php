@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 /**
- * DEVELOPMENT SAMPLE PHOTOS for the "[SAMPLE]" records: tournament and news covers, product
+ * DEVELOPMENT SAMPLE PHOTOS for the demo records: tournament and news covers, product
  * photos, shop, team and sponsor logos, and player photos. The pictures live in
  * database/seeders/sample-images/<folder>/<key>.jpg and are copied to the public disk.
  *
@@ -37,17 +37,22 @@ class SampleImagesSeeder extends Seeder
         'sample-how-check-in-works-at-the-venue' => 'check-in',
         'sample-9-ball-night-waitlist-is-open' => 'nine-ball-waitlist',
         'sample-building-your-team' => 'building-your-team',
+        'welcome-to-rivalo' => 'welcome',
+        'padel-doubles-open-registration-is-open' => 'padel-registration',
+        'how-check-in-works-at-the-venue' => 'check-in',
+        '9-ball-night-waitlist-is-open' => 'nine-ball-waitlist',
+        'building-your-team' => 'building-your-team',
     ];
 
     /** team name => picture key (team slugs end in a random suffix) */
     private const TEAMS = [
-        '[SAMPLE] Padel Pair A' => 'padel-pair-a',
-        '[SAMPLE] Padel Pair B' => 'padel-pair-b',
+        'Net Smashers' => 'padel-pair-a',
+        'Erbil Aces' => 'padel-pair-b',
     ];
 
     private const SPONSORS = [
-        '[SAMPLE] Sponsor A' => 'sponsor-a',
-        '[SAMPLE] Sponsor B (not shown in app)' => 'sponsor-b',
+        'Peak Sports' => 'sponsor-a',
+        'Riverside Café' => 'sponsor-b',
     ];
 
     /** Where the pictures are read from (a test can point this elsewhere). */

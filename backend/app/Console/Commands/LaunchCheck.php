@@ -139,8 +139,8 @@ class LaunchCheck extends Command
         $this->add($s, 'INFO', 'Paid entry flag', FeatureFlags::enabled(FeatureFlags::PAID_ENTRY) ? 'ENABLED. Confirm decision D7 is recorded.' : 'Disabled (decision D7 open).');
 
         $published = PointsRuleSet::where('status', PointsRuleSetStatus::Published->value)->get(['name']);
-        $real = $published->reject(fn ($r) => str_contains($r->name, '[SAMPLE]'));
-        $this->check($s, $real->isNotEmpty(), 'A real points table is published', 'No published points table without [SAMPLE]: tournaments award no points until the owner decides D3.', 'WARN');
+        $real = $published->reject(fn ($r) => str_contains($r->name, '[SAMPLE]') || str_contains($r->name, '(demo)'));
+        $this->check($s, $real->isNotEmpty(), 'A real points table is published', 'No published points table other than the demo one: tournaments award no points until the owner decides D3.', 'WARN');
 
         // Store (Milestone 8): only checked when the store is switched on.
         if (FeatureFlags::enabled(FeatureFlags::STORE)) {

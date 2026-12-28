@@ -14,13 +14,14 @@ use App\Services\PointsService;
 use App\Services\ResultService;
 use App\Services\TournamentService;
 use App\Services\VenueService;
+use App\Support\DemoData;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * DEVELOPMENT SAMPLE COMPETITION. Plays part of "[SAMPLE] 9-Ball Night" so fixtures, tables and
- * leaderboards can be seen in the app. The points table is named "[SAMPLE] … development only"
+ * DEVELOPMENT SAMPLE COMPETITION. Plays part of "9-Ball Night" so fixtures, tables and
+ * leaderboards can be seen in the app. The points table is named "… (demo)"
  * and is NOT the owner's decision D3. Refuses to run in production.
  */
 class SampleCompetitionSeeder extends Seeder
@@ -30,16 +31,16 @@ class SampleCompetitionSeeder extends Seeder
         if (app()->isProduction()) {
             throw new RuntimeException('SampleCompetitionSeeder must never run in production.');
         }
-        if (PointsRuleSet::where('name', 'like', '[SAMPLE]%')->exists()) {
+        if (PointsRuleSet::where('name', '9-ball points (demo)')->exists()) {
             $this->command?->warn('Sample competition already present. Skipping.');
 
             return;
         }
 
-        $admin = User::where('username', 'sample_admin')->first();
-        $organizer = User::where('username', 'sample_organizer')->first();
-        $referee = User::where('username', 'sample_referee')->first();
-        $night = Tournament::where('name', '[SAMPLE] 9-Ball Night')->first();
+        $admin = User::where('email', DemoData::email('sample_admin'))->first();
+        $organizer = User::where('email', DemoData::email('sample_organizer'))->first();
+        $referee = User::where('email', DemoData::email('sample_referee'))->first();
+        $night = Tournament::where('name', '9-Ball Night')->first();
         if (! $admin || ! $organizer || ! $referee || ! $night || $night->status !== TournamentStatus::RegistrationOpen) {
             $this->command?->warn('Sample tournament not found or not open. Skipping sample competition.');
 
@@ -56,14 +57,14 @@ class SampleCompetitionSeeder extends Seeder
         $night->forceFill(['ranking_eligible' => true])->save();
 
         $set = PointsRuleSet::create([
-            'name' => '[SAMPLE] 9-ball points (development only)',
+            'name' => '9-ball points (demo)',
             'discipline_id' => $night->discipline_id,
-            'notes' => 'SAMPLE for development. Not the official points table (decision D3 is open).',
+            'notes' => 'Demo points table, not the official one (decision D3 is open).',
         ]);
         foreach (['match_win' => 3, 'match_draw' => 1, 'participation' => 1, 'place_1' => 10, 'place_2' => 6, 'place_3' => 4] as $trigger => $value) {
             $set->rules()->create(['trigger' => $trigger, 'points' => $value, 'eligible_outcomes' => ['normal']]);
         }
-        $points->publish($set, $admin, 'SAMPLE data for development, not an owner decision.');
+        $points->publish($set, $admin, 'Demo publish, not an owner decision.');
         $points->assignToTournament($night, $set->fresh(), $admin);
 
         foreach ($night->entries()->where('registration_status', RegistrationStatus::Reserved->value)->where('check_in_status', '!=', 'checked_in')->get() as $entry) {
@@ -83,7 +84,7 @@ class SampleCompetitionSeeder extends Seeder
         $pending = $matches->get(3);
         $player = $pending?->participants()->where('slot', 1)->first()?->entry?->activeMembers()->first()?->user;
         if ($pending && $player) {
-            $results->submit($pending, $player, ['outcome' => 'normal', 'slot1' => 5, 'slot2' => 1, 'note' => 'Submitted by a player (sample)']);
+            $results->submit($pending, $player, ['outcome' => 'normal', 'slot1' => 5, 'slot2' => 1, 'note' => 'Submitted by a player']);
         }
     }
 }

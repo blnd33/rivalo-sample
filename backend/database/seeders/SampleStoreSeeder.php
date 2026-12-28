@@ -11,13 +11,14 @@ use App\Models\Sport;
 use App\Models\User;
 use App\Services\InventoryService;
 use App\Services\StoreService;
+use App\Support\DemoData;
 use App\Support\FeatureFlags;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * DEVELOPMENT SAMPLE: "[SAMPLE]" products with sizes and stock, one pickup point and one
+ * DEVELOPMENT SAMPLE: demo products with sizes and stock, one pickup point and one
  * delivery area, and the store_enabled flag switched ON for this development database only.
  * Prices are placeholders, not a pricing decision. Refuses to run in production.
  */
@@ -33,7 +34,7 @@ class SampleStoreSeeder extends Seeder
 
             return;
         }
-        $admin = User::where('username', 'sample_admin')->first();
+        $admin = User::where('email', DemoData::email('sample_admin'))->first();
         if (! $admin) {
             return;
         }
@@ -45,15 +46,15 @@ class SampleStoreSeeder extends Seeder
             $cue = Sport::where('slug', 'cue-sports')->first();
 
             $catalog = [
-                ['rivalo-home-jersey', '[SAMPLE] RIVALO home jersey', '[SAMPLE] قميص ريفالو الأساسي', '[SAMPLE] Kirasa malê ya RIVALO', 'jerseys', $football?->id, 25000, true,
+                ['rivalo-home-jersey', 'RIVALO home jersey', 'قميص ريفالو الأساسي', 'Kirasa malê ya RIVALO', 'jerseys', $football?->id, 25000, true,
                     [['S', 4], ['M', 8], ['L', 2], ['XL', 0]]],
-                ['rivalo-training-tee', '[SAMPLE] Training T-shirt', '[SAMPLE] قميص تدريب', '[SAMPLE] Tîşorta perwerdeyê', 'apparel', null, 15000, false,
+                ['rivalo-training-tee', 'Training T-shirt', 'قميص تدريب', 'Tîşorta perwerdeyê', 'apparel', null, 15000, false,
                     [['M', 10], ['L', 10]]],
-                ['rivalo-cap', '[SAMPLE] RIVALO cap', '[SAMPLE] قبعة ريفالو', '[SAMPLE] Kumika RIVALO', 'accessories', null, 10000, false,
+                ['rivalo-cap', 'RIVALO cap', 'قبعة ريفالو', 'Kumika RIVALO', 'accessories', null, 10000, false,
                     [['One size', 12]]],
-                ['padel-balls-3', '[SAMPLE] Padel balls (3)', '[SAMPLE] كرات بادل (3)', '[SAMPLE] Topên padelê (3)', 'equipment', $padel?->id, 8000, false,
+                ['padel-balls-3', 'Padel balls (3)', 'كرات بادل (3)', 'Topên padelê (3)', 'equipment', $padel?->id, 8000, false,
                     [['Pack of 3', 20]]],
-                ['cue-chalk', '[SAMPLE] Cue chalk (2)', '[SAMPLE] طباشير العصا (2)', '[SAMPLE] Tebaşîra çovê (2)', 'equipment', $cue?->id, 4000, false,
+                ['cue-chalk', 'Cue chalk (2)', 'طباشير العصا (2)', 'Tebaşîra çovê (2)', 'equipment', $cue?->id, 4000, false,
                     [['Pack of 2', 3]]],
             ];
 
@@ -61,7 +62,7 @@ class SampleStoreSeeder extends Seeder
                 $product = Product::create([
                     'slug' => $slug,
                     'name_translations' => ['en' => $en, 'ar' => $ar, 'kmr' => $kmr],
-                    'description_translations' => ['en' => 'Sample product for development. Not a real item or price.'],
+                    'description_translations' => ['en' => 'Official RIVALO merchandise.'],
                     'category' => $category,
                     'sport_id' => $sportId,
                     'price_minor' => $price,
@@ -80,14 +81,14 @@ class SampleStoreSeeder extends Seeder
                         'sort_order' => $j,
                     ]);
                     if ($stock > 0) {
-                        $inventory->restock($variant, $admin, $stock, '[SAMPLE] opening stock');
+                        $inventory->restock($variant, $admin, $stock, 'Opening stock');
                     }
                 }
             }
 
-            $pickup = PickupLocation::create(['name' => '[SAMPLE] RIVALO desk at the venue', 'address' => '[SAMPLE] Example street 1', 'opening_hours' => 'Sat–Thu 16:00–22:00']);
+            $pickup = PickupLocation::create(['name' => 'RIVALO desk at Erbil Sports Arena', 'address' => '100m Street, Erbil', 'opening_hours' => 'Sat–Thu 16:00–22:00']);
             $pickup->forceFill(['is_sample_data' => true])->save();
-            $zone = DeliveryZone::create(['name' => '[SAMPLE] City centre', 'fee_minor' => 3000, 'estimate' => '1–2 days']);
+            $zone = DeliveryZone::create(['name' => 'Erbil city centre', 'fee_minor' => 3000, 'estimate' => '1–2 days']);
             $zone->forceFill(['is_sample_data' => true])->save();
 
             // Development only: lets the app show the Store tab against this database.
