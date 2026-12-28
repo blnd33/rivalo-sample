@@ -29,7 +29,7 @@
                         $isMember = $e->activeMembers->contains('user_id', $userId);
                     @endphp
                     <article class="card overflow-hidden">
-                        <a href="{{ route('tournaments.show', $t->slug) }}" class="flex items-center gap-4 p-4 hover:bg-white/5">
+                        <a href="{{ route('tournaments.show', $t->slug) }}" class="flex items-center gap-4 p-4 hover:bg-ink/5">
                             @if ($t->coverUrl())
                                 <img src="{{ $t->coverUrl() }}" alt="" width="64" height="64" class="size-16 shrink-0 rounded-[12px] object-cover">
                             @else
@@ -72,7 +72,7 @@
                         @foreach ($past as $e)
                             @php $t = $e->tournament; $s = $pastLabel($e); @endphp
                             <li>
-                                <a href="{{ route('tournaments.show', $t->slug) }}" class="flex items-center gap-3 px-4 py-3 hover:bg-white/5">
+                                <a href="{{ route('tournaments.show', $t->slug) }}" class="flex items-center gap-3 px-4 py-3 hover:bg-ink/5">
                                     <div class="min-w-0 flex-1">
                                         <p class="truncate font-semibold">{{ $t->name }}</p>
                                         <p class="t-footnote truncate text-text-3">{{ SiteFormat::date($t->starts_at?->toIso8601String(), $t->timezone) }}@if ($e->team) · {{ $e->team->name }}@endif</p>

@@ -19,7 +19,7 @@
     @endif
 
     @unless ($compact)
-        <div class="bleed relative -mt-6 overflow-hidden bg-surface-sunken sm:mt-0 sm:rounded-[28px]">
+        <div class="dark-zone bleed relative -mt-6 overflow-hidden bg-surface-sunken sm:mt-0 sm:rounded-[28px]">
             <div class="aspect-[4/3] sm:aspect-[21/9]">
                 @if ($t['cover_url'])
                     <img src="{{ $t['cover_url'] }}" alt="" fetchpriority="high" decoding="async" class="size-full object-cover">

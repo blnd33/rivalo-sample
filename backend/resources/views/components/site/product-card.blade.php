@@ -14,7 +14,7 @@
             <x-site.product-art :category="$p['category'] ?? null" :seed="$p['slug']" class="transition-transform duration-300 group-hover:scale-[1.03]" />
         @endif
         @if ($p['sold_out'])
-            <x-site.pill tone="neutral" class="absolute start-2 top-2 bg-black/60 backdrop-blur">{{ __('Sold out') }}</x-site.pill>
+            <x-site.pill tone="neutral" class="dark-zone absolute start-2 top-2 bg-black/60 backdrop-blur">{{ __('Sold out') }}</x-site.pill>
         @endif
     </div>
     <div class="flex flex-1 flex-col px-3 pb-3 pt-2.5">

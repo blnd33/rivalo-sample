@@ -78,6 +78,13 @@
                 </form>
             </section>
 
+            {{-- Appearance (saved on this device) --}}
+            <section id="appearance" class="scroll-mt-24 space-y-4" aria-labelledby="appearance-title">
+                <h2 id="appearance-title" class="t-title2">{{ __('Appearance') }}</h2>
+                <x-site.theme-picker class="sm:max-w-md" />
+                <p class="t-footnote text-text-3">{{ __('System follows your phone or computer. Saved on this device.') }}</p>
+            </section>
+
             {{-- Privacy --}}
             <section id="privacy" class="scroll-mt-24 space-y-4" aria-labelledby="privacy-title">
                 <h2 id="privacy-title" class="t-title2">{{ __('Privacy') }}</h2>

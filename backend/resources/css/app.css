@@ -12,6 +12,21 @@
 
 @custom-variant rtl (&:where([dir="rtl"], [dir="rtl"] *));
 
+/*
+ * Light theme. <html data-theme="light|dark|system"> comes from the player's choice (ThemeController).
+ * `light:` applies when they picked Light, or System on a device in light mode. Dark is the default.
+ */
+@custom-variant light {
+    &:where([data-theme='light'], [data-theme='light'] *) {
+        @slot;
+    }
+    @media (prefers-color-scheme: light) {
+        &:where([data-theme='system'], [data-theme='system'] *) {
+            @slot;
+        }
+    }
+}
+
 @theme {
     /* Color: brand (tokens.json color.brand) */
     --color-bg: #060A16;
@@ -37,6 +52,8 @@
     --color-fill-strong: rgb(120 136 180 / 0.34);
     --color-separator: rgb(70 88 128 / 0.55);
     --color-tint: #5B8FFF;
+    /* Ink: the foreground color for soft fills (bg-ink/5 hovers). White in dark, navy in light. */
+    --color-ink: #FFFFFF;
 
     /* Color: status (always with a label or icon) and podium */
     --color-success: #35D07F;
@@ -66,13 +83,153 @@
 }
 
 @layer base {
+    /* Component colors that change with the theme (dark values; light below). */
+    :root {
+        --card-border: rgb(255 255 255 / 0.05);
+        --card-hover: #172238;
+        --shadow-soft: rgb(0 0 0 / 0.55);
+        --row-hover: rgb(255 255 255 / 0.04);
+        --row-active: rgb(255 255 255 / 0.08);
+        --chevron: rgb(235 235 245 / 0.3);
+        --glass-bg: rgb(22 32 56 / 0.55);
+        --glass-line: rgb(255 255 255 / 0.16);
+        --menu-bg: #162038;
+        --frosted-bg: rgb(8 13 28 / 0.74);
+        --hairline: rgb(255 255 255 / 0.14);
+        --field-hover: #17213A;
+        --field-hover-in-card: #26324F;
+        --placeholder: rgb(235 235 245 / 0.3);
+        --segment-on: #3A4768;
+        --inverse-hover: #E5E5EA;
+        --pill-accent: #8DB7FF;
+        --pill-success: #30D158;
+        --pill-warning: #FFB340;
+        --pill-error: #FF6961;
+        --pill-info: #64B5FF;
+        --rw-ink: #F2F5FF;
+        --page-glow: #173C8C;
+        --page-glow-2: #0A1A3D;
+        color-scheme: dark;
+
+        @variant light {
+            --color-bg: #F2F5FA;
+            --color-bg-deep: #E9EEF6;
+            --color-surface: #FFFFFF;
+            --color-surface-raised: #F6F8FC;
+            --color-surface-sunken: #E9EEF6;
+            --color-accent: #2763E6;
+            --color-on-accent: #FFFFFF;
+            --color-primary: #2763E6;
+            --color-primary-pressed: #1D4DB8;
+            --color-text: #0B1222;
+            --color-text-2: #4A5672;
+            --color-text-3: #5F6B85;
+            --color-line: #DCE2EE;
+            --color-line-strong: #C3CCDD;
+            --color-card: #FFFFFF;
+            --color-card-raised: #EAEFF7;
+            --color-fill: rgb(100 116 150 / 0.12);
+            --color-fill-strong: rgb(100 116 150 / 0.2);
+            --color-separator: rgb(60 72 100 / 0.16);
+            --color-tint: #1F5AD6;
+            --color-ink: #0B1222;
+            --color-success: #187A3F;
+            --color-warning: #8A5300;
+            --color-error: #C42531;
+            --color-info: #1559B8;
+
+            --card-border: rgb(15 23 42 / 0.06);
+            --card-hover: #FFFFFF;
+            --shadow-soft: rgb(20 40 90 / 0.14);
+            --row-hover: rgb(15 23 42 / 0.04);
+            --row-active: rgb(15 23 42 / 0.07);
+            --chevron: rgb(60 70 90 / 0.35);
+            --glass-bg: rgb(255 255 255 / 0.7);
+            --glass-line: rgb(15 23 42 / 0.1);
+            --menu-bg: #FFFFFF;
+            --frosted-bg: rgb(242 245 250 / 0.82);
+            --hairline: rgb(15 23 42 / 0.12);
+            --field-hover: #E6ECF5;
+            --field-hover-in-card: #E1E8F3;
+            --placeholder: rgb(60 70 90 / 0.45);
+            --segment-on: #FFFFFF;
+            --inverse-hover: #24304A;
+            --pill-accent: #1D4DB8;
+            --pill-success: #187A3F;
+            --pill-warning: #8A5300;
+            --pill-error: #C42531;
+            --pill-info: #1559B8;
+            --rw-ink: #0B1222;
+            --page-glow: #CFE0FF;
+            --page-glow-2: #E6EEFD;
+            color-scheme: light;
+        }
+    }
+
+    /*
+     * Photos, the brand banners and drawn art stay dark in both themes: everything inside
+     * .dark-zone uses the dark colors, so text on a photo stays white.
+     */
+    .dark-zone {
+        --color-bg: #060A16;
+        --color-bg-deep: #03060E;
+        --color-surface: #0D1424;
+        --color-surface-raised: #16203A;
+        --color-surface-sunken: #050812;
+        --color-accent: #3478FF;
+        --color-on-accent: #060A16;
+        --color-primary: #2763E6;
+        --color-primary-pressed: #1D4DB8;
+        --color-text: #F2F5FF;
+        --color-text-2: #A9B4CC;
+        --color-text-3: #8390AB;
+        --color-line: #22304D;
+        --color-line-strong: #33446A;
+        --color-card: #111A2E;
+        --color-card-raised: #1D2842;
+        --color-fill: rgb(120 136 180 / 0.22);
+        --color-fill-strong: rgb(120 136 180 / 0.34);
+        --color-separator: rgb(70 88 128 / 0.55);
+        --color-tint: #5B8FFF;
+        --color-ink: #FFFFFF;
+        --color-success: #35D07F;
+        --color-warning: #FFBF47;
+        --color-error: #FF626D;
+        --color-info: #4DA3FF;
+        --card-border: rgb(255 255 255 / 0.05);
+        --card-hover: #172238;
+        --shadow-soft: rgb(0 0 0 / 0.55);
+        --row-hover: rgb(255 255 255 / 0.04);
+        --row-active: rgb(255 255 255 / 0.08);
+        --chevron: rgb(235 235 245 / 0.3);
+        --glass-bg: rgb(22 32 56 / 0.55);
+        --glass-line: rgb(255 255 255 / 0.16);
+        --menu-bg: #162038;
+        --frosted-bg: rgb(8 13 28 / 0.74);
+        --hairline: rgb(255 255 255 / 0.14);
+        --field-hover: #17213A;
+        --field-hover-in-card: #26324F;
+        --placeholder: rgb(235 235 245 / 0.3);
+        --segment-on: #3A4768;
+        --inverse-hover: #E5E5EA;
+        --pill-accent: #8DB7FF;
+        --pill-success: #30D158;
+        --pill-warning: #FFB340;
+        --pill-error: #FF6961;
+        --pill-info: #64B5FF;
+        --rw-ink: #F2F5FF;
+        --page-glow: #173C8C;
+        --page-glow-2: #0A1A3D;
+        color-scheme: dark;
+        color: var(--color-text);
+    }
+
     /* `hidden` always wins, even on components that set their own display (.btn, .card). */
     [hidden] { display: none !important; }
 
     html {
         background: var(--color-bg);
         color: var(--color-text);
-        color-scheme: dark;
         -webkit-font-smoothing: antialiased;
         -webkit-tap-highlight-color: transparent;
         text-size-adjust: 100%;
@@ -126,7 +283,7 @@
     /* Cards: layered navy, no outline, soft depth */
     .card {
         background: var(--color-card);
-        border: 1px solid rgb(255 255 255 / 0.05);
+        border: 1px solid var(--card-border);
         border-radius: var(--radius-lg);
     }
     .card-link {
@@ -134,7 +291,7 @@
         transition: transform 220ms var(--ease-out), background-color 180ms var(--ease-standard), box-shadow 220ms var(--ease-out);
     }
     @media (hover: hover) {
-        .card-link:hover { background-color: #172238; box-shadow: 0 14px 34px rgb(0 0 0 / 0.55); transform: translateY(-2px); }
+        .card-link:hover { background-color: var(--card-hover); box-shadow: 0 14px 34px var(--shadow-soft); transform: translateY(-2px); }
     }
     .card-link:active { transform: scale(0.98); }
 
@@ -159,8 +316,8 @@
         text-decoration: none;
         transition: background-color 120ms;
     }
-    a.list-row:hover, button.list-row:hover, label.list-row:hover { background: rgb(255 255 255 / 0.04); }
-    a.list-row:active, button.list-row:active { background: rgb(255 255 255 / 0.08); }
+    a.list-row:hover, button.list-row:hover, label.list-row:hover { background: var(--row-hover); }
+    a.list-row:active, button.list-row:active { background: var(--row-active); }
     .group-list > .list-row + .list-row::before,
     .group-list > * + .list-row::before {
         content: '';
@@ -172,7 +329,7 @@
         background: var(--color-separator);
     }
     .group-list.with-icons { --inset: 60px; }
-    .list-chevron { color: rgb(235 235 245 / 0.3); flex-shrink: 0; }
+    .list-chevron { color: var(--chevron); flex-shrink: 0; }
     .group-label { font-size: 13px; line-height: 18px; color: var(--color-text-3); padding: 0 16px 8px; }
 
     /* Coloured icon square at the start of a list row */
@@ -231,11 +388,11 @@
     .btn-primary:active { filter: brightness(0.9); }
     .btn-secondary { background: var(--color-fill); color: var(--color-text); }
     .btn-secondary:hover { background: var(--color-fill-strong); }
-    .btn-light { background: #fff; color: #000; font-weight: 700; }
-    .btn-light:hover { background: #E5E5EA; }
+    .btn-light { background: var(--color-text); color: var(--color-bg); font-weight: 700; }
+    .btn-light:hover { background: var(--inverse-hover); }
     .btn-ghost { color: var(--color-tint); background: transparent; }
     .btn-ghost:hover { background: var(--color-fill); }
-    .btn-danger { background: rgb(255 69 58 / 0.14); color: #FF6961; }
+    .btn-danger { background: rgb(255 69 58 / 0.14); color: var(--pill-error); }
     .btn-danger:hover { background: rgb(255 69 58 / 0.22); }
 
     /* Round icon button, frosted when it sits on a photo */
@@ -253,10 +410,10 @@
     .icon-btn:hover { background: var(--color-card-raised); }
     .icon-btn:active { transform: scale(0.94); }
     .glass {
-        background: rgb(22 32 56 / 0.55);
+        background: var(--glass-bg);
         backdrop-filter: saturate(180%) blur(20px);
         -webkit-backdrop-filter: saturate(180%) blur(20px);
-        border: 0.5px solid rgb(255 255 255 / 0.16);
+        border: 0.5px solid var(--glass-line);
     }
 
     /* Counter badge (inbox, bag) */
@@ -301,11 +458,11 @@
     }
     /* Inside a card the field steps up one grey so it stays visible */
     :where(.card, .group-list) .field-input { background: var(--color-card-raised); }
-    :where(.card, .group-list) .field-input:hover { background: #26324F; }
+    :where(.card, .group-list) .field-input:hover { background: var(--field-hover-in-card); }
     :where(.card, .group-list) .chip { background: var(--color-card-raised); }
     :where(.card, .group-list) .btn-secondary { background: var(--color-fill-strong); }
-    .field-input::placeholder { color: rgb(235 235 245 / 0.3); }
-    .field-input:hover { background: #17213A; }
+    .field-input::placeholder { color: var(--placeholder); }
+    .field-input:hover { background: var(--field-hover); }
     .field-input:focus-visible { outline: none; border-color: rgb(91 143 255 / 0.7); box-shadow: 0 0 0 4px rgb(91 143 255 / 0.2); }
     .field-input[aria-invalid='true'] { border-color: var(--color-error); }
     select.field-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%238F8F8F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-inline-end: 44px; }
@@ -329,13 +486,13 @@
         white-space: nowrap;
     }
     .pill-neutral { color: var(--color-text-2); background: var(--color-fill); }
-    .pill-accent { color: #8DB7FF; background: rgb(52 120 255 / 0.18); }
-    .pill-success { color: #30D158; background: rgb(48 209 88 / 0.16); }
-    .pill-warning { color: #FFB340; background: rgb(255 159 10 / 0.16); }
-    .pill-error { color: #FF6961; background: rgb(255 69 58 / 0.16); }
-    .pill-info { color: #64B5FF; background: rgb(10 132 255 / 0.18); }
+    .pill-accent { color: var(--pill-accent); background: rgb(52 120 255 / 0.18); }
+    .pill-success { color: var(--pill-success); background: rgb(48 209 88 / 0.16); }
+    .pill-warning { color: var(--pill-warning); background: rgb(255 159 10 / 0.16); }
+    .pill-error { color: var(--pill-error); background: rgb(255 69 58 / 0.16); }
+    .pill-info { color: var(--pill-info); background: rgb(10 132 255 / 0.18); }
 
-    /* Chips (filters): grey capsules, the selected one turns white */
+    /* Chips (filters): grey capsules, the selected one turns to the text color (white in dark, navy in light) */
     .chip {
         display: inline-flex;
         align-items: center;
@@ -353,7 +510,7 @@
     }
     .chip:hover { background: var(--color-card-raised); }
     .chip:active { transform: scale(0.96); }
-    .chip[aria-current='true'], .chip[aria-current='page'], .chip[aria-pressed='true'] { color: #060A16; background: #fff; }
+    .chip[aria-current='true'], .chip[aria-current='page'], .chip[aria-pressed='true'] { color: var(--color-bg); background: var(--color-text); }
 
     /* Segmented control (tabs inside a page) */
     .segmented {
@@ -380,19 +537,19 @@
         transition: background-color 200ms var(--ease-standard);
     }
     .segmented > [aria-current='page'], .segmented > [aria-current='true'], .segmented > [aria-selected='true'] {
-        background: #636366;
+        background: var(--segment-on);
         font-weight: 600;
-        box-shadow: 0 3px 8px rgb(0 0 0 / 0.3), 0 0 0 0.5px rgb(0 0 0 / 0.04);
+        box-shadow: 0 3px 8px rgb(0 0 0 / 0.18), 0 0 0 0.5px rgb(0 0 0 / 0.04);
     }
 
     /* Frosted bars (tab bar, header, bottom action bar) */
     .frosted {
-        background: rgb(8 13 28 / 0.74);
+        background: var(--frosted-bg);
         backdrop-filter: saturate(180%) blur(24px);
         -webkit-backdrop-filter: saturate(180%) blur(24px);
     }
-    .hairline-t { box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.14); }
-    .hairline-b { box-shadow: inset 0 -0.5px 0 rgb(255 255 255 / 0.12); }
+    .hairline-t { box-shadow: inset 0 0.5px 0 var(--hairline); }
+    .hairline-b { box-shadow: inset 0 -0.5px 0 var(--hairline); }
 
     /* Horizontal rail that scrolls with touch, snapping per card */
     .rail {

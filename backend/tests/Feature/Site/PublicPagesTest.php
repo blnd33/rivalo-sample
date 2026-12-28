@@ -465,8 +465,8 @@ class PublicPagesTest extends TestCase
         $this->player(['username' => 'lang_user']);
 
         foreach (['/news', '/rankings', '/u/lang_user'] as $path) {
-            $this->get($path.'?lang=ar')->assertOk()->assertSee('<html lang="ar" dir="rtl">', false);
-            $this->get($path.'?lang=kmr')->assertOk()->assertSee('<html lang="ku" dir="ltr">', false);
+            $this->get($path.'?lang=ar')->assertOk()->assertSee('<html lang="ar" dir="rtl" data-theme="dark">', false);
+            $this->get($path.'?lang=kmr')->assertOk()->assertSee('<html lang="ku" dir="ltr" data-theme="dark">', false);
         }
         $this->get('/rankings?lang=ar')->assertSee(__('How rankings work', [], 'ar'));
     }

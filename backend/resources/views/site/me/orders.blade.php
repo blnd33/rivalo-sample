@@ -10,7 +10,7 @@
                 @foreach ($orders as $o)
                     @php [$label, $tone] = SiteFormat::orderStatus($o['status'], $o['fulfillment']); @endphp
                     <li>
-                        <a href="{{ route('orders.show', $o['number']) }}" class="flex items-center gap-3 px-4 py-4 hover:bg-white/5">
+                        <a href="{{ route('orders.show', $o['number']) }}" class="flex items-center gap-3 px-4 py-4 hover:bg-ink/5">
                             <div class="min-w-0 flex-1">
                                 <p class="t-callout font-semibold">{{ $o['number'] }} <span class="font-normal text-text-2">· {{ $o['shop']['name'] ?? 'RIVALO' }}</span></p>
                                 <p class="t-footnote mt-0.5 text-text-2">

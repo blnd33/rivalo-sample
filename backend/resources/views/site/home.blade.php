@@ -4,7 +4,7 @@
 
         {{-- Welcome (signed out) or the player's next step (signed in) --}}
         @guest
-            <section class="relative -mx-4 -mt-5 overflow-hidden bg-[#040814] px-5 pb-10 pt-14 sm:mx-0 sm:mt-0 sm:rounded-[32px] sm:px-10 md:px-14 md:py-20 fade-up">
+            <section class="dark-zone relative -mx-4 -mt-5 overflow-hidden bg-[#040814] px-5 pb-10 pt-14 sm:mx-0 sm:mt-0 sm:rounded-[32px] sm:px-10 md:px-14 md:py-20 fade-up">
                 <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_80%_at_15%_-10%,rgb(52_120_255/0.55),transparent_62%),radial-gradient(45%_70%_at_95%_0%,rgb(39_99_230/0.5),transparent_60%),radial-gradient(90%_60%_at_50%_120%,rgb(20_50_130/0.4),transparent_70%)]" aria-hidden="true"></div>
                 <svg class="pointer-events-none absolute inset-0 size-full opacity-[0.16]" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="1.2" aria-hidden="true">
                     <path d="M40 300 L170 120 H230 L360 300" /><path d="M200 120 V300" /><path d="M105 210 H295" />
@@ -31,7 +31,7 @@
                         $countdown = SiteFormat::countdown($t);
                     @endphp
                     <h2 class="sr-only">{{ __('Your next tournament') }}</h2>
-                    <div class="group relative mt-5 overflow-hidden rounded-[24px] bg-surface-sunken shadow-[0_18px_40px_rgb(0_0_0/0.6)]">
+                    <div class="dark-zone group relative mt-5 overflow-hidden rounded-[24px] bg-surface-sunken shadow-[0_18px_40px_var(--shadow-soft)]">
                         <div class="aspect-[4/3] sm:aspect-[21/9]">
                             @if ($t['cover_url'])
                                 <img src="{{ $t['cover_url'] }}" alt="" class="size-full object-cover transition-transform duration-700 group-hover:scale-[1.02]">
@@ -87,7 +87,7 @@
                 <div class="rail -mx-4 scroll-px-4 justify-between gap-2 px-4 sm:mx-0 sm:justify-start sm:gap-8 sm:px-0">
                     @foreach ($sports as $sport)
                         <a href="{{ route('tournaments.index', ['sport' => $sport->slug]) }}" class="group flex w-[76px] flex-col items-center gap-2 text-center sm:w-24">
-                            <span class="inline-flex size-16 items-center justify-center rounded-full bg-gradient-to-br {{ $sportColors[$sport->icon] ?? 'from-[#3A4768] to-[#111A2E]' }} text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2)] transition-transform group-hover:scale-105 group-active:scale-95 sm:size-20">
+                            <span class="inline-flex size-16 items-center justify-center rounded-full bg-gradient-to-br {{ $sportColors[$sport->icon] ?? 'from-[#5F6D8C] to-[#2A3656]' }} text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2)] transition-transform group-hover:scale-105 group-active:scale-95 sm:size-20">
                                 <x-site.icon :name="'sport-'.$sport->icon" class="size-8 sm:size-9" />
                             </span>
                             <span class="text-[13px] font-medium leading-tight">{{ $sport->localizedName() }}</span>

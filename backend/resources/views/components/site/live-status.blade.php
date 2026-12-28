@@ -11,7 +11,7 @@
         <span class="absolute inset-0 animate-ping rounded-full bg-[#FF453A] opacity-60 motion-reduce:hidden"></span>
         <span class="relative inline-flex size-2.5 rounded-full bg-[#FF453A]"></span>
     </span>
-    <span class="font-semibold text-[#FF6961]">{{ __('Live') }}</span>
+    <span class="font-semibold text-[var(--pill-error)]">{{ __('Live') }}</span>
     <span>·</span>
     <span data-live-time>{{ __('Updates by itself') }}</span>
 </p>

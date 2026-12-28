@@ -1,6 +1,6 @@
 @php
     $d = $this->data();
-    $card = 'padding:.85rem;border-radius:.85rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-decoration:none;color:inherit;display:block';
+    $card = 'padding:.85rem;border-radius:.85rem;background:var(--rv-soft);border:1px solid var(--rv-line);text-decoration:none;color:inherit;display:block';
 @endphp
 
 <x-filament-widgets::widget>
@@ -10,7 +10,7 @@
         @php($seller = $d['seller'])
         @if (! $seller->isActive())
             <x-filament::section>
-                <div style="color:#FFBF47;font-weight:600">{{ __('Your shop is :status. Your products are not shown in the store.', ['status' => $seller->status->label()]) }}</div>
+                <div style="color:var(--rv-warning);font-weight:600">{{ __('Your shop is :status. Your products are not shown in the store.', ['status' => $seller->status->label()]) }}</div>
                 @if ($seller->status_reason)
                     <p style="opacity:.8;margin-top:.35rem">{{ $seller->status_reason }}</p>
                 @endif
@@ -24,7 +24,7 @@
             <div style="display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
                 <a href="{{ $d['statementUrl'] }}" style="{{ $card }}">
                     <div style="font-size:.75rem;opacity:.7">{{ $d['owedNegative'] ? __('You owe RIVALO') : __('RIVALO owes you') }}</div>
-                    <div style="font-size:1.35rem;font-weight:800;color:{{ $d['owedNegative'] ? '#FF626D' : '#F5F5F5' }}">{{ $d['owed'] }}</div>
+                    <div style="font-size:1.35rem;font-weight:800;color:{{ $d['owedNegative'] ? 'var(--rv-danger)' : 'inherit' }}">{{ $d['owed'] }}</div>
                     <div style="font-size:.75rem;opacity:.7">{{ __('Paid to you so far: :amount', ['amount' => $d['paid']]) }}</div>
                 </a>
                 <a href="{{ $d['statementUrl'] }}" style="{{ $card }}">
@@ -55,10 +55,10 @@
             <x-slot name="heading">{{ __('Your products') }}</x-slot>
             <div style="display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
                 @foreach ([
-                    [__('On sale'), $d['onSale'], '#35D07F'],
-                    [__('Waiting for review'), $d['waiting'], '#4DA3FF'],
-                    [__('Changes requested'), $d['changes'], '#FFBF47'],
-                    [__('Sizes low or sold out'), $d['low'], '#FF626D'],
+                    [__('On sale'), $d['onSale'], 'var(--rv-success)'],
+                    [__('Waiting for review'), $d['waiting'], 'var(--rv-info)'],
+                    [__('Changes requested'), $d['changes'], 'var(--rv-warning)'],
+                    [__('Sizes low or sold out'), $d['low'], 'var(--rv-danger)'],
                 ] as [$label, $count, $color])
                     <a href="{{ $d['listingsUrl'] }}" style="{{ $card }}">
                         <div style="font-size:.75rem;opacity:.7">{{ $label }}</div>

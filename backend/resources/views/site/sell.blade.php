@@ -135,7 +135,7 @@
                             <legend class="field-label mb-2">{{ __('What would you sell?') }}</legend>
                             <div class="flex flex-wrap gap-2">
                                 @foreach ($categories as $c)
-                                    <label class="chip cursor-pointer has-[:checked]:bg-white has-[:checked]:text-black has-[:focus-visible]:outline-2">
+                                    <label class="chip cursor-pointer has-[:checked]:bg-text has-[:checked]:text-bg has-[:focus-visible]:outline-2">
                                         <input type="checkbox" name="categories[]" value="{{ $c }}" class="sr-only" @checked(in_array($c, $chosen, true))>
                                         {{ $labels[$c] ?? $c }}
                                     </label>

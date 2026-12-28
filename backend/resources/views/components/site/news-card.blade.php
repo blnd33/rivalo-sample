@@ -19,7 +19,7 @@
     </a>
 @else
     {{-- Featured slide --}}
-    <a href="{{ url('/news/'.$a['slug']) }}" {{ $attributes->class('group relative block overflow-hidden rounded-[24px] border border-separator bg-surface-sunken') }}>
+    <a href="{{ url('/news/'.$a['slug']) }}" {{ $attributes->class('dark-zone group relative block overflow-hidden rounded-[24px] border border-separator bg-surface-sunken') }}>
         <div class="aspect-[4/5] sm:aspect-[16/9] md:aspect-[21/9]">
             @if ($a['cover_url'])
                 <img src="{{ $a['cover_url'] }}" alt="" decoding="async" class="size-full object-cover transition-transform duration-700 group-hover:scale-[1.02]">

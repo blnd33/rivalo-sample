@@ -1,6 +1,6 @@
 @php
     $th = 'text-align:start;padding:.35rem .5rem;font-weight:600;opacity:.7;white-space:nowrap';
-    $td = 'padding:.45rem .5rem;border-top:1px solid rgba(255,255,255,.08);white-space:nowrap';
+    $td = 'padding:.45rem .5rem;border-top:1px solid var(--rv-line);white-space:nowrap';
 @endphp
 
 <x-filament-panels::page>
@@ -31,7 +31,7 @@
                     [__('Refunded'), $this->money($t['refunded'], $t['currency'])],
                     [__('Net cash'), $this->money($t['net'], $t['currency'])],
                 ] as [$label, $value])
-                    <div style="padding:.75rem;border-radius:.75rem;background:rgba(255,255,255,.04)">
+                    <div style="padding:.75rem;border-radius:.75rem;background:var(--rv-soft)">
                         <div style="font-size:.75rem;opacity:.7">{{ $label }}</div>
                         <div style="font-size:1.1rem;font-weight:700">{{ $value }}</div>
                     </div>
@@ -71,7 +71,7 @@
         @else
             <ul style="display:grid;gap:.35rem">
                 @foreach ($this->lowStock as $v)
-                    <li>{{ $v['name'] }} · {{ $v['option'] }} <span style="opacity:.6">({{ $v['sku'] }})</span> — <strong style="color:{{ $v['stock'] === 0 ? '#FF626D' : '#FFBF47' }}">{{ $v['stock'] === 0 ? __('Sold out') : __(':count left', ['count' => $v['stock']]) }}</strong></li>
+                    <li>{{ $v['name'] }} · {{ $v['option'] }} <span style="opacity:.6">({{ $v['sku'] }})</span> — <strong style="color:{{ $v['stock'] === 0 ? 'var(--rv-danger)' : 'var(--rv-warning)' }}">{{ $v['stock'] === 0 ? __('Sold out') : __(':count left', ['count' => $v['stock']]) }}</strong></li>
                 @endforeach
             </ul>
         @endif

@@ -40,14 +40,14 @@
                 <circle cx="200" cy="120" r="9" fill="#F2F5FF"/>
                 <circle cx="225" cy="150" r="9" fill="#3478FF"/>
                 <circle cx="243" cy="162" r="9" fill="#111A2E" stroke="#F2F5FF" stroke-width="2"/>
-                <path d="M150 200 195 126" stroke="#B8B8B8" stroke-width="3" stroke-linecap="round"/>
+                <path d="M150 200 195 126" stroke="#A9B4CC" stroke-width="3" stroke-linecap="round"/>
                 @break
             @default
                 @for ($i = 0; $i < 7; $i++)
-                    <path d="M{{ 200 - (40 + $i * 45) }} 225 200 80 {{ 200 + 40 + $i * 45 }} 225" fill="none" stroke="#2B2B2B" stroke-width="1.5"/>
+                    <path d="M{{ 200 - (40 + $i * 45) }} 225 200 80 {{ 200 + 40 + $i * 45 }} 225" fill="none" stroke="#22304D" stroke-width="1.5"/>
                 @endfor
                 @for ($i = 0; $i < 5; $i++)
-                    <path d="M0 {{ 110 + $i * $i * 6 + $i * 10 }}h400" stroke="#2B2B2B" stroke-width="1.5"/>
+                    <path d="M0 {{ 110 + $i * $i * 6 + $i * 10 }}h400" stroke="#22304D" stroke-width="1.5"/>
                 @endfor
                 <path d="M170 120h60l10 22h-80z" fill="none" stroke="#3478FF" stroke-width="2.5"/>
         @endswitch

@@ -60,7 +60,7 @@
                             <div class="flex flex-wrap gap-2">
                                 @foreach ($p['variants'] as $v)
                                     @php $out = $v['availability'] === 'sold_out'; @endphp
-                                    <label class="chip cursor-pointer has-[:checked]:bg-white has-[:checked]:text-black has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-40 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
+                                    <label class="chip cursor-pointer has-[:checked]:bg-text has-[:checked]:text-bg has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-40 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
                                         <input type="radio" name="variant" value="{{ $v['id'] }}" class="sr-only" required @checked((string) $selected === (string) $v['id']) @disabled($out)>
                                         {{ $v['label'] }}
                                         @if ($v['price_minor'] !== $p['price_minor']) · {{ Money::format($v['price_minor'], $p['currency']) }}@endif

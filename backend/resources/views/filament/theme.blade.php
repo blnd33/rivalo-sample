@@ -1,5 +1,5 @@
 {{--
-    RIVALO staff panels (admin and Seller Hub): Apple-style dark look, navy and Arena Blue, matching the
+    RIVALO staff panels (admin and Seller Hub): Apple-style look (dark by default, light and system in the user menu), navy and Arena Blue, matching the
     player website. No Node build: these rules load after Filament's own stylesheet.
     Brand values mirror design-system/tokens.json (Arena Blue: #3478FF accent, #2763E6 buttons, navy surfaces);
     the layered greys and tint are panel-only, like the website's site-only tokens.
@@ -16,6 +16,14 @@
         --rv-text-3: rgb(232 238 255 / .48);
         --rv-tint: #5B8FFF;
         --rv-tint-soft: #8DB7FF;
+        --rv-soft: rgba(255,255,255,.04);
+        --rv-line: rgba(255,255,255,.08);
+        --rv-line-strong: rgba(255,255,255,.12);
+        --rv-hover: #2A3656;
+        --rv-danger: #FF626D;
+        --rv-warning: #FFBF47;
+        --rv-success: #35D07F;
+        --rv-info: #4DA3FF;
         /* Layered greys for Filament's dark mode (950 page, 900 cards, 800 raised). */
         --gray-950: #060A16;
         --gray-900: #111A2E;
@@ -24,6 +32,33 @@
         --gray-600: #3A4768;
         --gray-500: #8390AB;
         --gray-400: #A9B4CC;
+    }
+    /* Light mode (picked in the user menu, or System on a light device): Filament's light look with the
+       RIVALO blue and the navy-tinted greys; these are the panel values that change with it. */
+    html:not(.dark) {
+        --rv-card: #FFFFFF;
+        --rv-raised: #EEF2F9;
+        --rv-fill: rgb(100 116 150 / .12);
+        --rv-fill-strong: rgb(100 116 150 / .2);
+        --rv-sep: rgb(60 72 100 / .16);
+        --rv-text-2: #4A5672;
+        --rv-text-3: #5F6B85;
+        --rv-tint: #1F5AD6;
+        --rv-tint-soft: #1D4DB8;
+        --rv-soft: rgba(15,23,42,.03);
+        --rv-line: rgba(15,23,42,.08);
+        --rv-line-strong: rgba(15,23,42,.12);
+        --rv-hover: #E3E9F3;
+        --rv-danger: #C42531;
+        --rv-warning: #8A5300;
+        --rv-success: #187A3F;
+        --rv-info: #1559B8;
+        --rw-ink: #0B1222;
+    }
+    html:not(.dark) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background-color: rgb(39 99 230 / .1) !important; }
+    html:not(.dark) .fi-simple-layout {
+        background-color: #EEF2F9;
+        background-image: radial-gradient(45% 70% at 20% -5%, rgb(52 120 255 / .22), transparent 62%), radial-gradient(40% 60% at 85% 0%, rgb(39 99 230 / .16), transparent 60%);
     }
     .dark body, .dark .fi-body, .dark .fi-layout { background-color: #060A16; }
     .dark .fi-body { -webkit-font-smoothing: antialiased; }
@@ -168,7 +203,7 @@
     /* "Needs your attention" tiles (resources/views/filament/widgets/needs-attention.blade.php). */
     .rv-tiles { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); list-style: none; margin: 0; padding: 0; }
     .rv-tile { display: flex; gap: .85rem; align-items: center; padding: .9rem 1rem; border-radius: 16px; background: var(--rv-raised); text-decoration: none; color: inherit; height: 100%; box-sizing: border-box; transition: background-color .15s; }
-    a.rv-tile:hover { background: #2A3656; }
+    a.rv-tile:hover { background: var(--rv-hover); }
     .rv-tile-icon { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
     .rv-tile-icon svg { width: 1.3rem; height: 1.3rem; }
     .rv-tile-text { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 2px; }

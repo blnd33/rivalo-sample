@@ -46,7 +46,7 @@
         </div>
 
         @if ($lookupError)
-            <div role="alert" style="margin-top:1rem;padding:.75rem 1rem;border-radius:.75rem;border:1px solid rgba(255,98,109,.45);background:rgba(255,98,109,.1);color:#FF626D;font-weight:600">
+            <div role="alert" style="margin-top:1rem;padding:.75rem 1rem;border-radius:.75rem;border:1px solid rgba(255,98,109,.45);background:rgba(255,98,109,.1);color:var(--rv-danger);font-weight:600">
                 {{ $lookupError }}
             </div>
         @endif
@@ -67,7 +67,7 @@
                 </div>
 
                 @if ($entry->eligibility_reason)
-                    <p style="margin-bottom:1rem;color:#FF626D">{{ $entry->eligibility_reason }}</p>
+                    <p style="margin-bottom:1rem;color:var(--rv-danger)">{{ $entry->eligibility_reason }}</p>
                 @endif
 
                 {{-- Identity check: compare these photos and names with the person in front of you --}}
@@ -75,17 +75,17 @@
                 <ul style="display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-bottom:1rem">
                     @foreach ($entry->activeMembers as $member)
                         @php($scanned = $member->id === $scannedMemberId)
-                        <li style="display:flex;gap:.75rem;align-items:center;padding:.75rem;border-radius:.75rem;border:1px solid {{ $scanned ? '#5B8FFF' : 'rgba(255,255,255,.1)' }}">
+                        <li style="display:flex;gap:.75rem;align-items:center;padding:.75rem;border-radius:.75rem;border:1px solid {{ $scanned ? 'var(--rv-tint)' : 'var(--rv-line-strong)' }}">
                             @if ($member->user?->avatarUrl())
                                 <img src="{{ $member->user->avatarUrl() }}" alt="{{ __('Photo of :name', ['name' => $member->username_snapshot]) }}" style="width:56px;height:56px;border-radius:999px;object-fit:cover">
                             @else
-                                <div aria-hidden="true" style="width:56px;height:56px;border-radius:999px;display:grid;place-items:center;background:#1F1F1F;font-weight:700">{{ mb_strtoupper(mb_substr($member->username_snapshot, 0, 2)) }}</div>
+                                <div aria-hidden="true" style="width:56px;height:56px;border-radius:999px;display:grid;place-items:center;background:var(--rv-raised);font-weight:700">{{ mb_strtoupper(mb_substr($member->username_snapshot, 0, 2)) }}</div>
                             @endif
                             <div>
                                 <div style="font-weight:600">{{ $member->display_name_snapshot ?? $member->username_snapshot }}</div>
                                 <div style="font-size:.875rem;opacity:.7">{{ '@'.$member->username_snapshot }} · {{ $member->role->label() }}</div>
                                 @if ($scanned)
-                                    <div style="font-size:.75rem;color:#5B8FFF;font-weight:700">{{ __('Scanned code') }}</div>
+                                    <div style="font-size:.75rem;color:var(--rv-tint);font-weight:700">{{ __('Scanned code') }}</div>
                                 @endif
                             </div>
                         </li>
@@ -107,7 +107,7 @@
                 </div>
 
                 @if ($entry->payment_status === PaymentStatus::Unpaid && $tournament->isPaidEntry())
-                    <p style="margin-top:.75rem;font-size:.875rem;color:#FFBF47">{{ __('Record the entry fee before checking in.') }}</p>
+                    <p style="margin-top:.75rem;font-size:.875rem;color:var(--rv-warning)">{{ __('Record the entry fee before checking in.') }}</p>
                 @endif
 
                 @if ($entry->payments->isNotEmpty())
@@ -125,7 +125,7 @@
                             </thead>
                             <tbody>
                                 @foreach ($entry->payments->sortBy('recorded_at') as $p)
-                                    <tr style="border-top:1px solid rgba(255,255,255,.08);{{ $p->isVoided() ? 'opacity:.55;text-decoration:line-through' : '' }}">
+                                    <tr style="border-top:1px solid var(--rv-line);{{ $p->isVoided() ? 'opacity:.55;text-decoration:line-through' : '' }}">
                                         <td style="padding:.4rem .5rem;font-family:ui-monospace,monospace">{{ $p->reference }}</td>
                                         <td style="padding:.4rem .5rem">{{ $p->isRefund() ? __('Refund') : __('Payment') }}</td>
                                         <td style="padding:.4rem .5rem">{{ $p->formattedAmount() }}</td>
@@ -157,7 +157,7 @@
                 @forelse ($this->entries as $row)
                     <li>
                         <button type="button" wire:click="openEntry({{ $row->id }})"
-                                style="width:100%;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-radius:.75rem;border:1px solid {{ $row->id === $entryId ? '#5B8FFF' : 'rgba(255,255,255,.1)' }};text-align:start;min-height:44px">
+                                style="width:100%;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-radius:.75rem;border:1px solid {{ $row->id === $entryId ? 'var(--rv-tint)' : 'var(--rv-line-strong)' }};text-align:start;min-height:44px">
                             <span>
                                 <span style="font-weight:600">{{ $row->display_name }}</span>
                                 <span style="font-size:.8rem;opacity:.7"> · {{ $row->activeMembers->pluck('username_snapshot')->implode(', ') }}</span>

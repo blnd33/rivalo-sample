@@ -33,7 +33,7 @@
                         <li id="n-{{ $n->id }}" class="scroll-mt-24">
                             <form method="POST" action="{{ route('inbox.open', ['id' => $n->id, 'page' => $messages->currentPage() > 1 ? $messages->currentPage() : null]) }}">
                                 @csrf
-                                <button class="flex w-full items-start gap-3 px-5 py-4 text-start hover:bg-white/5 {{ $link || $isUnread ? 'cursor-pointer' : 'cursor-default' }}">
+                                <button class="flex w-full items-start gap-3 px-5 py-4 text-start hover:bg-ink/5 {{ $link || $isUnread ? 'cursor-pointer' : 'cursor-default' }}">
                                     <span class="mt-1.5 size-2.5 shrink-0 rounded-full {{ $isUnread ? 'bg-accent' : 'bg-transparent' }}" aria-hidden="true"></span>
                                     <span class="min-w-0 flex-1">
                                         <span class="block {{ $isUnread ? 'font-semibold' : 'text-text-2' }}">

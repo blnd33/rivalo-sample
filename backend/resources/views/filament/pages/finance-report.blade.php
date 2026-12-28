@@ -1,7 +1,7 @@
 @php
     use App\Filament\Pages\TournamentFinance;
     $th = 'text-align:start;padding:.35rem .5rem;font-weight:600;opacity:.7;white-space:nowrap';
-    $td = 'padding:.45rem .5rem;border-top:1px solid rgba(255,255,255,.08);white-space:nowrap';
+    $td = 'padding:.45rem .5rem;border-top:1px solid var(--rv-line);white-space:nowrap';
 @endphp
 
 <x-filament-panels::page>
@@ -30,7 +30,7 @@
                     __('Cash on hand') => $t['cash_on_hand'],
                     __('Sponsor pledges not yet received') => $t['pledged_outstanding'],
                 ] as $label => $value)
-                    <div style="padding:.85rem 1rem;border-radius:.75rem;border:1px solid rgba(255,255,255,.1)">
+                    <div style="padding:.85rem 1rem;border-radius:.75rem;border:1px solid var(--rv-line-strong)">
                         <div style="font-size:.8rem;opacity:.7">{{ $label }}</div>
                         <div style="font-size:1.1rem;font-weight:700">{{ $this->money($value, $currency) }}</div>
                     </div>

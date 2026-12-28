@@ -7,7 +7,7 @@
     :description="\Illuminate\Support\Str::limit($venue->description ?: __(':name in :city: opening hours, directions and upcoming tournaments.', ['name' => $venue->name, 'city' => $venue->city ?: 'RIVALO']), 160)"
     :image="$cover" :image-alt="$venue->name">
     <div class="relative isolate">
-        <div class="relative aspect-[16/9] max-h-[440px] w-full overflow-hidden bg-surface-sunken sm:aspect-[21/9]">
+        <div class="dark-zone relative aspect-[16/9] max-h-[440px] w-full overflow-hidden bg-surface-sunken sm:aspect-[21/9]">
             @if ($cover)
                 <img src="{{ $cover }}" alt="" class="size-full object-cover">
             @endif
@@ -58,7 +58,7 @@
                         <ul class="card divide-y divide-separator">
                             @foreach ($past as $t)
                                 <li>
-                                    <a href="{{ route('tournaments.show', $t['slug']) }}" class="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-white/5">
+                                    <a href="{{ route('tournaments.show', $t['slug']) }}" class="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-ink/5">
                                         <x-site.icon name="trophy" class="size-5 shrink-0 text-text-2" />
                                         <span class="min-w-0 flex-1">
                                             <span class="block truncate font-semibold">{{ $t['name'] }}</span>

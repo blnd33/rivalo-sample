@@ -22,6 +22,15 @@ When you change a token, update every mirror in the same change.
 - **Honest data.** Unbuilt features say "Coming in a future update". No fabricated stats, sponsors or adoption claims.
 - **Calm motion.** 180–260ms, exits faster than entrances, nothing when the OS asks for reduced motion.
 
+## Light, dark and system
+Players pick **Light**, **Dark** or **System** (follows the phone or computer) in the header's globe menu or in Settings; it's saved per device (cookie `rivalo_theme`, `App\Support\Theme`) and the page carries it as `<html data-theme>`. Dark stays the default.
+
+- Light colors live in `backend/resources/css/app.css` (the `@variant light` block); `light:` works as a Tailwind variant in views.
+- Use theme colors (`bg-card`, `text-text-2`, `bg-ink/5` for hover fills), never fixed white or black, on page surfaces.
+- Photos, the brand banners and drawn art stay dark in both themes: wrap them in `.dark-zone`.
+- Light pairs (computed): text `#0B1222` on `#F2F5FA` ≈ 17:1, secondary `#4A5672` ≈ 6.7:1, tertiary `#5F6B85` ≈ 4.9:1, links `#1F5AD6` ≈ 5.5:1, white on buttons `#2763E6` ≈ 5.2:1.
+- Admin and Seller Hub: Filament's own switch in the user menu (dark by default); panel values in `backend/resources/views/filament/theme.blade.php` (`html:not(.dark)`).
+
 ## Logo
 The **Split R**: one letter, two sides (there is a rival in every match). The left side is off-white `#F2F5FF`, the right side Arena Blue `#3478FF`, split by a slanted cut. Next to it, the name RIVALO in off-white monoline geometric letters. The R alone is the app icon and favicon (`brand/icon.svg`, `brand/icon-maskable.svg`). It's implemented in `<x-wordmark>` (Blade; `:mark="true"` for the R alone) and the `#wordmark` symbol in `website/index.html`.
 

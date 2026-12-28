@@ -11,7 +11,7 @@
     {{-- Cover across the top, then the shop's logo, name and about text. --}}
     <x-site.shop-cover :s="$s" :mark="false" class="aspect-[2/1] max-h-[300px] w-full sm:aspect-[4/1]" />
     <div class="page pb-6 sm:pb-10">
-        <x-site.shop-logo :s="$s" :size="88" class="relative -mt-11 ring-4 ring-[#060A16] sm:-mt-14" />
+        <x-site.shop-logo :s="$s" :size="88" class="relative -mt-11 ring-4 ring-bg sm:-mt-14" />
         <h1 class="t-title1 mt-3 flex items-center gap-2">
             <span>{{ $s['name'] }}</span>
             @if ($s['official'])<x-site.icon name="check-circle" class="size-6 shrink-0 text-tint" /><span class="sr-only">{{ __('Official') }}</span>@endif

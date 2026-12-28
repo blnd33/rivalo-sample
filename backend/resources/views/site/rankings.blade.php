@@ -42,8 +42,8 @@
                 @foreach ($sports as $s)
                     @php $on = $currentSport?->is($s); @endphp
                     <a href="{{ $link(['sport' => $s->slug, 'discipline' => null]) }}" @if ($on) aria-current="page" @endif
-                       class="group flex flex-col items-center gap-2 rounded-[18px] px-1 py-3 text-center transition-colors sm:w-28 {{ $on ? 'bg-white/10' : 'hover:bg-white/5' }}">
-                        <span class="inline-flex size-14 items-center justify-center rounded-full bg-gradient-to-br {{ $sportColors[$s->icon] ?? 'from-[#3A4768] to-[#111A2E]' }} text-white transition-transform group-active:scale-95 {{ $on ? 'ring-2 ring-white ring-offset-2 ring-offset-[#060A16]' : 'opacity-70 group-hover:opacity-100' }}">
+                       class="group flex flex-col items-center gap-2 rounded-[18px] px-1 py-3 text-center transition-colors sm:w-28 {{ $on ? 'bg-ink/10' : 'hover:bg-ink/5' }}">
+                        <span class="inline-flex size-14 items-center justify-center rounded-full bg-gradient-to-br {{ $sportColors[$s->icon] ?? 'from-[#5F6D8C] to-[#2A3656]' }} text-white transition-transform group-active:scale-95 {{ $on ? 'ring-2 ring-white ring-offset-2 ring-offset-bg' : 'opacity-70 group-hover:opacity-100' }}">
                             <x-site.icon :name="'sport-'.$s->icon" class="size-7" />
                         </span>
                         <span class="text-[13px] font-semibold leading-tight {{ $on ? 'text-text' : 'text-text-2' }}">{{ $s->localizedName() }}</span>

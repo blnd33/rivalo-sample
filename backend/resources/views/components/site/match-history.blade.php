@@ -3,9 +3,9 @@
 @php
     use App\Support\SiteFormat;
     $badge = [
-        'win' => ['W', 'bg-[#30D158]/15 text-[#30D158]', __('Won')],
-        'loss' => ['L', 'bg-[#FF453A]/15 text-[#FF6961]', __('Lost')],
-        'draw' => ['D', 'bg-white/10 text-text-2', __('Draw')],
+        'win' => ['W', 'bg-[#30D158]/15 text-[var(--pill-success)]', __('Won')],
+        'loss' => ['L', 'bg-[#FF453A]/15 text-[var(--pill-error)]', __('Lost')],
+        'draw' => ['D', 'bg-ink/10 text-text-2', __('Draw')],
     ];
 @endphp
 @if (count($matches))
@@ -13,7 +13,7 @@
         @foreach ($matches as $row)
             @php [$letter, $tone, $label] = $badge[$row['outcome']]; @endphp
             <li>
-                <a href="{{ route('matches.show', $row['match_id']) }}" class="flex min-h-16 items-center gap-3 px-4 py-2.5 hover:bg-white/5">
+                <a href="{{ route('matches.show', $row['match_id']) }}" class="flex min-h-16 items-center gap-3 px-4 py-2.5 hover:bg-ink/5">
                     <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[15px] font-bold {{ $tone }}" title="{{ $label }}">
                         <span aria-hidden="true">{{ $letter }}</span><span class="sr-only">{{ $label }}</span>
                     </span>

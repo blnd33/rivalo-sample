@@ -16,6 +16,8 @@
     $user = $anonymous ? null : auth()->user();
     $siteLocale ??= app()->getLocale();
     $siteDir ??= Locales::isRtl($siteLocale) ? 'rtl' : 'ltr';
+    // Pages stored on the device follow the device's own light or dark setting.
+    $theme = $anonymous ? 'system' : \App\Support\Theme::current();
     $fullTitle = $title ? $title.' · RIVALO' : 'RIVALO · '.__('Play. Win. Rise.');
     $description ??= __('Tournaments, results and rankings for football, padel, cue sports and e-sports.');
     $image ??= asset('images/og-default.png');
@@ -41,12 +43,17 @@
     $unread = $user ? \App\Models\UserNotification::where('user_id', $user->id)->whereNull('read_at')->count() : 0;
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $siteLocale === 'kmr' ? 'ku' : $siteLocale }}" dir="{{ $siteDir }}">
+<html lang="{{ $siteLocale === 'kmr' ? 'ku' : $siteLocale }}" dir="{{ $siteDir }}" data-theme="{{ $theme }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="color-scheme" content="dark">
-    <meta name="theme-color" content="#060A16">
+    <meta name="color-scheme" content="{{ $theme === 'system' ? 'dark light' : $theme }}">
+    @if ($theme === 'system')
+        <meta name="theme-color" content="{{ \App\Support\Theme::BAR['dark'] }}" media="(prefers-color-scheme: dark)">
+        <meta name="theme-color" content="{{ \App\Support\Theme::BAR['light'] }}" media="(prefers-color-scheme: light)">
+    @else
+        <meta name="theme-color" content="{{ \App\Support\Theme::BAR[$theme] }}">
+    @endif
     <title>{{ $fullTitle }}</title>
     <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($description), 200) }}">
     @if ($noindex)
@@ -106,7 +113,7 @@
                 @continue($tab['route'] === 'me')
                 @php $active = request()->routeIs($tab['match']); @endphp
                 <a href="{{ route($tab['route']) }}" @if ($active) aria-current="page" @endif
-                   class="inline-flex min-h-9 items-center rounded-full px-3.5 text-[15px] font-semibold transition-colors {{ $active ? 'bg-white/12 text-text' : 'text-text-2 hover:bg-white/6 hover:text-text' }}">
+                   class="inline-flex min-h-9 items-center rounded-full px-3.5 text-[15px] font-semibold transition-colors {{ $active ? 'bg-ink/12 text-text' : 'text-text-2 hover:bg-ink/6 hover:text-text' }}">
                     {{ $tab['label'] }}
                 </a>
             @endforeach
@@ -114,28 +121,28 @@
 
         <div class="ms-auto flex items-center gap-1.5 md:ms-0">
             @if ($user)
-                <a href="{{ route('inbox') }}" class="icon-btn relative size-10 bg-white/8 hover:bg-white/14"
+                <a href="{{ route('inbox') }}" class="icon-btn relative size-10 bg-ink/8 hover:bg-ink/14"
                    aria-label="{{ $unread ? trans_choice('{1} Inbox, 1 unread|[2,*] Inbox, :count unread', $unread, ['count' => $unread]) : __('Inbox') }}"
                    @if (request()->routeIs('inbox')) aria-current="page" @endif>
                     <x-site.icon name="bell" class="size-5" />
                     @if ($unread)
-                        <span class="badge absolute -end-0.5 -top-0.5 ring-2 ring-[#060A16]" aria-hidden="true">{{ $unread > 99 ? '99+' : $unread }}</span>
+                        <span class="badge absolute -end-0.5 -top-0.5 ring-2 ring-bg" aria-hidden="true">{{ $unread > 99 ? '99+' : $unread }}</span>
                     @endif
                 </a>
             @endif
             @if ($storeOpen)
-                <a href="{{ $user ? route('bag') : route('store.index') }}" class="icon-btn relative size-10 bg-white/8 hover:bg-white/14"
+                <a href="{{ $user ? route('bag') : route('store.index') }}" class="icon-btn relative size-10 bg-ink/8 hover:bg-ink/14"
                    aria-label="{{ $bagCount ? trans_choice('{1} Bag, 1 item|[2,*] Bag, :count items', $bagCount, ['count' => $bagCount]) : ($user ? __('Bag') : __('Store')) }}"
                    @if (request()->routeIs('bag')) aria-current="page" @endif>
                     <x-site.icon name="bag" class="size-5" />
                     @if ($bagCount)
-                        <span class="badge absolute -end-0.5 -top-0.5 ring-2 ring-[#060A16]" aria-hidden="true">{{ $bagCount > 99 ? '99+' : $bagCount }}</span>
+                        <span class="badge absolute -end-0.5 -top-0.5 ring-2 ring-bg" aria-hidden="true">{{ $bagCount > 99 ? '99+' : $bagCount }}</span>
                     @endif
                 </a>
             @endif
             <x-site.language-menu />
             @if ($user)
-                <a href="{{ route('me') }}" class="hidden items-center gap-2 rounded-full py-1 pe-3 ps-1 hover:bg-white/8 md:inline-flex" @if (request()->routeIs('me*')) aria-current="page" @endif>
+                <a href="{{ route('me') }}" class="hidden items-center gap-2 rounded-full py-1 pe-3 ps-1 hover:bg-ink/8 md:inline-flex" @if (request()->routeIs('me*')) aria-current="page" @endif>
                     <x-site.avatar :user="$user" size="34" />
                     <span class="max-w-36 truncate text-[15px] font-semibold"><bdi>{{ '@'.$user->username }}</bdi></span>
                 </a>
@@ -174,7 +181,7 @@
     {{ $slot }}
 </main>
 
-<footer class="hidden hairline-t bg-[#050812] md:block">
+<footer class="hidden hairline-t bg-surface-sunken md:block">
     <div class="page flex flex-wrap items-center gap-x-6 gap-y-3 py-8 text-[15px] text-text-2">
         <x-wordmark :height="16" aria-hidden="true" />
         <span>{{ __('Play. Win. Rise.') }}</span>
@@ -195,7 +202,7 @@
 
 {{-- "Add to Home Screen" hint (app.js decides when to show it) --}}
 <div data-install-hint hidden class="fixed inset-x-3 bottom-[calc(56px+env(safe-area-inset-bottom)+12px)] z-40 md:inset-x-auto md:bottom-6 md:end-6 md:w-96">
-    <div class="glass flex items-start gap-3 rounded-[22px] p-4 shadow-2xl shadow-black">
+    <div class="glass flex items-start gap-3 rounded-[22px] p-4 shadow-2xl shadow-[var(--shadow-soft)]">
         <img src="/icons/icon-192.png" alt="" width="44" height="44" class="rounded-[10px]">
         <div class="min-w-0 flex-1">
             <p class="t-headline">{{ __('Get the RIVALO app') }}</p>
@@ -205,7 +212,7 @@
             </p>
             <button type="button" data-install-accept data-install-mode="prompt" class="btn btn-primary btn-compact mt-3">{{ __('Add to Home Screen') }}</button>
         </div>
-        <button type="button" data-install-dismiss class="-me-2 -mt-2 inline-flex size-11 items-center justify-center rounded-full text-text-2 hover:bg-white/5" aria-label="{{ __('Not now') }}">
+        <button type="button" data-install-dismiss class="-me-2 -mt-2 inline-flex size-11 items-center justify-center rounded-full text-text-2 hover:bg-ink/5" aria-label="{{ __('Not now') }}">
             <x-site.icon name="x" class="size-5" />
         </button>
     </div>
@@ -218,7 +225,7 @@
             @php $active = request()->routeIs($tab['match']); @endphp
             <li>
                 <a href="{{ route($tab['route']) }}" @if ($active) aria-current="page" @endif
-                   class="flex h-[50px] flex-col items-center justify-center gap-[3px] pt-1 text-[10.5px] font-medium transition-transform active:scale-95 {{ $active ? 'text-tint' : 'text-[rgb(235_235_245/0.6)]' }}">
+                   class="flex h-[50px] flex-col items-center justify-center gap-[3px] pt-1 text-[10.5px] font-medium transition-transform active:scale-95 {{ $active ? 'text-tint' : 'text-text-2' }}">
                     <x-site.icon :name="$tab['icon']" class="size-[26px]" :stroke-width="$active ? 2.1 : 1.7" />
                     <span class="max-w-full truncate px-1">{{ $tab['label'] }}</span>
                 </a>

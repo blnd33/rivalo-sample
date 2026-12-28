@@ -4,7 +4,7 @@
     $photos = array_values(array_filter(array_column($s['previews'] ?? [], 'url')));
 @endphp
 {{-- A shop's wide cover: its own photo, else a collage of its product photos, else its logo on brand colour. --}}
-<div {{ $attributes->class('relative overflow-hidden bg-[#0D1424]') }}>
+<div {{ $attributes->class('dark-zone relative overflow-hidden bg-[#0D1424]') }}>
     @if ($s['cover_url'])
         <img src="{{ $s['cover_url'] }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover">
     @elseif (! ($s['official'] ?? false) && count($photos))

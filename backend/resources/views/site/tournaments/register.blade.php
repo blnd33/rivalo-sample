@@ -102,7 +102,7 @@
                                 </div>
                                 <div class="flex gap-1.5" role="radiogroup" aria-label="{{ $m->user->publicName() }}">
                                     @foreach (array_filter(['player' => __('Plays'), 'substitute' => $subsMax > 0 ? __('Sub') : null, 'none' => __('Out')]) as $value => $label)
-                                        <label class="chip cursor-pointer has-[:checked]:bg-white has-[:checked]:text-black has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
+                                        <label class="chip cursor-pointer has-[:checked]:bg-text has-[:checked]:text-bg has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
                                             <input type="radio" class="sr-only" name="roster[{{ $m->user_id }}]" value="{{ $value }}" @checked($choice === $value)>{{ $label }}
                                         </label>
                                     @endforeach

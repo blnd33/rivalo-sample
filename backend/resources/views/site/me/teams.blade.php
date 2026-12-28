@@ -60,7 +60,7 @@
                         @foreach ($teams as $team)
                             @php $captain = $team->captain_id === $user->id; @endphp
                             <li>
-                                <a href="{{ $captain ? route('teams.manage', $team) : route('teams.show', $team) }}" class="flex min-h-16 items-center gap-3 px-5 py-3 hover:bg-white/5">
+                                <a href="{{ $captain ? route('teams.manage', $team) : route('teams.show', $team) }}" class="flex min-h-16 items-center gap-3 px-5 py-3 hover:bg-ink/5">
                                     <x-site.avatar :url="$team->logoUrl()" :name="$team->name" size="44" />
                                     <span class="min-w-0 flex-1">
                                         <span class="t-headline block truncate">{{ $team->name }}</span>

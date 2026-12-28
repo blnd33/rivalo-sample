@@ -8,7 +8,7 @@
         @else
             <ul style="display:grid;gap:.5rem">
                 @foreach ($staff as $member)
-                    <li style="display:flex;align-items:center;gap:.75rem;padding:.75rem .9rem;border-radius:.85rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)">
+                    <li style="display:flex;align-items:center;gap:.75rem;padding:.75rem .9rem;border-radius:.85rem;background:var(--rv-soft);border:1px solid var(--rv-line)">
                         <div style="min-width:0;flex:1">
                             <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ $member->user->display_name ?: '@'.$member->user->username }}</div>
                             <div style="font-size:.8rem;opacity:.65"><bdi>{{ '@'.$member->user->username }}</bdi> · {{ __('Added :date', ['date' => $member->created_at->translatedFormat('j M Y')]) }}</div>

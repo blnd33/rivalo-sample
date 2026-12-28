@@ -11,7 +11,7 @@
         MatchStatus::Cancelled => 'danger',
     };
     $th = 'text-align:start;padding:.35rem .5rem;font-weight:600;opacity:.7;white-space:nowrap';
-    $td = 'padding:.4rem .5rem;border-top:1px solid rgba(255,255,255,.08)';
+    $td = 'padding:.4rem .5rem;border-top:1px solid var(--rv-line)';
     $actions = fn (array $names) => collect($names)->map(fn ($n) => $this->getAction($n))->filter(fn ($a) => $a?->isVisible());
 @endphp
 
@@ -66,7 +66,7 @@
                 <x-slot name="description">{{ __('Check the photos, then use "Review submitted results".') }}</x-slot>
                 <ul style="display:grid;gap:.5rem">
                     @foreach ($this->pendingResults as $r)
-                        <li style="padding:.6rem .8rem;border-radius:.6rem;border:1px solid rgba(255,255,255,.12)">
+                        <li style="padding:.6rem .8rem;border-radius:.6rem;border:1px solid var(--rv-line-strong)">
                             <div style="font-weight:600">{{ $this->matchName($r->match) }} · {{ $r->scoreLine() }}</div>
                             <div style="font-size:.8rem;opacity:.7">{{ __('by :user', ['user' => '@'.($r->submittedBy?->username ?? '—')]) }} · {{ $r->created_at->diffForHumans() }}@if ($r->note) · {{ $r->note }}@endif</div>
                             @include('filament.pages.partials.evidence', ['photos' => $r->evidence])
@@ -145,9 +145,9 @@
                                 <tr>
                                     <td style="{{ $td }};font-family:ui-monospace,monospace;opacity:.6">{{ $m->id }}</td>
                                     <td style="{{ $td }};white-space:nowrap">{{ $m->group ? __('Group :name', ['name' => $m->group->name]).' · ' : '' }}{{ $m->displayLabel() }}</td>
-                                    <td style="{{ $td }};{{ $a && $a->tournament_entry_id && $a->tournament_entry_id === $m->winner_entry_id ? 'font-weight:700;color:#5B8FFF' : '' }}">{{ $a?->entry?->display_name ?? __('TBD') }}</td>
+                                    <td style="{{ $td }};{{ $a && $a->tournament_entry_id && $a->tournament_entry_id === $m->winner_entry_id ? 'font-weight:700;color:var(--rv-tint)' : '' }}">{{ $a?->entry?->display_name ?? __('TBD') }}</td>
                                     <td style="{{ $td }};font-weight:700;white-space:nowrap">{{ $m->approvedResult?->scoreLine() ?? '—' }}</td>
-                                    <td style="{{ $td }};{{ $b && $b->tournament_entry_id && $b->tournament_entry_id === $m->winner_entry_id ? 'font-weight:700;color:#5B8FFF' : '' }}">{{ $b?->entry?->display_name ?? ($m->status === MatchStatus::Bye ? __('Bye') : __('TBD')) }}</td>
+                                    <td style="{{ $td }};{{ $b && $b->tournament_entry_id && $b->tournament_entry_id === $m->winner_entry_id ? 'font-weight:700;color:var(--rv-tint)' : '' }}">{{ $b?->entry?->display_name ?? ($m->status === MatchStatus::Bye ? __('Bye') : __('TBD')) }}</td>
                                     <td style="{{ $td }}"><x-filament::badge :color="$statusColor($m->status)">{{ $m->status->label() }}</x-filament::badge></td>
                                     <td style="{{ $td }};white-space:nowrap">{{ $m->scheduled_at?->timezone($tournament->timezone)->format('d M H:i') ?? '—' }}{{ $m->location ? ' · '.$m->location : '' }}</td>
                                 </tr>

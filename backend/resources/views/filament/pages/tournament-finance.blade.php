@@ -18,9 +18,9 @@
         ContributionStatus::Pledged => 'warning',
         ContributionStatus::Cancelled => 'gray',
     };
-    $tile = 'padding:.85rem 1rem;border-radius:.75rem;border:1px solid rgba(255,255,255,.1)';
+    $tile = 'padding:.85rem 1rem;border-radius:.75rem;border:1px solid var(--rv-line-strong)';
     $th = 'text-align:start;padding:.35rem .5rem;font-weight:600;opacity:.7';
-    $td = 'padding:.45rem .5rem;border-top:1px solid rgba(255,255,255,.08)';
+    $td = 'padding:.45rem .5rem;border-top:1px solid var(--rv-line)';
 @endphp
 
 <x-filament-panels::page>
@@ -103,7 +103,7 @@
                     @php($bal = $s['balances'][$fund->value] ?? 0)
                     <div style="{{ $tile }};{{ $bal < 0 ? 'border-color:rgba(255,98,109,.6)' : '' }}">
                         <div style="font-size:.8rem;opacity:.7">{{ $fund->label() }}</div>
-                        <div style="font-size:1.15rem;font-weight:700;{{ $bal < 0 ? 'color:#FF626D' : '' }}">{{ $this->money($bal) }}</div>
+                        <div style="font-size:1.15rem;font-weight:700;{{ $bal < 0 ? 'color:var(--rv-danger)' : '' }}">{{ $this->money($bal) }}</div>
                     </div>
                 @endforeach
             </div>
@@ -215,7 +215,7 @@
                                     <td style="{{ $td }}">{{ $e->recorded_at->timezone($tournament->timezone)->format('d M H:i') }}</td>
                                     <td style="{{ $td }}">{{ $e->type->label() }}{{ $e->prize ? ' · #'.$e->prize->place : '' }}</td>
                                     <td style="{{ $td }}">{{ $e->fund->label() }}</td>
-                                    <td style="{{ $td }};font-weight:700;color:{{ $e->amount_minor >= 0 ? '#35D07F' : '#FF626D' }}">{{ $e->amount_minor >= 0 ? '+' : '' }}{{ $e->formattedAmount() }}</td>
+                                    <td style="{{ $td }};font-weight:700;color:{{ $e->amount_minor >= 0 ? 'var(--rv-success)' : 'var(--rv-danger)' }}">{{ $e->amount_minor >= 0 ? '+' : '' }}{{ $e->formattedAmount() }}</td>
                                     <td style="{{ $td }}">{{ $e->payee ?? '—' }}</td>
                                     <td style="{{ $td }}">{{ $e->note }}</td>
                                     <td style="{{ $td }}">{{ $e->recordedBy?->username ?? '—' }}</td>

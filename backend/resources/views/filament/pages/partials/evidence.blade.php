@@ -6,7 +6,7 @@
             @foreach ($photos as $photo)
                 @php $url = $photo->temporaryUrl(60); @endphp
                 <a href="{{ $url }}" target="_blank" rel="noopener" title="{{ __('Open photo') }}"
-                   style="display:block;width:96px;height:96px;border-radius:.5rem;overflow:hidden;border:1px solid rgba(255,255,255,.15)">
+                   style="display:block;width:96px;height:96px;border-radius:.5rem;overflow:hidden;border:1px solid var(--rv-line-strong)">
                     <img src="{{ $url }}" alt="{{ __('Result photo :n', ['n' => $loop->iteration]) }}" loading="lazy" style="width:100%;height:100%;object-fit:cover">
                 </a>
             @endforeach

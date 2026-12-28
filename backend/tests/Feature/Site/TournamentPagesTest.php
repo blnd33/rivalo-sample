@@ -161,7 +161,7 @@ class TournamentPagesTest extends TestCase
         $t = $this->tournament(['name' => 'Arabic Cup']);
 
         $this->get("/tournaments/{$t->slug}?lang=ar")->assertOk()
-            ->assertSee('<html lang="ar" dir="rtl">', false)
+            ->assertSee('<html lang="ar" dir="rtl" data-theme="dark">', false)
             ->assertSee(__('Schedule', [], 'ar'))
             ->assertSee('Arabic Cup');
     }

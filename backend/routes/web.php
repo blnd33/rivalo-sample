@@ -26,6 +26,7 @@ use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\StoreController;
 use App\Http\Controllers\Site\TeamController;
 use App\Http\Controllers\Site\TeamManageController;
+use App\Http\Controllers\Site\ThemeController;
 use App\Http\Controllers\Site\TournamentController;
 use App\Http\Controllers\Site\VenueController;
 use App\Http\Controllers\Site\VerificationController;
@@ -51,6 +52,7 @@ Route::middleware('site')->group(function () {
     Route::get('/', HomeController::class)->name('home');
     Route::get('/offline', [PageController::class, 'offline'])->name('offline');
     Route::post('/language', LanguageController::class)->middleware('throttle:30,1')->name('language');
+    Route::post('/theme', ThemeController::class)->middleware('throttle:30,1')->name('theme');
 
     // Tournaments: list, a tournament's page and its fixtures. Public; drafts answer 404.
     Route::get('/tournaments', [TournamentController::class, 'index'])->name('tournaments.index');

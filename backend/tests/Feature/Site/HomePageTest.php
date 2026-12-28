@@ -98,7 +98,7 @@ class HomePageTest extends TestCase
     {
         $this->get('/?lang=ar')
             ->assertOk()
-            ->assertSee('<html lang="ar" dir="rtl">', false)
+            ->assertSee('<html lang="ar" dir="rtl" data-theme="dark">', false)
             ->assertCookie('rivalo_locale', 'ar');
     }
 }
