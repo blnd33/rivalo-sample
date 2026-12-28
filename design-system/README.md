@@ -13,27 +13,30 @@
 When you change a token, update every mirror in the same change.
 
 ## Principles
-- **Dark first.** Black background, near-black cards, restrained 1px borders.
-- **Palette** ([source](https://colorhunt.co/palette/000000830000bc0202ff0000)): black `#000000`, maroon `#830000`, crimson `#BC0202`, red `#FF0000`.
-- **Red is scarce.** Red `#FF0000` marks the active tab, selection, links, focus and the V in the wordmark. Filled primary buttons are crimson `#BC0202` with white text, maroon `#830000` when pressed. One primary action per screen.
-- **Never white text on `#FF0000`** (4.0:1). Text on red is black.
-- **Never color alone.** Every status pill has text and an icon.
+- **Dark first.** Deep navy background, layered navy cards, restrained 1px borders.
+- **Palette: Arena Blue.** Navy `#060A16` (background), cards `#111A2E` and `#1D2842`, stadium-light blue `#3478FF`, deep blue `#2763E6` (filled buttons), `#1D4DB8` (pressed), link blue `#5B8FFF`, soft blue `#8DB7FF`.
+- **Blue is scarce.** Blue marks the active tab, selection, links, focus and the right half of the Split R. Filled primary buttons are `#2763E6` with white text, `#1D4DB8` when pressed. One primary action per screen.
+- **Never white text on `#3478FF`** (4.0:1). Text on bright blue is navy; small blue text uses `#5B8FFF`.
+- **Never color alone.** Every status pill has text and an icon. Info blue is close to the brand blue, so info always has an icon and words.
 - **Apple-quality UX on iPhone.** HIG type scale, large titles, frosted bars, swipe-back, haptics, 44pt targets.
-- **Honest data.** Sample data is labeled. Unbuilt features say "Coming in a future update". No fabricated stats, sponsors or adoption claims.
+- **Honest data.** Unbuilt features say "Coming in a future update". No fabricated stats, sponsors or adoption claims.
 - **Calm motion.** 180–260ms, exits faster than entrances, nothing when the OS asks for reduced motion.
 
-## Wordmark
-Temporary vector treatment: uppercase monoline geometric letters in off-white with a red **V** (same geometry as `website/index.html` symbol `#wordmark`). Replace it when final logo assets arrive. It's implemented in `RivaloWordmark` (Flutter) and `<x-wordmark>` (Blade).
+## Logo
+The **Split R**: one letter, two sides (there is a rival in every match). The left side is off-white `#F2F5FF`, the right side Arena Blue `#3478FF`, split by a slanted cut. Next to it, the name RIVALO in off-white monoline geometric letters. The R alone is the app icon and favicon (`brand/icon.svg`, `brand/icon-maskable.svg`). It's implemented in `<x-wordmark>` (Blade; `:mark="true"` for the R alone) and the `#wordmark` symbol in `website/index.html`.
+
+The Flutter app (`mobile/`) still uses the previous black and red tokens and wordmark; update `tokens.dart` when the app is next worked on.
 
 ## Contrast (computed)
 | Pair | Ratio |
 |---|---|
-| Text #F5F5F5 on background #000000 | ≈ 19:1 |
-| Secondary #B8B8B8 on surface #141414 | ≈ 9.3:1 |
-| Tertiary #8F8F8F on background / surface / raised | ≈ 6.5 / 5.7 / 5.1:1 |
-| White on crimson #BC0202 (primary button) | ≈ 6.7:1 |
-| White on maroon #830000 (pressed) | ≈ 10.7:1 |
-| Red #FF0000 on background #000000 | ≈ 5.3:1 |
-| Red #FF0000 on surface #141414 | ≈ 4.6:1 (small text OK; on raised #1F1F1F only 4.1:1, large text only) |
-| Black on red #FF0000 | ≈ 5.3:1 |
-| White on red #FF0000 | ≈ 4.0:1 (**not allowed** for text) |
+| Text #F2F5FF on background #060A16 | ≈ 18:1 |
+| Secondary #A9B4CC on card #111A2E | ≈ 8.3:1 |
+| Tertiary #8390AB on background / card / raised | ≈ 6.2 / 5.4 / 5.0:1 |
+| White on #2763E6 (primary button) | ≈ 5.2:1 |
+| White on #1D4DB8 (pressed) | ≈ 7.5:1 |
+| Link blue #5B8FFF on background / card / raised #1D2842 | ≈ 6.4 / 5.6 / 4.75:1 |
+| Accent #3478FF on background #060A16 | ≈ 5.0:1 (on cards 4.4:1: large text and icons only) |
+| Navy on accent #3478FF | ≈ 5.0:1 |
+| White on accent #3478FF | ≈ 4.0:1 (**not allowed** for text) |
+

@@ -6,7 +6,7 @@
     $cap = $t['capacity'];
     $filled = $cap['max_entrants'] > 0 ? min(100, (int) round($cap['reserved'] / $cap['max_entrants'] * 100)) : 0;
     $place = $t['venue_name'] ?: ($t['city'] ?: $t['online_region']);
-    $toneText = ['success' => 'text-[#30D158]', 'warning' => 'text-[#FFB340]', 'error' => 'text-[#FF6961]', 'accent' => 'text-[#FF6961]', 'info' => 'text-[#64B5FF]'][$status['tone']] ?? 'text-text-2';
+    $toneText = ['success' => 'text-[#30D158]', 'warning' => 'text-[#FFB340]', 'error' => 'text-[#FF6961]', 'accent' => 'text-[#8DB7FF]', 'info' => 'text-[#64B5FF]'][$status['tone']] ?? 'text-text-2';
 @endphp
 {{-- A tournament as a photo card: cover with frosted status, then name, when, where, price and places. --}}
 <a href="{{ route('tournaments.show', $t['slug']) }}" {{ $attributes->class(['card card-link group overflow-hidden rounded-[20px] border-0', 'w-[78%] sm:w-80' => ! $wide]) }}>

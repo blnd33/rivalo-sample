@@ -1,7 +1,7 @@
 @props(['card', 'label' => null])
 {{--
     "Share card" button: the browser draws a picture of a result or a final place in RIVALO's
-    black and red (resources/js/app.js, "Share cards") and offers the phone's share sheet or a
+    navy and blue (resources/js/app.js, "Share cards") and offers the phone's share sheet or a
     download. Only public facts already on the page go into the picture. Hidden without JavaScript.
     $card: kind (match|place), tournament, url, and for a match: a, b, score, winner (1|2|null),
     stage; for a place: place, name.

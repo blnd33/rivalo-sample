@@ -6,10 +6,10 @@
 @endphp
 <x-site.layout :title="__('Profile')" :noindex="true">
     <div class="page relative isolate py-8 md:py-14">
-        <div class="pointer-events-none absolute start-1/2 top-0 -z-10 h-80 w-screen -translate-x-1/2 bg-[radial-gradient(60%_100%_at_50%_0%,#3A0000_0%,transparent_100%)] rtl:translate-x-1/2" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute start-1/2 top-0 -z-10 h-80 w-screen -translate-x-1/2 bg-[radial-gradient(60%_100%_at_50%_0%,#112B63_0%,transparent_100%)] rtl:translate-x-1/2" aria-hidden="true"></div>
         <div class="mx-auto max-w-2xl space-y-7 fade-up">
             <section class="flex flex-col items-center text-center">
-                <span class="rounded-full shadow-[0_0_0_4px_#000,0_0_0_6px_rgb(255_69_58/0.55)]">
+                <span class="rounded-full shadow-[0_0_0_4px_#060A16,0_0_0_6px_rgb(52_120_255/0.6)]">
                     <x-site.avatar :user="$user" size="96" />
                 </span>
                 <h1 class="t-title2 mt-4 max-w-full truncate">{{ $user->display_name ?: '@'.$user->username }}</h1>

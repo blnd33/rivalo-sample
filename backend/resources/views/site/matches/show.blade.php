@@ -27,7 +27,7 @@
 <x-site.layout :title="$title.' · '.$t['name']" :description="$description" :image="$t['cover_url']" :image-alt="$t['name']"
     :noindex="$t['is_sample_data']">
     <div class="page relative isolate max-w-3xl py-4 sm:py-10">
-        <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[460px] bg-[radial-gradient(120%_90%_at_50%_0%,#5A0000_0%,#200000_45%,transparent_100%)]" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[460px] bg-[radial-gradient(120%_90%_at_50%_0%,#173C8C_0%,#0A1A3D_45%,transparent_100%)]" aria-hidden="true"></div>
         <a href="{{ route('tournaments.fixtures', $t['slug']) }}" class="-ms-2 inline-flex min-h-11 max-w-full items-center gap-0.5 rounded-full px-2 text-[17px] text-tint hover:opacity-80">
             <x-site.icon name="chevron-left" class="size-5 shrink-0 flip-rtl" stroke-width="2.2" /><span class="truncate">{{ $t['name'] }}</span>
         </a>
@@ -48,14 +48,14 @@
                 @foreach ([1, 2] as $slot)
                     @php $side = $m['slots'][$slot - 1]; $mine = $m['my_slot'] === $slot; @endphp
                     <div @class(['flex min-w-0 flex-col items-center gap-2.5 text-center', 'order-3' => $slot === 2])>
-                        <span @class(['rounded-full', 'shadow-[0_0_0_3px_#000,0_0_0_5px_rgb(255_69_58/0.6)]' => $mine])>
-                            <x-site.avatar :name="$side['name'] ?? '?'" size="76" :class="$mine ? '!bg-[linear-gradient(145deg,#FF453A,#8E0000)] !text-white' : ''" />
+                        <span @class(['rounded-full', 'shadow-[0_0_0_3px_#060A16,0_0_0_5px_rgb(52_120_255/0.65)]' => $mine])>
+                            <x-site.avatar :name="$side['name'] ?? '?'" size="76" :class="$mine ? '!bg-[linear-gradient(145deg,#3478FF,#1D4DB8)] !text-white' : ''" />
                         </span>
                         <p @class(['t-subhead break-words font-semibold', 'text-text-3 italic' => ! $side['name'], 'text-text-2' => $r && ! $side['is_winner'] && ! ($r['is_draw'] ?? false)])>
                             {{ $names[$slot - 1] }}
                         </p>
                         @if ($side['is_winner'])<p class="t-footnote -mt-1.5 inline-flex items-center gap-1 font-semibold text-success"><x-site.icon name="check" class="size-4" />{{ __('Winner') }}</p>@endif
-                        @if ($mine)<p class="t-footnote -mt-1.5 font-semibold text-[#FF6961]">{{ __('You') }}</p>@endif
+                        @if ($mine)<p class="t-footnote -mt-1.5 font-semibold text-[#8DB7FF]">{{ __('You') }}</p>@endif
                     </div>
                     @if ($slot === 1)
                         <div class="order-2 flex min-h-[76px] flex-col items-center justify-center">

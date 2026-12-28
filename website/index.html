@@ -11,12 +11,12 @@
        ========================================================= -->
   <title>RIVALO — Coming Soon · Play. Win. Rise.</title>
   <meta name="description" content="RIVALO is an upcoming multi-sport tournament and player-ranking app for football, padel, cue sports, and e-sports. Planned for Android and iPhone. Coming soon.">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#060A16">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
   <meta property="og:title" content="RIVALO — Coming Soon">
   <meta property="og:description" content="Your game. Your rival. A multi-sport tournament and ranking app — coming soon to Android and iPhone.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Cpath d='M17 8 L32 52 L47 8' fill='none' stroke='%23FF0000' stroke-width='10' stroke-linejoin='miter'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CclipPath id='a'%3E%3Cpolygon points='0,0 42,0 22,64 0,64'/%3E%3C/clipPath%3E%3CclipPath id='b'%3E%3Cpolygon points='42,0 64,0 64,64 22,64'/%3E%3C/clipPath%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23060A16'/%3E%3Cg transform='translate(3.2 3.2) scale(0.9)' fill='none' stroke-width='10' stroke-linejoin='round'%3E%3Cpath clip-path='url(%23a)' d='M17 56 V10 H35 A12 12 0 0 1 35 34 H17 M31 34 L48 56' stroke='%23F2F5FF'/%3E%3Cpath clip-path='url(%23b)' d='M17 56 V10 H35 A12 12 0 0 1 35 34 H17 M31 34 L48 56' stroke='%233478FF'/%3E%3C/g%3E%3C/svg%3E">
 
   <link rel="stylesheet" href="style.css">
 
@@ -31,16 +31,27 @@
        All graphics are original and stored locally.
        ========================================================= -->
   <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-    <!-- RIVALO wordmark: monoline geometric letters, the V in brand red -->
-    <symbol id="wordmark" viewBox="0 0 232 44">
-      <g fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt">
-        <path d="M4 48 V4 H18 A10 10 0 0 1 18 24 H4 M17 24 L32 48"/>
-        <path d="M46 -4 V48"/>
-        <path d="M110 48 L126 0 L142 48 M115 31 H137"/>
-        <path d="M157 -4 V40 H178"/>
-        <circle cx="208" cy="22" r="18"/>
+    <!-- RIVALO logo: the Split R (off-white and Arena Blue) and the name in monoline geometric letters -->
+    <symbol id="wordmark" viewBox="0 0 228 44">
+      <defs>
+        <clipPath id="wm-a"><polygon points="0,0 42,0 22,64 0,64"/></clipPath>
+        <clipPath id="wm-b"><polygon points="42,0 64,0 64,64 22,64"/></clipPath>
+        <clipPath id="wm-w"><rect x="0" y="0" width="232" height="44"/></clipPath>
+      </defs>
+      <g transform="scale(0.6875)" fill="none" stroke-width="10" stroke-linejoin="round">
+        <path clip-path="url(#wm-a)" d="M17 56 V10 H35 A12 12 0 0 1 35 34 H17 M31 34 L48 56" stroke="currentColor"/>
+        <path clip-path="url(#wm-b)" d="M17 56 V10 H35 A12 12 0 0 1 35 34 H17 M31 34 L48 56" style="stroke: var(--wordmark-accent, #3478FF)"/>
       </g>
-      <path d="M62 -4 L78 44 L94 -4" fill="none" stroke-width="8" stroke-linejoin="miter" style="stroke: var(--wordmark-accent, #FF0000)"/>
+      <g transform="translate(58 6) scale(0.73)">
+        <g clip-path="url(#wm-w)" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt">
+          <path d="M4 48 V4 H18 A10 10 0 0 1 18 24 H4 M17 24 L32 48"/>
+          <path d="M46 -4 V48"/>
+          <path d="M62 -4 L78 44 L94 -4"/>
+          <path d="M110 48 L126 0 L142 48 M115 31 H137"/>
+          <path d="M157 -4 V40 H178"/>
+          <circle cx="208" cy="22" r="18"/>
+        </g>
+      </g>
     </symbol>
 
     <!-- Sport icons (24px grid, 1.75 stroke) -->

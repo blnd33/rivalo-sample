@@ -10,22 +10,22 @@
 @endphp
 <!DOCTYPE html>
 {{-- Venue TV screen: full screen, no menus, sized to the screen (vw units), refreshes itself. --}}
-<html lang="{{ $locale === 'kmr' ? 'ku' : $locale }}" dir="{{ Locales::isRtl($locale) ? 'rtl' : 'ltr' }}" class="bg-black">
+<html lang="{{ $locale === 'kmr' ? 'ku' : $locale }}" dir="{{ Locales::isRtl($locale) ? 'rtl' : 'ltr' }}" class="bg-[#060A16]">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#060A16">
     {{-- Fallback for TV browsers without JavaScript: reload every two minutes. --}}
     <noscript><meta http-equiv="refresh" content="120"></noscript>
     <title>{{ __('Venue screen') }} · {{ $t['name'] }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-dvh overflow-hidden bg-black font-sans text-white" data-tv>
-<div class="pointer-events-none fixed inset-0 bg-[radial-gradient(90%_60%_at_50%_-10%,#5A0000_0%,#1A0000_45%,transparent_80%)]" aria-hidden="true"></div>
+<body class="min-h-dvh overflow-hidden bg-[#060A16] font-sans text-white" data-tv>
+<div class="pointer-events-none fixed inset-0 bg-[radial-gradient(90%_60%_at_50%_-10%,#173C8C_0%,#08142F_45%,transparent_80%)]" aria-hidden="true"></div>
 <main class="relative flex h-dvh flex-col gap-[1.6vw] px-[2.6vw] py-[2vw]">
     <header class="flex items-center gap-[2vw]">
-        <p class="text-[2.2vw] font-extrabold tracking-tight text-[#FF453A]">RIVALO</p>
+        <p class="text-[2.2vw] font-extrabold tracking-tight text-[#5B8FFF]">RIVALO</p>
         <div class="min-w-0 flex-1">
             <h1 class="truncate text-[2.4vw] font-bold leading-tight">{{ $t['name'] }}</h1>
             <p class="truncate text-[1.15vw] text-white/60">{{ collect([$t['sport']['name'] ?? null, $t['venue_name'] ?? null])->filter()->join(' · ') }}</p>
@@ -42,7 +42,7 @@
             $update = collect($t['updates'] ?? [])->first(fn ($u) => \Illuminate\Support\Carbon::parse($u['sent_at'])->gt(now()->subHours(3)));
         @endphp
         @if ($update)
-            <section class="flex items-center gap-[1.4vw] rounded-[1.4vw] bg-[#FF453A] px-[1.6vw] py-[1vw] text-white shadow-[0_0_3vw_rgba(255,69,58,.35)]" aria-label="{{ __('Updates from the venue') }}" role="status">
+            <section class="flex items-center gap-[1.4vw] rounded-[1.4vw] bg-[#2763E6] px-[1.6vw] py-[1vw] text-white shadow-[0_0_3vw_rgba(52,120,255,.35)]" aria-label="{{ __('Updates from the venue') }}" role="status">
                 <span class="shrink-0 rounded-full bg-black/25 px-[1vw] py-[0.3vw] text-[1vw] font-bold uppercase tracking-wider">{{ __('Update') }} · <span dir="ltr">{{ $time($update['sent_at']) }}</span></span>
                 <p class="min-w-0 flex-1 text-[1.7vw] font-bold leading-tight">{{ $update['body'] }}</p>
             </section>
@@ -51,10 +51,10 @@
 
     <div class="grid min-h-0 flex-1 grid-cols-[1.05fr_1fr_1fr] gap-[1.6vw]" data-live-region="tv">
         {{-- Next matches --}}
-        <section class="flex min-h-0 flex-col rounded-[1.6vw] bg-[#1C1C1E]/90 p-[1.4vw]" aria-labelledby="tv-next">
+        <section class="flex min-h-0 flex-col rounded-[1.6vw] bg-[#111A2E]/90 p-[1.4vw]" aria-labelledby="tv-next">
             <h2 id="tv-next" class="mb-[1vw] text-[1.3vw] font-semibold uppercase tracking-wider text-white/55">{{ __('Next matches') }}</h2>
             @forelse ($next as $m)
-                <article class="mb-[0.8vw] flex items-center gap-[1vw] rounded-[1vw] bg-white/[0.06] px-[1vw] py-[0.8vw] {{ $m['status'] === 'ready' ? 'ring-2 ring-[#FF453A]/60' : '' }}">
+                <article class="mb-[0.8vw] flex items-center gap-[1vw] rounded-[1vw] bg-white/[0.06] px-[1vw] py-[0.8vw] {{ $m['status'] === 'ready' ? 'ring-2 ring-[#3478FF]/60' : '' }}">
                     <div class="w-[5.6vw] shrink-0 text-center">
                         <p class="text-[1.5vw] font-bold tabular-nums leading-tight" dir="ltr">{{ $time($m['scheduled_at']) ?? '—' }}</p>
                         <p class="truncate text-[0.95vw] text-white/55">{{ $m['location'] ?: ($m['label'] ?? __('Round :round', ['round' => $m['round']])) }}</p>
@@ -64,7 +64,7 @@
                         <p class="truncate text-white/70">{{ $name($m, 1) }}</p>
                     </div>
                     @if ($m['status'] === 'ready')
-                        <span class="shrink-0 rounded-full bg-[#FF453A] px-[0.8vw] py-[0.25vw] text-[0.9vw] font-bold uppercase">{{ __('Ready') }}</span>
+                        <span class="shrink-0 rounded-full bg-[#2763E6] px-[0.8vw] py-[0.25vw] text-[0.9vw] font-bold uppercase">{{ __('Ready') }}</span>
                     @endif
                 </article>
             @empty
@@ -73,7 +73,7 @@
         </section>
 
         {{-- Latest results --}}
-        <section class="flex min-h-0 flex-col rounded-[1.6vw] bg-[#1C1C1E]/90 p-[1.4vw]" aria-labelledby="tv-results">
+        <section class="flex min-h-0 flex-col rounded-[1.6vw] bg-[#111A2E]/90 p-[1.4vw]" aria-labelledby="tv-results">
             <h2 id="tv-results" class="mb-[1vw] text-[1.3vw] font-semibold uppercase tracking-wider text-white/55">{{ __('Latest results') }}</h2>
             @forelse ($results as $m)
                 <article class="mb-[0.8vw] rounded-[1vw] bg-white/[0.06] px-[1vw] py-[0.8vw]">
@@ -92,7 +92,7 @@
         </section>
 
         {{-- Table, bracket round, or final standings --}}
-        <section class="flex min-h-0 flex-col rounded-[1.6vw] bg-[#1C1C1E]/90 p-[1.4vw]" aria-labelledby="tv-table">
+        <section class="flex min-h-0 flex-col rounded-[1.6vw] bg-[#111A2E]/90 p-[1.4vw]" aria-labelledby="tv-table">
             @if (count($placements))
                 <h2 id="tv-table" class="mb-[1vw] text-[1.3vw] font-semibold uppercase tracking-wider text-white/55">{{ __('Final standings') }}</h2>
                 @foreach ($placements as $p)

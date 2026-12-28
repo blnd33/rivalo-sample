@@ -46,7 +46,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#060A16">
     <title>{{ $fullTitle }}</title>
     <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($description), 200) }}">
     @if ($noindex)
@@ -119,7 +119,7 @@
                    @if (request()->routeIs('inbox')) aria-current="page" @endif>
                     <x-site.icon name="bell" class="size-5" />
                     @if ($unread)
-                        <span class="badge absolute -end-0.5 -top-0.5 ring-2 ring-black" aria-hidden="true">{{ $unread > 99 ? '99+' : $unread }}</span>
+                        <span class="badge absolute -end-0.5 -top-0.5 ring-2 ring-[#060A16]" aria-hidden="true">{{ $unread > 99 ? '99+' : $unread }}</span>
                     @endif
                 </a>
             @endif
@@ -129,7 +129,7 @@
                    @if (request()->routeIs('bag')) aria-current="page" @endif>
                     <x-site.icon name="bag" class="size-5" />
                     @if ($bagCount)
-                        <span class="badge absolute -end-0.5 -top-0.5 ring-2 ring-black" aria-hidden="true">{{ $bagCount > 99 ? '99+' : $bagCount }}</span>
+                        <span class="badge absolute -end-0.5 -top-0.5 ring-2 ring-[#060A16]" aria-hidden="true">{{ $bagCount > 99 ? '99+' : $bagCount }}</span>
                     @endif
                 </a>
             @endif
@@ -174,7 +174,7 @@
     {{ $slot }}
 </main>
 
-<footer class="hidden hairline-t bg-[#0A0A0A] md:block">
+<footer class="hidden hairline-t bg-[#050812] md:block">
     <div class="page flex flex-wrap items-center gap-x-6 gap-y-3 py-8 text-[15px] text-text-2">
         <x-wordmark :height="16" aria-hidden="true" />
         <span>{{ __('Play. Win. Rise.') }}</span>

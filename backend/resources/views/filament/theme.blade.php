@@ -1,36 +1,36 @@
 {{--
-    RIVALO staff panels (admin and Seller Hub): Apple-style dark look, black and red, matching the
+    RIVALO staff panels (admin and Seller Hub): Apple-style dark look, navy and Arena Blue, matching the
     player website. No Node build: these rules load after Filament's own stylesheet.
-    Brand values mirror design-system/tokens.json (red #FF0000 accent, crimson #BC0202 buttons);
+    Brand values mirror design-system/tokens.json (Arena Blue: #3478FF accent, #2763E6 buttons, navy surfaces);
     the layered greys and tint are panel-only, like the website's site-only tokens.
 --}}
 <style>
     :root {
         --font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Noto Sans Arabic", sans-serif;
-        --rv-card: #1C1C1E;
-        --rv-raised: #2C2C2E;
-        --rv-fill: rgb(118 118 128 / .24);
-        --rv-fill-strong: rgb(118 118 128 / .36);
-        --rv-sep: rgb(84 84 88 / .6);
-        --rv-text-2: rgb(235 235 245 / .6);
-        --rv-text-3: rgb(235 235 245 / .45);
-        --rv-tint: #FF453A;
-        --rv-tint-soft: #FF6961;
+        --rv-card: #111A2E;
+        --rv-raised: #1D2842;
+        --rv-fill: rgb(120 136 180 / .22);
+        --rv-fill-strong: rgb(120 136 180 / .34);
+        --rv-sep: rgb(70 88 128 / .55);
+        --rv-text-2: rgb(232 238 255 / .62);
+        --rv-text-3: rgb(232 238 255 / .48);
+        --rv-tint: #5B8FFF;
+        --rv-tint-soft: #8DB7FF;
         /* Layered greys for Filament's dark mode (950 page, 900 cards, 800 raised). */
-        --gray-950: #000000;
-        --gray-900: #1C1C1E;
-        --gray-800: #2C2C2E;
-        --gray-700: #3A3A3C;
-        --gray-600: #48484A;
-        --gray-500: #8E8E93;
-        --gray-400: #AEAEB2;
+        --gray-950: #060A16;
+        --gray-900: #111A2E;
+        --gray-800: #1D2842;
+        --gray-700: #2A3656;
+        --gray-600: #3A4768;
+        --gray-500: #8390AB;
+        --gray-400: #A9B4CC;
     }
-    .dark body, .dark .fi-body, .dark .fi-layout { background-color: #000; }
+    .dark body, .dark .fi-body, .dark .fi-layout { background-color: #060A16; }
     .dark .fi-body { -webkit-font-smoothing: antialiased; }
 
     /* Top bar: frosted glass with a hairline. */
     .dark .fi-topbar {
-        background-color: rgb(14 14 16 / .72) !important;
+        background-color: rgb(8 13 28 / .74) !important;
         -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
         box-shadow: inset 0 -.5px 0 rgb(255 255 255 / .1) !important;
     }
@@ -38,13 +38,13 @@
 
     /* Sidebar: soft red pill for the current page, quiet group labels. */
     @media (min-width: 64rem) {
-        .dark .fi-sidebar { background-color: #0E0E10; box-shadow: inset -.5px 0 0 rgb(255 255 255 / .08); }
+        .dark .fi-sidebar { background-color: #09101F; box-shadow: inset -.5px 0 0 rgb(255 255 255 / .08); }
         [dir=rtl].dark .fi-sidebar, .dark [dir=rtl] .fi-sidebar { box-shadow: inset .5px 0 0 rgb(255 255 255 / .08); }
     }
-    .dark .fi-sidebar:not(.fi-sidebar-open) { background-color: #0E0E10; }
+    .dark .fi-sidebar:not(.fi-sidebar-open) { background-color: #09101F; }
     .fi-sidebar-item-btn { border-radius: 10px !important; min-height: 36px; }
     .dark .fi-sidebar-item-btn:hover { background-color: rgb(255 255 255 / .06) !important; }
-    .dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background-color: rgb(255 69 58 / .16) !important; }
+    .dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background-color: rgb(52 120 255 / .18) !important; }
     .fi-sidebar-item.fi-active .fi-sidebar-item-label,
     .fi-sidebar-item.fi-active .fi-icon { color: var(--rv-tint-soft) !important; font-weight: 600; }
     .dark .fi-sidebar-item-label { color: rgb(255 255 255 / .86); }
@@ -56,7 +56,7 @@
         background-color: var(--rv-raised) !important; border-radius: 11px !important;
         box-shadow: none !important; --tw-ring-color: transparent !important;
     }
-    .dark .fi-input-wrp:focus-within { box-shadow: 0 0 0 2px rgb(255 69 58 / .6) !important; }
+    .dark .fi-input-wrp:focus-within { box-shadow: 0 0 0 2px rgb(91 143 255 / .6) !important; }
     .dark .fi-input-wrp.fi-invalid, .dark .fi-fo-field:has(.fi-fo-field-wrp-error-message) .fi-input-wrp { box-shadow: 0 0 0 1.5px #FF626D !important; }
     .dark .fi-topbar .fi-input-wrp, .dark .fi-global-search .fi-input-wrp { background-color: var(--rv-fill) !important; border-radius: 10px !important; }
     .dark .fi-fo-field-label-content { color: rgb(235 235 245 / .75); font-weight: 500; }
@@ -75,7 +75,7 @@
     .dark .fi-section:not(.fi-section-not-contained) > .fi-section-content-ctn { border-color: var(--rv-sep) !important; }
     .dark .fi-section .fi-section .fi-section:not(.fi-section-not-contained),
     .dark .fi-section .fi-section:not(.fi-section-not-contained) { background-color: var(--rv-raised) !important; }
-    .dark .fi-section .fi-section .fi-input-wrp { background-color: #3A3A3C !important; }
+    .dark .fi-section .fi-section .fi-input-wrp { background-color: #2A3656 !important; }
     .dark .fi-modal-window { background-color: var(--rv-card) !important; border-radius: 22px !important; box-shadow: 0 30px 80px rgb(0 0 0 / .6), 0 0 0 .5px rgb(255 255 255 / .1) !important; }
     .dark .fi-modal-window .fi-input-wrp { background-color: var(--rv-raised) !important; }
     .dark .fi-wi-stats-overview-stat-label { color: var(--rv-text-2); }
@@ -97,10 +97,10 @@
     /* Buttons: pill shapes. Primary is the red gradient with a soft glow; grey is a fill. */
     .fi-btn { border-radius: 999px !important; font-weight: 600 !important; padding-inline: 1rem; min-height: 36px; }
     .fi-btn.fi-color-primary:not(.fi-outlined) {
-        background: linear-gradient(180deg, #E0161E, #BC0202) !important; color: #FFFFFF !important;
-        box-shadow: 0 6px 18px rgb(188 2 2 / .35), inset 0 1px 0 rgb(255 255 255 / .18) !important;
+        background: linear-gradient(180deg, #2E6CF0, #2560DD) !important; color: #FFFFFF !important;
+        box-shadow: 0 6px 18px rgb(39 99 230 / .35), inset 0 1px 0 rgb(255 255 255 / .18) !important;
     }
-    .fi-btn.fi-color-primary:not(.fi-outlined):hover { background: linear-gradient(180deg, #C80F16, #9E0202) !important; }
+    .fi-btn.fi-color-primary:not(.fi-outlined):hover { background: linear-gradient(180deg, #245CD8, #1D4DB8) !important; }
     .fi-btn.fi-color-primary:not(.fi-outlined) .fi-icon { color: #FFFFFF !important; }
     .dark .fi-btn:not(.fi-color):not(.fi-outlined),
     .dark .fi-btn.fi-color-gray:not(.fi-outlined) { background-color: var(--rv-fill) !important; color: #fff !important; box-shadow: none !important; }
@@ -130,13 +130,13 @@
     /* Tabs: a segmented control. */
     .dark .fi-tabs:not(.fi-contained) { background-color: var(--rv-fill); border-radius: 10px; padding: 2px; gap: 2px; box-shadow: none !important; width: fit-content; }
     .dark .fi-tabs-item { border-radius: 8px !important; }
-    .dark .fi-tabs-item.fi-active { background-color: #636366 !important; box-shadow: 0 3px 8px rgb(0 0 0 / .3); }
+    .dark .fi-tabs-item.fi-active { background-color: #3A4768 !important; box-shadow: 0 3px 8px rgb(0 0 0 / .3); }
     .dark .fi-tabs-item.fi-active .fi-tabs-item-label, .dark .fi-tabs-item.fi-active .fi-icon { color: #fff !important; }
     .dark .fi-tabs-item-label { color: #fff; }
 
     /* Menus: frosted. */
     .dark .fi-dropdown-panel {
-        background-color: rgb(36 36 38 / .94) !important; border-radius: 14px !important;
+        background-color: rgb(22 32 56 / .95) !important; border-radius: 14px !important;
         -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
         box-shadow: 0 20px 50px rgb(0 0 0 / .55), 0 0 0 .5px rgb(255 255 255 / .12) !important;
     }
@@ -147,14 +147,14 @@
 
     /* Sign-in page: frosted card over a red stage-light backdrop. */
     .dark .fi-simple-layout {
-        background-color: #0C0000;
+        background-color: #040814;
         background-image:
-            radial-gradient(45% 70% at 20% -5%, rgb(255 40 40 / .55), transparent 62%),
-            radial-gradient(40% 60% at 85% 0%, rgb(188 2 2 / .5), transparent 60%),
-            radial-gradient(80% 50% at 50% 115%, rgb(120 0 0 / .45), transparent 70%);
+            radial-gradient(45% 70% at 20% -5%, rgb(52 120 255 / .5), transparent 62%),
+            radial-gradient(40% 60% at 85% 0%, rgb(39 99 230 / .45), transparent 60%),
+            radial-gradient(80% 50% at 50% 115%, rgb(20 50 130 / .45), transparent 70%);
     }
     .dark .fi-simple-main {
-        background-color: rgb(28 28 30 / .72) !important; border-radius: 28px !important;
+        background-color: rgb(17 26 46 / .74) !important; border-radius: 28px !important;
         -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
         box-shadow: 0 30px 80px rgb(0 0 0 / .6), 0 0 0 .5px rgb(255 255 255 / .14) !important;
     }
@@ -168,7 +168,7 @@
     /* "Needs your attention" tiles (resources/views/filament/widgets/needs-attention.blade.php). */
     .rv-tiles { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); list-style: none; margin: 0; padding: 0; }
     .rv-tile { display: flex; gap: .85rem; align-items: center; padding: .9rem 1rem; border-radius: 16px; background: var(--rv-raised); text-decoration: none; color: inherit; height: 100%; box-sizing: border-box; transition: background-color .15s; }
-    a.rv-tile:hover { background: #3A3A3C; }
+    a.rv-tile:hover { background: #2A3656; }
     .rv-tile-icon { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
     .rv-tile-icon svg { width: 1.3rem; height: 1.3rem; }
     .rv-tile-text { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 2px; }

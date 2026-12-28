@@ -27,7 +27,7 @@
                 <x-site.sport-art :icon="$a['sport']['icon'] ?? null" :seed="$a['id']" />
             @endif
         </div>
-        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#060A16] via-[#060A16]/40 to-transparent"></div>
         <div class="absolute inset-x-0 bottom-0 p-5 md:p-8">
             <div class="flex flex-wrap items-center gap-2">
                 <span class="pill pill-accent bg-black/60">{{ $a['category_label'] }}</span>

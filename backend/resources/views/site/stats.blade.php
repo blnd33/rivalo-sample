@@ -8,7 +8,7 @@
     :description="__('Win rate, winning streaks, best finish and biggest win for :name, from referee-approved results.', ['name' => $name])"
     :image="$p['avatar_url']" :image-alt="$name">
     <div class="page relative isolate max-w-3xl py-6 sm:py-10">
-        <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[380px] bg-[radial-gradient(120%_90%_at_50%_0%,#5A0000_0%,#200000_45%,transparent_100%)]" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[380px] bg-[radial-gradient(120%_90%_at_50%_0%,#173C8C_0%,#0A1A3D_45%,transparent_100%)]" aria-hidden="true"></div>
 
         <a href="{{ route('profile.show', $p['username']) }}" class="flex items-center gap-3 hover:opacity-90">
             <x-site.avatar :url="$p['avatar_url']" :name="$p['username']" size="56" />

@@ -224,23 +224,23 @@ function drawCard(card) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
 
-    // Background: black with a deep red glow from the top.
-    ctx.fillStyle = '#000';
+    // Background: navy with a blue glow from the top.
+    ctx.fillStyle = '#060A16';
     ctx.fillRect(0, 0, W, H);
     let g = ctx.createRadialGradient(W / 2, -120, 40, W / 2, -120, 1100);
-    g.addColorStop(0, '#7A0000');
-    g.addColorStop(0.45, '#2A0000');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
+    g.addColorStop(0, '#1D4DB8');
+    g.addColorStop(0.45, '#0A1A3D');
+    g.addColorStop(1, 'rgba(6,10,22,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
     g = ctx.createRadialGradient(W, H + 200, 20, W, H + 200, 800);
-    g.addColorStop(0, 'rgba(255,69,58,0.22)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
+    g.addColorStop(0, 'rgba(52,120,255,0.22)');
+    g.addColorStop(1, 'rgba(6,10,22,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
     // Wordmark.
-    ctx.fillStyle = '#FF453A';
+    ctx.fillStyle = '#5B8FFF';
     ctx.font = `800 54px ${CARD_FONT}`;
     ctx.fillText('RIVALO', W / 2, 130);
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
@@ -250,7 +250,7 @@ function drawCard(card) {
     const panel = { x: 70, y: 280, w: W - 140, h: 820, r: 56 };
     ctx.beginPath();
     ctx.roundRect(panel.x, panel.y, panel.w, panel.h, panel.r);
-    ctx.fillStyle = 'rgba(28,28,30,0.92)';
+    ctx.fillStyle = 'rgba(17,26,46,0.92)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.08)';
     ctx.lineWidth = 2;
@@ -258,7 +258,7 @@ function drawCard(card) {
 
     const t = card.texts || {};
     if (card.kind === 'place') {
-        const medal = { 1: '#FFD60A', 2: '#D1D1D6', 3: '#FF9F0A' }[card.place] || '#FF453A';
+        const medal = { 1: '#FFD60A', 2: '#D1D1D6', 3: '#FF9F0A' }[card.place] || '#5B8FFF';
         ctx.beginPath();
         ctx.arc(W / 2, 520, 150, 0, Math.PI * 2);
         ctx.fillStyle = `${medal}26`;
@@ -287,13 +287,13 @@ function drawCard(card) {
             if (won) {
                 ctx.beginPath();
                 ctx.roundRect(panel.x + 40, y - 105, panel.w - 80, 160, 36);
-                ctx.fillStyle = 'rgba(255,69,58,0.16)';
+                ctx.fillStyle = 'rgba(52,120,255,0.18)';
                 ctx.fill();
             }
             ctx.fillStyle = won ? '#fff' : 'rgba(255,255,255,0.72)';
             ctx.fillText(fitText(ctx, name || '', panel.w - 160, 64, won ? 800 : 600), W / 2, y);
             if (won) {
-                ctx.fillStyle = '#FF6961';
+                ctx.fillStyle = '#8DB7FF';
                 ctx.font = `700 30px ${CARD_FONT}`;
                 ctx.fillText((t.winner || '').toUpperCase(), W / 2, y + 42);
             }

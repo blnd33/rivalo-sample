@@ -7,7 +7,7 @@
 @endphp
 {{-- A product in a grid: photo, name, who sells it, price. The whole card is one link. --}}
 <a href="{{ route('store.product', $p['slug']) }}" {{ $attributes->class('card card-link group flex flex-col overflow-hidden rounded-[18px] border-0') }}>
-    <div class="relative aspect-square overflow-hidden bg-[radial-gradient(90%_90%_at_50%_30%,#2C2C2E,#141414)]">
+    <div class="relative aspect-square overflow-hidden bg-[radial-gradient(90%_90%_at_50%_30%,#1D2842,#0D1424)]">
         @if ($image)
             <img src="{{ $image['url'] }}" alt="{{ $image['alt'] ?? '' }}" loading="lazy" decoding="async" class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
         @else

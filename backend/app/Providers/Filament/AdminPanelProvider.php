@@ -106,7 +106,7 @@ class AdminPanelProvider extends PanelProvider
     }
 
     /**
-     * RIVALO look shared by the admin panel and the Seller Hub: black and red, dark mode and the
+     * RIVALO look shared by the admin panel and the Seller Hub: navy and Arena Blue, dark mode and the
      * system font. The Seller Hub adds the language switch (languageSwitch()).
      */
     public static function brand(Panel $panel): Panel
@@ -118,7 +118,7 @@ class AdminPanelProvider extends PanelProvider
             ->defaultThemeMode(ThemeMode::Dark)
             ->font('RIVALO System', provider: LocalFontProvider::class)
             ->colors([
-                'primary' => self::redPalette(),
+                'primary' => self::brandPalette(),
                 'gray' => self::neutralGrayPalette(),
                 'success' => Color::hex('#35D07F'),
                 'warning' => Color::hex('#FFBF47'),
@@ -146,33 +146,31 @@ class AdminPanelProvider extends PanelProvider
 
     /**
      * Filament renders dark mode from the gray palette: 950 = page background, 900 = cards.
-     * Mapped onto the RIVALO neutral tokens (design-system/tokens.json): black background,
-     * near-black surfaces.
+     * Mapped onto the RIVALO navy tokens (design-system/tokens.json, Arena Blue).
      *
      * @return array<int, string>
      */
     private static function neutralGrayPalette(): array
     {
         $hex = [
-            50 => '#F5F5F5', 100 => '#E8E8E8', 200 => '#CFCFCF', 300 => '#B8B8B8', 400 => '#8F8F8F',
-            500 => '#666666', 600 => '#404040', 700 => '#2B2B2B', 800 => '#1F1F1F', 900 => '#141414', 950 => '#000000',
+            50 => '#F2F5FF', 100 => '#E1E7F5', 200 => '#C5CEE3', 300 => '#A9B4CC', 400 => '#8390AB',
+            500 => '#5F6D8C', 600 => '#3A4768', 700 => '#2A3656', 800 => '#1D2842', 900 => '#111A2E', 950 => '#060A16',
         ];
 
         return array_map(fn (string $c) => Color::convertToOklch($c), $hex);
     }
 
     /**
-     * Brand red from the RIVALO palette: 500 = red #FF0000 (accent), 600 = crimson #BC0202
-     * (filled buttons, white text), 700 = maroon #830000 (pressed). Lighter shades are only
-     * used by Filament for tints in light mode.
+     * Brand blue (Arena Blue): 500 = #3478FF (accent, links), 600 = #2763E6 (filled buttons,
+     * white text), 700 = #1D4DB8 (pressed). Lighter shades are only used for light-mode tints.
      *
      * @return array<int, string>
      */
-    private static function redPalette(): array
+    private static function brandPalette(): array
     {
         $hex = [
-            50 => '#FFF0F0', 100 => '#FFDCDC', 200 => '#FFB3B3', 300 => '#FF7A7A', 400 => '#FF3B3B',
-            500 => '#FF0000', 600 => '#BC0202', 700 => '#830000', 800 => '#5C0000', 900 => '#3D0000', 950 => '#240000',
+            50 => '#EEF4FF', 100 => '#DCE8FF', 200 => '#B9D1FF', 300 => '#8DB7FF', 400 => '#5B8FFF',
+            500 => '#3478FF', 600 => '#2763E6', 700 => '#1D4DB8', 800 => '#173C8C', 900 => '#112B63', 950 => '#0A1A3D',
         ];
 
         return array_map(fn (string $c) => Color::convertToOklch($c), $hex);

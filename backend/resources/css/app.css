@@ -1,7 +1,7 @@
 /*
  * RIVALO player website. Tailwind 4, styled from design-system/tokens.json (the source of truth).
  * The @theme block below mirrors those tokens: change both in the same commit
- * (tests/Unit/DesignTokensTest.php checks the colors match).
+ * so the website, admin panel and Seller Hub stay the same colors.
  */
 @import 'tailwindcss';
 
@@ -14,29 +14,29 @@
 
 @theme {
     /* Color: brand (tokens.json color.brand) */
-    --color-bg: #000000;
-    --color-bg-deep: #000000;
-    --color-surface: #141414;
-    --color-surface-raised: #1F1F1F;
-    --color-surface-sunken: #0A0A0A;
-    --color-accent: #FF0000;
-    --color-on-accent: #000000;
-    --color-primary: #BC0202;
-    --color-primary-pressed: #830000;
+    --color-bg: #060A16;
+    --color-bg-deep: #03060E;
+    --color-surface: #0D1424;
+    --color-surface-raised: #16203A;
+    --color-surface-sunken: #050812;
+    --color-accent: #3478FF;
+    --color-on-accent: #060A16;
+    --color-primary: #2763E6;
+    --color-primary-pressed: #1D4DB8;
     --color-on-primary: #FFFFFF;
-    --color-text: #F5F5F5;
-    --color-text-2: #B8B8B8;
-    --color-text-3: #8F8F8F;
-    --color-line: #2B2B2B;
-    --color-line-strong: #404040;
+    --color-text: #F2F5FF;
+    --color-text-2: #A9B4CC;
+    --color-text-3: #8390AB;
+    --color-line: #22304D;
+    --color-line-strong: #33446A;
 
-    /* Redesign (Apple-style, dark): layered greys on black, iOS fills and separators */
-    --color-card: #1C1C1E;
-    --color-card-raised: #2C2C2E;
-    --color-fill: rgb(118 118 128 / 0.24);
-    --color-fill-strong: rgb(118 118 128 / 0.36);
-    --color-separator: rgb(84 84 88 / 0.6);
-    --color-tint: #FF453A;
+    /* Arena Blue (dark): layered navy surfaces, blue-grey fills and separators */
+    --color-card: #111A2E;
+    --color-card-raised: #1D2842;
+    --color-fill: rgb(120 136 180 / 0.22);
+    --color-fill-strong: rgb(120 136 180 / 0.34);
+    --color-separator: rgb(70 88 128 / 0.55);
+    --color-tint: #5B8FFF;
 
     /* Color: status (always with a label or icon) and podium */
     --color-success: #35D07F;
@@ -123,7 +123,7 @@
     @media (min-width: 600px) { .page { padding-inline: 32px; } }
     @media (min-width: 900px) { .page { padding-inline: 48px; } }
 
-    /* Cards: layered grey on black, no outline, soft depth */
+    /* Cards: layered navy, no outline, soft depth */
     .card {
         background: var(--color-card);
         border: 1px solid rgb(255 255 255 / 0.05);
@@ -134,13 +134,13 @@
         transition: transform 220ms var(--ease-out), background-color 180ms var(--ease-standard), box-shadow 220ms var(--ease-out);
     }
     @media (hover: hover) {
-        .card-link:hover { background-color: #232325; box-shadow: 0 14px 34px rgb(0 0 0 / 0.55); transform: translateY(-2px); }
+        .card-link:hover { background-color: #172238; box-shadow: 0 14px 34px rgb(0 0 0 / 0.55); transform: translateY(-2px); }
     }
     .card-link:active { transform: scale(0.98); }
 
     /* Media card: a photo with a dark gradient so text on it stays readable */
     .scrim { background: linear-gradient(180deg, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0.85) 100%); }
-    .scrim-top { background: linear-gradient(180deg, rgb(0 0 0 / 0.45) 0%, rgb(0 0 0 / 0) 30%, rgb(0 0 0 / 0.55) 70%, #000 100%); }
+    .scrim-top { background: linear-gradient(180deg, rgb(0 0 0 / 0.45) 0%, rgb(0 0 0 / 0) 30%, rgb(6 10 22 / 0.6) 70%, #060A16 100%); }
 
     /* Grouped list (like iOS Settings): rows in one rounded card, separators inset past the icon */
     .group-list {
@@ -222,10 +222,10 @@
     .btn-block { display: flex; width: 100%; }
     .btn-pill { border-radius: 999px; }
     .btn-primary {
-        background: linear-gradient(180deg, #E0161E 0%, var(--color-primary) 100%);
+        background: linear-gradient(180deg, #2E6CF0 0%, #2560DD 100%);
         color: var(--color-on-primary);
         font-weight: 700;
-        box-shadow: 0 8px 22px rgb(188 2 2 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.18);
+        box-shadow: 0 8px 22px rgb(39 99 230 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.18);
     }
     .btn-primary:hover { filter: brightness(1.08); }
     .btn-primary:active { filter: brightness(0.9); }
@@ -235,7 +235,7 @@
     .btn-light:hover { background: #E5E5EA; }
     .btn-ghost { color: var(--color-tint); background: transparent; }
     .btn-ghost:hover { background: var(--color-fill); }
-    .btn-danger { background: rgb(255 69 58 / 0.14); color: var(--color-tint); }
+    .btn-danger { background: rgb(255 69 58 / 0.14); color: #FF6961; }
     .btn-danger:hover { background: rgb(255 69 58 / 0.22); }
 
     /* Round icon button, frosted when it sits on a photo */
@@ -253,7 +253,7 @@
     .icon-btn:hover { background: var(--color-card-raised); }
     .icon-btn:active { transform: scale(0.94); }
     .glass {
-        background: rgb(40 40 42 / 0.55);
+        background: rgb(22 32 56 / 0.55);
         backdrop-filter: saturate(180%) blur(20px);
         -webkit-backdrop-filter: saturate(180%) blur(20px);
         border: 0.5px solid rgb(255 255 255 / 0.16);
@@ -301,12 +301,12 @@
     }
     /* Inside a card the field steps up one grey so it stays visible */
     :where(.card, .group-list) .field-input { background: var(--color-card-raised); }
-    :where(.card, .group-list) .field-input:hover { background: #343436; }
+    :where(.card, .group-list) .field-input:hover { background: #26324F; }
     :where(.card, .group-list) .chip { background: var(--color-card-raised); }
     :where(.card, .group-list) .btn-secondary { background: var(--color-fill-strong); }
     .field-input::placeholder { color: rgb(235 235 245 / 0.3); }
-    .field-input:hover { background: #222224; }
-    .field-input:focus-visible { outline: none; border-color: rgb(255 69 58 / 0.7); box-shadow: 0 0 0 4px rgb(255 69 58 / 0.18); }
+    .field-input:hover { background: #17213A; }
+    .field-input:focus-visible { outline: none; border-color: rgb(91 143 255 / 0.7); box-shadow: 0 0 0 4px rgb(91 143 255 / 0.2); }
     .field-input[aria-invalid='true'] { border-color: var(--color-error); }
     select.field-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%238F8F8F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-inline-end: 44px; }
     [dir='rtl'] select.field-input { background-position: left 14px center; }
@@ -329,7 +329,7 @@
         white-space: nowrap;
     }
     .pill-neutral { color: var(--color-text-2); background: var(--color-fill); }
-    .pill-accent { color: #FF6961; background: rgb(255 69 58 / 0.16); }
+    .pill-accent { color: #8DB7FF; background: rgb(52 120 255 / 0.18); }
     .pill-success { color: #30D158; background: rgb(48 209 88 / 0.16); }
     .pill-warning { color: #FFB340; background: rgb(255 159 10 / 0.16); }
     .pill-error { color: #FF6961; background: rgb(255 69 58 / 0.16); }
@@ -353,7 +353,7 @@
     }
     .chip:hover { background: var(--color-card-raised); }
     .chip:active { transform: scale(0.96); }
-    .chip[aria-current='true'], .chip[aria-current='page'], .chip[aria-pressed='true'] { color: #000; background: #fff; }
+    .chip[aria-current='true'], .chip[aria-current='page'], .chip[aria-pressed='true'] { color: #060A16; background: #fff; }
 
     /* Segmented control (tabs inside a page) */
     .segmented {
@@ -387,7 +387,7 @@
 
     /* Frosted bars (tab bar, header, bottom action bar) */
     .frosted {
-        background: rgb(22 22 24 / 0.72);
+        background: rgb(8 13 28 / 0.74);
         backdrop-filter: saturate(180%) blur(24px);
         -webkit-backdrop-filter: saturate(180%) blur(24px);
     }
@@ -468,7 +468,7 @@
 /* Share card preview (resources/js/app.js, "Share cards"). */
 .share-card-dialog {
     margin: auto; max-width: min(92vw, 440px); max-height: 92dvh; padding: 16px; border: 0;
-    border-radius: 28px; background: #1C1C1E; color: #fff; box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
+    border-radius: 28px; background: #111A2E; color: #fff; box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
 }
 .share-card-dialog::backdrop { background: rgb(0 0 0 / 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .share-card-image { display: block; width: 100%; height: auto; max-height: 62dvh; object-fit: contain; border-radius: 18px; }

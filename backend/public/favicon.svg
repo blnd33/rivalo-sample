@@ -1,4 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#000000"/>
-  <path d="M17 10 L32 54 L47 10" fill="none" stroke="#FF0000" stroke-width="10" stroke-linejoin="miter"/>
+  <defs>
+    <clipPath id="a"><polygon points="0,0 42,0 22,64 0,64"/></clipPath>
+    <clipPath id="b"><polygon points="42,0 64,0 64,64 22,64"/></clipPath>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#060A16"/>
+  <g transform="translate(3.2 3.2) scale(0.9)" fill="none" stroke-width="10" stroke-linejoin="round">
+    <path clip-path="url(#a)" d="M17 56 V10 H35 A12 12 0 0 1 35 34 H17 M31 34 L48 56" stroke="#F2F5FF"/>
+    <path clip-path="url(#b)" d="M17 56 V10 H35 A12 12 0 0 1 35 34 H17 M31 34 L48 56" stroke="#3478FF"/>
+  </g>
 </svg>

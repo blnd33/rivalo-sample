@@ -8,6 +8,6 @@
     <img src="{{ $url }}" alt="" width="{{ $size }}" height="{{ $size }}" loading="lazy" decoding="async"
          {{ $attributes->class('shrink-0 rounded-full bg-fill object-cover') }} style="width:{{ $size }}px;height:{{ $size }}px">
 @else
-    <span aria-hidden="true" {{ $attributes->class('inline-flex shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,#48484A,#2C2C2E)] font-bold text-text') }}
+    <span aria-hidden="true" {{ $attributes->class('inline-flex shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,#3A4768,#1D2842)] font-bold text-text') }}
           style="width:{{ $size }}px;height:{{ $size }}px;font-size:{{ max(11, (int) round($size * 0.36)) }}px">{{ $initials }}</span>
 @endif

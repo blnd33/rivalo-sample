@@ -4,13 +4,13 @@
 
         {{-- Welcome (signed out) or the player's next step (signed in) --}}
         @guest
-            <section class="relative -mx-4 -mt-5 overflow-hidden bg-[#0C0000] px-5 pb-10 pt-14 sm:mx-0 sm:mt-0 sm:rounded-[32px] sm:px-10 md:px-14 md:py-20 fade-up">
-                <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_80%_at_15%_-10%,rgb(255_40_40/0.55),transparent_62%),radial-gradient(45%_70%_at_95%_0%,rgb(188_2_2/0.5),transparent_60%),radial-gradient(90%_60%_at_50%_120%,rgb(120_0_0/0.4),transparent_70%)]" aria-hidden="true"></div>
+            <section class="relative -mx-4 -mt-5 overflow-hidden bg-[#040814] px-5 pb-10 pt-14 sm:mx-0 sm:mt-0 sm:rounded-[32px] sm:px-10 md:px-14 md:py-20 fade-up">
+                <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_80%_at_15%_-10%,rgb(52_120_255/0.55),transparent_62%),radial-gradient(45%_70%_at_95%_0%,rgb(39_99_230/0.5),transparent_60%),radial-gradient(90%_60%_at_50%_120%,rgb(20_50_130/0.4),transparent_70%)]" aria-hidden="true"></div>
                 <svg class="pointer-events-none absolute inset-0 size-full opacity-[0.16]" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="1.2" aria-hidden="true">
                     <path d="M40 300 L170 120 H230 L360 300" /><path d="M200 120 V300" /><path d="M105 210 H295" />
                 </svg>
                 <div class="relative max-w-2xl">
-                    <p class="text-[15px] font-semibold text-[#FF6961]">{{ __('Play. Win. Rise.') }}</p>
+                    <p class="text-[15px] font-semibold text-[#8DB7FF]">{{ __('Play. Win. Rise.') }}</p>
                     <h1 class="mt-2 text-[40px] font-bold leading-[1.05] tracking-[-0.025em] md:text-[60px]">{{ __('Your game. Your rival.') }}</h1>
                     <p class="t-callout mt-4 max-w-xl text-white/75">{{ __('Join local tournaments in football, padel, cue sports and e-sports. Points come only from approved results.') }}</p>
                     <div class="mt-7 flex flex-wrap gap-3">
@@ -53,7 +53,7 @@
                         </div>
                         <div class="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-end gap-3 p-4 sm:max-w-xl sm:p-8">
                             <div class="min-w-0 flex-1">
-                                <p class="text-[13px] font-semibold text-[#FF6961]">{{ __('Your next tournament') }} · {{ SiteFormat::dateTime($t['starts_at'], $t['timezone']) ?? __('To be announced') }}</p>
+                                <p class="text-[13px] font-semibold text-[#8DB7FF]">{{ __('Your next tournament') }} · {{ SiteFormat::dateTime($t['starts_at'], $t['timezone']) ?? __('To be announced') }}</p>
                                 <a href="{{ route('tournaments.show', $t['slug']) }}" class="pointer-events-auto mt-1 block text-[24px] font-bold leading-tight tracking-[-0.01em] hover:underline sm:text-[36px]">{{ $t['name'] }}</a>
                                 <p class="t-subhead mt-1 text-white/75">{{ $t['discipline']['name'] }}@if ($t['venue_name']) · {{ $t['venue_name'] }}@endif</p>
                             </div>
@@ -87,7 +87,7 @@
                 <div class="rail -mx-4 scroll-px-4 justify-between gap-2 px-4 sm:mx-0 sm:justify-start sm:gap-8 sm:px-0">
                     @foreach ($sports as $sport)
                         <a href="{{ route('tournaments.index', ['sport' => $sport->slug]) }}" class="group flex w-[76px] flex-col items-center gap-2 text-center sm:w-24">
-                            <span class="inline-flex size-16 items-center justify-center rounded-full bg-gradient-to-br {{ $sportColors[$sport->icon] ?? 'from-[#48484A] to-[#1C1C1E]' }} text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2)] transition-transform group-hover:scale-105 group-active:scale-95 sm:size-20">
+                            <span class="inline-flex size-16 items-center justify-center rounded-full bg-gradient-to-br {{ $sportColors[$sport->icon] ?? 'from-[#3A4768] to-[#111A2E]' }} text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2)] transition-transform group-hover:scale-105 group-active:scale-95 sm:size-20">
                                 <x-site.icon :name="'sport-'.$sport->icon" class="size-8 sm:size-9" />
                             </span>
                             <span class="text-[13px] font-medium leading-tight">{{ $sport->localizedName() }}</span>

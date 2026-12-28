@@ -38,7 +38,7 @@
                             @error('body')<p class="field-error">{{ $message }}</p>@enderror
                         </div>
                         <label class="flex items-center gap-3">
-                            <input type="checkbox" name="show_on_event" value="1" checked class="size-5 accent-[#FF453A]">
+                            <input type="checkbox" name="show_on_event" value="1" checked class="size-5 accent-[#3478FF]">
                             <span class="t-subhead">{{ __('Also show on the tournament page and the venue screen') }}</span>
                         </label>
                         <button class="btn btn-primary btn-block">{{ __('Send to every player') }}</button>

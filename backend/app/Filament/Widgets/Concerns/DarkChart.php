@@ -13,7 +13,7 @@ use Illuminate\Support\Collection;
  */
 trait DarkChart
 {
-    protected const REAL = '#FF453A';
+    protected const REAL = '#5B8FFF';
 
     protected const SAMPLE = 'rgba(142,142,147,0.55)';
 
@@ -83,7 +83,7 @@ trait DarkChart
         return [
             'label' => $label,
             'data' => $data,
-            'backgroundColor' => $type === 'line' ? ($sample ? 'rgba(142,142,147,0.08)' : 'rgba(255,69,58,0.14)') : $color,
+            'backgroundColor' => $type === 'line' ? ($sample ? 'rgba(142,142,147,0.08)' : 'rgba(91,143,255,0.14)') : $color,
             'borderColor' => $color,
             'borderWidth' => $type === 'line' ? 2.5 : 0,
             'borderRadius' => $type === 'line' ? 0 : 6,

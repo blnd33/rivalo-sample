@@ -7,7 +7,7 @@
     :description="__('Head-to-head record between :a and :b from referee-approved results.', ['a' => $nameA, 'b' => $nameB])"
     :noindex="true">
     <div class="page relative isolate max-w-3xl py-6 sm:py-10">
-        <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(120%_90%_at_50%_0%,#5A0000_0%,#200000_45%,transparent_100%)]" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(120%_90%_at_50%_0%,#173C8C_0%,#0A1A3D_45%,transparent_100%)]" aria-hidden="true"></div>
         <p class="t-footnote text-center text-white/60">{{ __('Head-to-head') }}</p>
         <h1 class="sr-only">{{ $title }}</h1>
 

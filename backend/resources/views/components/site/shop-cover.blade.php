@@ -4,17 +4,17 @@
     $photos = array_values(array_filter(array_column($s['previews'] ?? [], 'url')));
 @endphp
 {{-- A shop's wide cover: its own photo, else a collage of its product photos, else its logo on brand colour. --}}
-<div {{ $attributes->class('relative overflow-hidden bg-[#111]') }}>
+<div {{ $attributes->class('relative overflow-hidden bg-[#0D1424]') }}>
     @if ($s['cover_url'])
         <img src="{{ $s['cover_url'] }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover">
     @elseif (! ($s['official'] ?? false) && count($photos))
-        <div class="absolute inset-0 grid gap-px bg-black" style="grid-template-columns:repeat({{ count($photos) }},minmax(0,1fr))">
+        <div class="absolute inset-0 grid gap-px bg-[#060A16]" style="grid-template-columns:repeat({{ count($photos) }},minmax(0,1fr))">
             @foreach ($photos as $url)
                 <img src="{{ $url }}" alt="" loading="lazy" decoding="async" class="size-full object-cover">
             @endforeach
         </div>
     @else
-        <div class="absolute inset-0 bg-[radial-gradient(120%_130%_at_15%_0%,#C8141B_0%,#5A0B0B_42%,#0A0A0A_100%)]"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(120%_130%_at_15%_0%,#2E6CF0_0%,#143273_42%,#070C1A_100%)]"></div>
         <div class="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.07)_1px,transparent_1px)] [background-size:14px_14px]"></div>
         <div @class(['absolute inset-0 flex items-center justify-center', 'hidden' => ! $mark])>
             @if ($s['official'] ?? false)
@@ -26,5 +26,5 @@
             @endif
         </div>
     @endif
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#060A16]/75 to-transparent"></div>
 </div>

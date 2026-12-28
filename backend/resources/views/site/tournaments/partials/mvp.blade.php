@@ -28,7 +28,7 @@
                             <div class="group-list">
                                 @foreach ($mvp['candidates'] as $c)
                                     <label class="list-row cursor-pointer has-[:checked]:bg-accent/10">
-                                        <input type="radio" name="candidate" value="{{ $c['user_id'] }}" required class="size-5 shrink-0 accent-[#FF453A]" @checked($mvp['my_vote'] === $c['user_id'])>
+                                        <input type="radio" name="candidate" value="{{ $c['user_id'] }}" required class="size-5 shrink-0 accent-[#3478FF]" @checked($mvp['my_vote'] === $c['user_id'])>
                                         <x-site.avatar :url="$c['avatar_url']" :name="$c['name']" size="36" />
                                         <span class="min-w-0 flex-1">
                                             <span class="block truncate font-semibold">{{ $c['name'] }}</span>

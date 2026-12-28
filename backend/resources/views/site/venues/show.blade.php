@@ -11,7 +11,7 @@
             @if ($cover)
                 <img src="{{ $cover }}" alt="" class="size-full object-cover">
             @endif
-            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#060A16] via-[#060A16]/40 to-transparent"></div>
             <div class="page absolute inset-x-0 bottom-0 pb-5">
                 <p class="t-footnote flex items-center gap-1 text-white/70"><x-site.icon name="map-pin" class="size-3.5" />{{ $venue->city ?: __('Venue') }}</p>
                 <h1 class="t-large-title mt-1">{{ $venue->name }}</h1>
