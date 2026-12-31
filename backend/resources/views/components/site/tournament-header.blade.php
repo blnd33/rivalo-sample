@@ -19,8 +19,9 @@
     @endif
 
     @unless ($compact)
-        <div class="dark-zone bleed relative -mt-6 overflow-hidden bg-surface-sunken sm:mt-0 sm:rounded-[28px]">
-            <div class="aspect-[4/3] sm:aspect-[21/9]">
+        {{-- On phones the photo runs up under the clear header (data-hero), as in iPhone apps. --}}
+        <div data-hero class="dark-zone bleed relative -mt-[calc(1.5rem+3.5rem+env(safe-area-inset-top))] overflow-hidden bg-surface-sunken sm:mt-0 sm:rounded-[28px]">
+            <div class="aspect-[10/9] sm:aspect-[21/9]">
                 @if ($t['cover_url'])
                     <img src="{{ $t['cover_url'] }}" alt="" fetchpriority="high" decoding="async" class="size-full object-cover">
                 @else
@@ -28,11 +29,11 @@
                 @endif
             </div>
             <div class="scrim-top pointer-events-none absolute inset-0"></div>
-            <div class="absolute inset-x-0 top-0 flex items-center justify-between p-4">
-                <a href="{{ route('tournaments.index') }}" class="glass icon-btn" aria-label="{{ __('Tournaments') }}">
+            <div class="absolute inset-x-0 top-[calc(3.5rem+env(safe-area-inset-top))] flex items-center justify-between px-4 pb-4 pt-1 sm:top-0 sm:p-4">
+                <a href="{{ route('tournaments.index') }}" class="glass-btn icon-btn" aria-label="{{ __('Tournaments') }}">
                     <x-site.icon name="chevron-left" class="size-5 flip-rtl" stroke-width="2.4" />
                 </a>
-                <button type="button" hidden class="glass icon-btn" data-share data-share-title="{{ $t['name'] }}" data-share-url="{{ route('tournaments.show', $t['slug']) }}" data-share-done="{{ __('Link copied') }}">
+                <button type="button" hidden class="glass-btn icon-btn" data-share data-share-title="{{ $t['name'] }}" data-share-url="{{ route('tournaments.show', $t['slug']) }}" data-share-done="{{ __('Link copied') }}">
                     <x-site.icon name="share" class="size-5" /><span data-share-label class="sr-only" aria-live="polite">{{ __('Share') }}</span>
                 </button>
             </div>

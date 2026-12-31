@@ -93,6 +93,10 @@
         --chevron: rgb(235 235 245 / 0.3);
         --glass-bg: rgb(22 32 56 / 0.55);
         --glass-line: rgb(255 255 255 / 0.16);
+        --glass-hi: rgb(255 255 255 / 0.2);
+        --glass-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+        --lens: rgb(255 255 255 / 0.13);
+        --bar-bg: rgb(24 32 54 / 0.6);
         --menu-bg: #162038;
         --frosted-bg: rgb(8 13 28 / 0.74);
         --hairline: rgb(255 255 255 / 0.14);
@@ -146,6 +150,10 @@
             --chevron: rgb(60 70 90 / 0.35);
             --glass-bg: rgb(255 255 255 / 0.7);
             --glass-line: rgb(15 23 42 / 0.1);
+            --glass-hi: rgb(255 255 255 / 0.9);
+            --glass-shadow: 0 10px 30px rgb(20 40 90 / 0.16);
+            --lens: rgb(11 18 34 / 0.07);
+            --bar-bg: rgb(255 255 255 / 0.66);
             --menu-bg: #FFFFFF;
             --frosted-bg: rgb(242 245 250 / 0.82);
             --hairline: rgb(15 23 42 / 0.12);
@@ -204,6 +212,10 @@
         --chevron: rgb(235 235 245 / 0.3);
         --glass-bg: rgb(22 32 56 / 0.55);
         --glass-line: rgb(255 255 255 / 0.16);
+        --glass-hi: rgb(255 255 255 / 0.2);
+        --glass-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+        --lens: rgb(255 255 255 / 0.13);
+        --bar-bg: rgb(24 32 54 / 0.6);
         --menu-bg: #162038;
         --frosted-bg: rgb(8 13 28 / 0.74);
         --hairline: rgb(255 255 255 / 0.14);
@@ -411,8 +423,8 @@
     .icon-btn:active { transform: scale(0.94); }
     .glass {
         background: var(--glass-bg);
-        backdrop-filter: saturate(180%) blur(20px);
         -webkit-backdrop-filter: saturate(180%) blur(20px);
+        backdrop-filter: saturate(180%) blur(20px);
         border: 0.5px solid var(--glass-line);
     }
 
@@ -545,8 +557,8 @@
     /* Frosted bars (tab bar, header, bottom action bar) */
     .frosted {
         background: var(--frosted-bg);
-        backdrop-filter: saturate(180%) blur(24px);
         -webkit-backdrop-filter: saturate(180%) blur(24px);
+        backdrop-filter: saturate(180%) blur(24px);
     }
     .hairline-t { box-shadow: inset 0 0.5px 0 var(--hairline); }
     .hairline-b { box-shadow: inset 0 -0.5px 0 var(--hairline); }
@@ -627,7 +639,7 @@
     margin: auto; max-width: min(92vw, 440px); max-height: 92dvh; padding: 16px; border: 0;
     border-radius: 28px; background: #111A2E; color: #fff; box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
 }
-.share-card-dialog::backdrop { background: rgb(0 0 0 / 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.share-card-dialog::backdrop { background: rgb(0 0 0 / 0.72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .share-card-image { display: block; width: 100%; height: auto; max-height: 62dvh; object-fit: contain; border-radius: 18px; }
 .share-card-actions { display: grid; gap: 8px; margin-top: 14px; }
 
@@ -666,3 +678,112 @@ html.rv-splash-out #rv-splash { opacity: 0; transform: scale(1.04); pointer-even
 }
 [dir="rtl"] #rv-progress { transform-origin: right; }
 #rv-progress.is-loading { opacity: 1; transform: scaleX(0.85); transition: transform 8s cubic-bezier(.1,.7,.2,1), opacity 150ms; }
+
+
+/* ---------------------------------------------------------------- Glass (iPhone-style) chrome
+   Floating tab bar that shrinks while scrolling down, round glass buttons, and a header that is
+   clear at the top of the page and frosted once the page scrolls (resources/js/app.js). */
+@layer components {
+    .glass-bar {
+        background: var(--bar-bg);
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
+        backdrop-filter: blur(16px) saturate(180%);
+        border: 0.5px solid var(--glass-line);
+        box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 1px rgb(255 255 255 / 0.05), var(--glass-shadow);
+    }
+    .glass-btn {
+        background: var(--bar-bg);
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
+        backdrop-filter: blur(16px) saturate(180%);
+        border: 0.5px solid var(--glass-line);
+        box-shadow: inset 0 1px 0 var(--glass-hi), 0 4px 14px rgb(0 0 0 / 0.12);
+        color: var(--color-text);
+        transition: transform 120ms, background-color 150ms;
+    }
+    .glass-btn:hover { background: var(--glass-bg); }
+    .glass-btn:active { transform: scale(0.92); }
+}
+
+/* Header: clear at the top, frosted once scrolled */
+.site-header { transition: background-color 200ms, box-shadow 200ms, backdrop-filter 200ms; }
+.site-header:not(.is-scrolled) { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.site-header .nav-title {
+    position: absolute; inset-inline-start: var(--nav-start, 16px); max-width: calc(100% - var(--nav-start, 16px) - 150px);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 16px; font-weight: 700; letter-spacing: -0.01em; opacity: 0; transform: translateY(4px);
+    transition: opacity 200ms, transform 200ms; pointer-events: none;
+}
+@media (max-width: 767.98px) {
+    .site-header.show-title .nav-title { opacity: 1; transform: none; }
+    .site-header.show-title .nav-logo { opacity: 0; pointer-events: none; }
+}
+.site-header .nav-logo { transition: opacity 200ms; }
+
+/* Floating tab bar (phones) and the page's main action beside it */
+.dock {
+    position: fixed; z-index: 40; inset-inline: 12px; bottom: calc(env(safe-area-inset-bottom) + 10px);
+    display: flex; align-items: center; gap: 8px; pointer-events: none;
+}
+.dock > * { pointer-events: auto; }
+.dock-tabs {
+    flex: 1 1 auto; display: flex; align-items: stretch; height: 62px; max-width: 520px; padding: 4px; margin: 0;
+    border-radius: 31px; list-style: none;
+    transition: height 320ms var(--ease-out), padding 320ms var(--ease-out), flex-grow 320ms var(--ease-out);
+}
+.dock-tabs > li { display: flex; flex: 1 1 0; min-width: 0; transition: flex-grow 320ms var(--ease-out), opacity 180ms; }
+.dock-tab {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    min-width: 0; border-radius: 27px; color: var(--color-text); font-size: 10.5px; font-weight: 600;
+    letter-spacing: -0.01em; white-space: nowrap; transition: background-color 200ms, color 200ms, transform 120ms;
+}
+.dock-tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding-inline: 2px; }
+.dock-tab:active { transform: scale(0.94); }
+.dock-tab[aria-current] { background: var(--lens); color: var(--color-tint); }
+.dock-action {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-inline-start: auto;
+    height: 50px; padding-inline: 24px; border-radius: 25px; white-space: nowrap;
+    background: var(--color-primary); color: var(--color-on-primary); font-size: 16px; font-weight: 700;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 8px 22px rgb(39 99 230 / 0.45);
+    transition: transform 120ms, background-color 150ms;
+}
+.dock-action:hover { background: var(--color-primary-pressed, #1D4DB8); }
+.dock-action:active { transform: scale(0.96); }
+/* Shrunk: only the current tab (or Home) stays, as a small round button */
+.dock.is-min .dock-tabs { flex-grow: 0; height: 50px; padding: 3px; cursor: pointer; }
+.dock.is-min .dock-tabs > li { flex: 0 0 auto; }
+.dock.is-min .dock-tabs > li:not(:has([aria-current])) { width: 0; opacity: 0; overflow: hidden; }
+.dock.is-min .dock-tabs:not(:has([aria-current])) > li:first-child { width: auto; opacity: 1; }
+.dock.is-min .dock-tab { width: 58px; }
+.dock.is-min .dock-tab span { display: none; }
+@media (min-width: 768px) {
+    .dock-tabs { display: none; }
+    .dock { inset-inline: auto 24px; bottom: 24px; }
+}
+@media (min-width: 1024px) { .dock { display: none; } }
+
+/* Header over a photo: no frosting at the very top, so the photo shows through */
+.site-header.over-hero .nav-logo { filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.35)); }
+/* The header's own colors switch with .dark-zone, so it needs its text color set again */
+.site-header.dark-zone { color: var(--color-text); }
+
+/* Menus open as a glass sheet from the bottom on phones (language and appearance) */
+body:has(details[data-menu][open]) .dock { opacity: 0; pointer-events: none; }
+.dock { transition: opacity 200ms; }
+@media (max-width: 639.98px) {
+    details[data-menu][open]::before {
+        content: ""; position: fixed; inset: 0; z-index: 49; background: rgb(0 0 0 / 0.42);
+    }
+    details[data-menu] > .menu-sheet {
+        position: fixed; inset-inline: 8px; top: auto; bottom: calc(8px + env(safe-area-inset-bottom));
+        width: auto; margin: 0; padding: 22px 10px 10px; border-radius: 32px; z-index: 50;
+        background: var(--glass-bg) !important;
+        -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
+        box-shadow: inset 0 1px 0 var(--glass-hi), 0 20px 50px rgb(0 0 0 / 0.4);
+        animation: sheet-up 320ms var(--ease-out);
+    }
+    details[data-menu] > .menu-sheet::before {
+        content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 5px; margin-left: -18px;
+        border-radius: 3px; background: var(--color-text-3); opacity: 0.5;
+    }
+}
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }

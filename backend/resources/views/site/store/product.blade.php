@@ -14,6 +14,16 @@
 @endphp
 <x-site.layout :title="$p['name']" :description="$p['description'] ? \Illuminate\Support\Str::limit($p['description'], 180) : __(':product from :shop on RIVALO.', ['product' => $p['name'], 'shop' => $from])"
     :image="$images[0]['url'] ?? null" type="product" :back="$shopUrl">
+    @unless ($p['sold_out'])
+        {{-- Phones and tablets: the main action floats beside the tab bar. --}}
+        <x-slot:action>
+            @if ($user)
+                <button type="submit" form="add-to-bag" class="dock-action"><x-site.icon name="bag" class="size-5" />{{ __('Add to bag') }}</button>
+            @else
+                <a href="{{ route('login', ['return' => request()->getRequestUri()]) }}" class="dock-action">{{ __('Sign in to buy') }}</a>
+            @endif
+        </x-slot:action>
+    @endunless
     <div class="page py-6 sm:py-10">
         <a href="{{ $shopUrl }}" class="-ms-2 mb-2 hidden min-h-11 items-center gap-0.5 rounded-full px-2 text-[17px] text-tint hover:opacity-80 md:inline-flex">
             <x-site.icon name="chevron-left" class="size-5 flip-rtl" stroke-width="2.2" />{{ $from }}
@@ -53,7 +63,7 @@
                 @if ($p['sold_out'])
                     <x-site.alert tone="info" class="mt-6">{{ __('Sold out for now.') }}</x-site.alert>
                 @elseif ($user)
-                    <form method="POST" action="{{ route('store.bag.add') }}" class="mt-6 space-y-5">
+                    <form id="add-to-bag" method="POST" action="{{ route('store.bag.add') }}" class="mt-6 space-y-5">
                         @csrf
                         <fieldset>
                             <legend class="t-headline mb-2">{{ count($p['variants']) > 1 ? __('Choose a size or option') : __('Option') }}</legend>

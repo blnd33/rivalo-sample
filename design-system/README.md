@@ -22,6 +22,15 @@ When you change a token, update every mirror in the same change.
 - **Honest data.** Unbuilt features say "Coming in a future update". No fabricated stats, sponsors or adoption claims.
 - **Calm motion.** 180–260ms, exits faster than entrances, nothing when the OS asks for reduced motion.
 
+## Glass chrome (iPhone-style)
+- **Tab bar:** five tabs in a floating glass bar (`.dock`, `.dock-tabs`, `.glass-bar`). It shrinks to one round button while scrolling down and opens again when scrolling up or when tapped (`resources/js/app.js`).
+- **Page action:** a page can float its main action beside the tab bar with `<x-slot:action>` and a `.dock-action` button (Register, Add to bag). Tablets show only the action; wide screens show neither.
+- **Header:** clear at the top of the page, frosted once it scrolls; on phones a small page title replaces the logo. Buttons are round `.glass-btn`.
+- **Photos under the header:** mark the photo `data-hero`; on phones it runs up under the header, which switches to dark colors over it.
+- **Sheets:** on phones, menus (`details[data-menu] > .menu-sheet`) open as a glass sheet from the bottom.
+- **Admin and Seller Hub:** Mac-style: see-through sidebar, solid blue selection, frosted top bar in both themes.
+- Write `-webkit-backdrop-filter` **before** `backdrop-filter`: the CSS build keeps only the last of the two, and Chrome needs the unprefixed one.
+
 ## Light, dark and system
 Players pick **Light**, **Dark** or **System** (follows the phone or computer) in the header's globe menu or in Settings; it's saved per device (cookie `rivalo_theme`, `App\Support\Theme`) and the page carries it as `<html data-theme>`. Dark stays the default.
 

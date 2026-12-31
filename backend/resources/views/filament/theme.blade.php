@@ -219,6 +219,59 @@
         font-size: .7rem; font-weight: 700; letter-spacing: .02em;
         color: #FFB340; background: rgb(255 159 10 / .16);
     }
+
+    /* ---- Mac-style chrome (glass redesign): a see-through sidebar with a solid blue selection,
+       a frosted top bar in both themes, round glass buttons, rounded sheets and menus. ---- */
+    @media (min-width: 64rem) {
+        .dark .fi-sidebar {
+            background: linear-gradient(180deg, rgb(28 40 72 / .72), rgb(12 19 36 / .82)) !important;
+            -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
+        }
+        html:not(.dark) .fi-sidebar {
+            background: linear-gradient(180deg, rgb(228 235 247 / .9), rgb(218 227 242 / .9)) !important;
+            -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
+            box-shadow: inset -.5px 0 0 rgb(11 18 34 / .1);
+        }
+    }
+    .fi-sidebar-item-btn { border-radius: 8px !important; min-height: 32px; }
+    .fi-sidebar-item-label { font-size: 14px; }
+    .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+    html:not(.dark) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+    .dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+        background-color: #2F6BEB !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .18);
+    }
+    .fi-sidebar-item.fi-active .fi-sidebar-item-label,
+    .fi-sidebar-item.fi-active .fi-icon { color: #fff !important; }
+    html:not(.dark) .fi-sidebar-item-btn:hover { background-color: rgb(11 18 34 / .06) !important; }
+    html:not(.dark) .fi-sidebar-group-label { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #5F6B85; }
+
+    html:not(.dark) .fi-topbar {
+        background-color: rgb(242 245 250 / .78) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+        box-shadow: inset 0 -.5px 0 rgb(11 18 34 / .1) !important;
+    }
+    html:not(.dark) .fi-topbar-ctn { background: transparent; }
+    .fi-topbar .fi-icon-btn, .fi-topbar .fi-user-menu-trigger { border-radius: 999px; }
+    .dark .fi-topbar .fi-icon-btn, .dark .fi-topbar .fi-user-menu-trigger {
+        background-color: rgb(255 255 255 / .08); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 0 0 .5px rgb(255 255 255 / .1);
+    }
+    html:not(.dark) .fi-topbar .fi-icon-btn, html:not(.dark) .fi-topbar .fi-user-menu-trigger {
+        background-color: rgb(255 255 255 / .7); box-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgb(11 18 34 / .1), 0 2px 8px rgb(20 40 90 / .08);
+    }
+    html:not(.dark) .fi-topbar .fi-input-wrp, html:not(.dark) .fi-global-search .fi-input-wrp {
+        background-color: rgb(11 18 34 / .06) !important; border-radius: 10px !important; box-shadow: none !important;
+    }
+
+    /* Dialogs and slide-overs: rounded like a sheet; menus rounded and frosted in light too. */
+    .fi-modal-window { border-radius: 22px !important; }
+    .fi-modal-slide-over-window { border-radius: 22px 0 0 22px !important; }
+    html:not(.dark) .fi-dropdown-panel {
+        background-color: rgb(255 255 255 / .92) !important; border-radius: 14px !important;
+        -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+        box-shadow: 0 20px 50px rgb(20 40 90 / .18), 0 0 0 .5px rgb(11 18 34 / .08) !important;
+    }
+    html:not(.dark) .fi-dropdown-list-item { border-radius: 8px; }
+    html:not(.dark) .fi-section:not(.fi-section-not-contained), html:not(.dark) .fi-ta-ctn { border-radius: 16px !important; box-shadow: 0 0 0 .5px rgb(11 18 34 / .08), 0 1px 3px rgb(20 40 90 / .05) !important; }
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
     }

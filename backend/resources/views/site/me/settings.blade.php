@@ -35,7 +35,7 @@
 
             {{-- Profile and photo --}}
             <section id="profile" class="scroll-mt-24 space-y-4" aria-labelledby="profile-title">
-                <h2 id="profile-title" class="t-title2">{{ __('Profile') }}</h2>
+                <h2 id="profile-title" class="t-title2 flex items-center gap-3"><span class="icon-tile tile-grey" aria-hidden="true"><x-site.icon name="user" /></span>{{ __('Profile') }}</h2>
 
                 <div class="card flex flex-wrap items-center gap-4 p-5">
                     <x-site.avatar :user="$user" size="72" />
@@ -80,14 +80,14 @@
 
             {{-- Appearance (saved on this device) --}}
             <section id="appearance" class="scroll-mt-24 space-y-4" aria-labelledby="appearance-title">
-                <h2 id="appearance-title" class="t-title2">{{ __('Appearance') }}</h2>
+                <h2 id="appearance-title" class="t-title2 flex items-center gap-3"><span class="icon-tile tile-indigo" aria-hidden="true"><x-site.icon name="moon" /></span>{{ __('Appearance') }}</h2>
                 <x-site.theme-picker class="sm:max-w-md" />
                 <p class="t-footnote text-text-3">{{ __('System follows your phone or computer. Saved on this device.') }}</p>
             </section>
 
             {{-- Privacy --}}
             <section id="privacy" class="scroll-mt-24 space-y-4" aria-labelledby="privacy-title">
-                <h2 id="privacy-title" class="t-title2">{{ __('Privacy') }}</h2>
+                <h2 id="privacy-title" class="t-title2 flex items-center gap-3"><span class="icon-tile tile-blue" aria-hidden="true"><x-site.icon name="lock" /></span>{{ __('Privacy') }}</h2>
                 <form method="POST" action="{{ route('me.privacy') }}" class="space-y-4">
                     @csrf
                     @method('PUT')
@@ -105,7 +105,7 @@
 
             {{-- Notifications --}}
             <section id="notifications" class="scroll-mt-24 space-y-4" aria-labelledby="notifications-title">
-                <h2 id="notifications-title" class="t-title2">{{ __('Notifications') }}</h2>
+                <h2 id="notifications-title" class="t-title2 flex items-center gap-3"><span class="icon-tile tile-red" aria-hidden="true"><x-site.icon name="bell" /></span>{{ __('Notifications') }}</h2>
                 <form method="POST" action="{{ route('me.notifications') }}" class="space-y-4">
                     @csrf
                     @method('PUT')
@@ -123,7 +123,7 @@
 
             {{-- Password --}}
             <section id="password" class="scroll-mt-24 space-y-4" aria-labelledby="password-title">
-                <h2 id="password-title" class="t-title2">{{ __('Change password') }}</h2>
+                <h2 id="password-title" class="t-title2 flex items-center gap-3"><span class="icon-tile tile-grey" aria-hidden="true"><x-site.icon name="shield" /></span>{{ __('Change password') }}</h2>
                 <form method="POST" action="{{ route('me.password') }}" class="card space-y-4 p-5">
                     @csrf
                     @method('PUT')
@@ -140,7 +140,7 @@
 
             {{-- Delete account --}}
             <section id="delete" class="scroll-mt-24 space-y-4" aria-labelledby="delete-title">
-                <h2 id="delete-title" class="t-title2">{{ __('Delete account') }}</h2>
+                <h2 id="delete-title" class="t-title2 flex items-center gap-3"><span class="icon-tile tile-red" aria-hidden="true"><x-site.icon name="x" /></span>{{ __('Delete account') }}</h2>
                 @error('deletion')<x-site.alert tone="error">{{ $message }}</x-site.alert>@enderror
                 @if ($deletion)
                     <div class="card space-y-4 p-5">

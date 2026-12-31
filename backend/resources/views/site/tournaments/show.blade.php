@@ -44,6 +44,13 @@
     }
 @endphp
 <x-site.layout :title="$t['name']" :description="$description" :image="$t['cover_url']" :image-alt="$t['name']" type="article">
+    @if ($cta)
+        {{-- Phones and tablets: the main action floats beside the tab bar (the sidebar has it on wide screens). --}}
+        <x-slot:action>
+            <a href="{{ $cta['href'] }}" class="dock-action" @if ($cta['sub']) aria-describedby="dock-cta-sub" @endif>{{ $cta['label'] }}</a>
+            @if ($cta['sub'])<span id="dock-cta-sub" class="sr-only">{{ $cta['title'] }} · {{ $cta['sub'] }}</span>@endif
+        </x-slot:action>
+    @endif
     <div class="page py-6 sm:py-8">
         <x-site.tournament-header :t="$t" active="overview" :has-fixtures="$hasFixtures" />
 
@@ -343,17 +350,5 @@
             </div>
         </div>
 
-        @if ($cta)
-            <div class="h-24 lg:hidden" aria-hidden="true"></div>
-            <div class="frosted hairline-t fixed inset-x-0 bottom-[calc(50px+env(safe-area-inset-bottom))] z-30 md:bottom-0 md:pb-[env(safe-area-inset-bottom)] lg:hidden">
-                <div class="page flex items-center gap-4 py-3">
-                    <div class="min-w-0 flex-1">
-                        <p class="t-headline truncate">{{ $cta['title'] }}</p>
-                        @if ($cta['sub'])<p class="t-footnote truncate text-text-2">{{ $cta['sub'] }}</p>@endif
-                    </div>
-                    <a href="{{ $cta['href'] }}" class="btn btn-primary btn-pill min-h-12 shrink-0 px-7">{{ $cta['label'] }}</a>
-                </div>
-            </div>
-        @endif
     </div>
 </x-site.layout>

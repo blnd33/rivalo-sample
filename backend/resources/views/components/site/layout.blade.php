@@ -102,16 +102,20 @@
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:font-bold focus:text-on-primary">{{ __('Skip to content') }}</a>
 
 {{-- Header: wordmark, navigation on wide screens, language and account --}}
-<header class="frosted hairline-b sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
-    <div class="page flex h-14 items-center gap-3 md:h-16">
+<header class="site-header frosted hairline-b sticky top-0 z-40 pt-[env(safe-area-inset-top)]" data-site-header>
+    <div class="page relative flex h-14 items-center gap-3 md:h-16">
         @if ($back)
-            <a href="{{ $back }}" class="-ms-2 inline-flex size-11 items-center justify-center rounded-full text-tint hover:bg-fill md:hidden" aria-label="{{ __('Back') }}">
-                <x-site.icon name="chevron-left" class="size-7" stroke-width="2.2" />
+            <a href="{{ $back }}" class="glass-btn -ms-1 inline-flex size-10 shrink-0 items-center justify-center rounded-full md:hidden" aria-label="{{ __('Back') }}">
+                <x-site.icon name="chevron-left" class="size-6 rtl:rotate-180" stroke-width="2.2" />
             </a>
         @endif
-        <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center" aria-label="{{ __('RIVALO home') }}">
+        <a href="{{ route('home') }}" class="nav-logo inline-flex min-h-11 items-center" aria-label="{{ __('RIVALO home') }}">
             <x-wordmark :height="20" aria-hidden="true" />
         </a>
+        @if ($title)
+            {{-- Small page title that replaces the logo on phones once the page scrolls --}}
+            <span class="nav-title md:hidden" style="--nav-start: {{ $back ? '64px' : '16px' }}" aria-hidden="true">{{ $title }}</span>
+        @endif
 
         <nav class="ms-6 hidden flex-1 items-center justify-center gap-1 md:flex" aria-label="{{ __('Main') }}">
             @foreach ($tabs as $tab)
@@ -126,7 +130,7 @@
 
         <div class="ms-auto flex items-center gap-1.5 md:ms-0">
             @if ($user)
-                <a href="{{ route('inbox') }}" class="icon-btn relative size-10 bg-ink/8 hover:bg-ink/14"
+                <a href="{{ route('inbox') }}" class="glass-btn relative inline-flex size-10 items-center justify-center rounded-full"
                    aria-label="{{ $unread ? trans_choice('{1} Inbox, 1 unread|[2,*] Inbox, :count unread', $unread, ['count' => $unread]) : __('Inbox') }}"
                    @if (request()->routeIs('inbox')) aria-current="page" @endif>
                     <x-site.icon name="bell" class="size-5" />
@@ -136,7 +140,7 @@
                 </a>
             @endif
             @if ($storeOpen)
-                <a href="{{ $user ? route('bag') : route('store.index') }}" class="icon-btn relative size-10 bg-ink/8 hover:bg-ink/14"
+                <a href="{{ $user ? route('bag') : route('store.index') }}" class="glass-btn relative inline-flex size-10 items-center justify-center rounded-full"
                    aria-label="{{ $bagCount ? trans_choice('{1} Bag, 1 item|[2,*] Bag, :count items', $bagCount, ['count' => $bagCount]) : ($user ? __('Bag') : __('Store')) }}"
                    @if (request()->routeIs('bag')) aria-current="page" @endif>
                     <x-site.icon name="bag" class="size-5" />
@@ -177,7 +181,7 @@
     </div>
 @endif
 
-<main id="main" tabindex="-1" class="pb-[calc(50px+env(safe-area-inset-bottom)+32px)] outline-none md:pb-20">
+<main id="main" tabindex="-1" class="pb-[calc(72px+env(safe-area-inset-bottom)+28px)] outline-none md:pb-20">
     @if (session('status') && ! $anonymous)
         <div class="page pt-4">
             <x-site.alert tone="success">{{ session('status') }}</x-site.alert>
@@ -206,7 +210,7 @@
 </footer>
 
 {{-- "Add to Home Screen" hint (app.js decides when to show it) --}}
-<div data-install-hint hidden class="fixed inset-x-3 bottom-[calc(56px+env(safe-area-inset-bottom)+12px)] z-40 md:inset-x-auto md:bottom-6 md:end-6 md:w-96">
+<div data-install-hint hidden class="fixed inset-x-3 bottom-[calc(72px+env(safe-area-inset-bottom)+12px)] z-40 md:inset-x-auto md:bottom-6 md:end-6 md:w-96">
     <div class="glass flex items-start gap-3 rounded-[22px] p-4 shadow-2xl shadow-[var(--shadow-soft)]">
         <img src="/icons/icon-192.png" alt="" width="44" height="44" class="rounded-[10px]">
         <div class="min-w-0 flex-1">
@@ -223,20 +227,23 @@
     </div>
 </div>
 
-{{-- Tab bar on phones and small tablets --}}
-<nav class="frosted hairline-t fixed inset-x-0 bottom-0 z-40 safe-bottom md:hidden" aria-label="{{ __('Main') }}">
-    <ul class="mx-auto grid h-[50px] max-w-xl" style="grid-template-columns: repeat({{ count($phoneTabs) }}, minmax(0, 1fr))">
+{{-- Floating glass tab bar on phones; it shrinks while scrolling down (app.js). A page can add
+     its main action beside it (Register, Add to bag) with <x-slot:action>; tablets show only that. --}}
+<nav class="dock{{ isset($action) && $action->isNotEmpty() ? ' is-min' : '' }}" data-dock aria-label="{{ __('Main') }}">
+    <ul class="dock-tabs glass-bar">
         @foreach ($phoneTabs as $tab)
             @php $active = request()->routeIs($tab['match']); @endphp
             <li>
-                <a href="{{ route($tab['route']) }}" @if ($active) aria-current="page" @endif
-                   class="flex h-[50px] flex-col items-center justify-center gap-[3px] pt-1 text-[10.5px] font-medium transition-transform active:scale-95 {{ $active ? 'text-tint' : 'text-text-2' }}">
-                    <x-site.icon :name="$tab['icon']" class="size-[26px]" :stroke-width="$active ? 2.1 : 1.7" />
-                    <span class="max-w-full truncate px-1">{{ $tab['label'] }}</span>
+                <a href="{{ route($tab['route']) }}" @if ($active) aria-current="page" @endif class="dock-tab">
+                    <x-site.icon :name="$tab['icon']" class="size-[24px] shrink-0" :stroke-width="$active ? 2.1 : 1.7" />
+                    <span>{{ $tab['label'] }}</span>
                 </a>
             </li>
         @endforeach
     </ul>
+    @if (isset($action) && $action->isNotEmpty())
+        {{ $action }}
+    @endif
 </nav>
 </body>
 </html>

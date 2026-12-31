@@ -4,11 +4,11 @@
 @endphp
 {{-- Language and appearance: works without JavaScript (a form per choice inside <details>). --}}
 <details data-menu class="relative">
-    <summary class="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-full bg-ink/8 px-3 text-[15px] font-semibold text-text hover:bg-ink/14 [&::-webkit-details-marker]:hidden" aria-label="{{ __('Language and appearance') }}: {{ Locales::NATIVE_NAMES[$current] }}">
+    <summary class="inline-flex min-h-10 min-w-10 cursor-pointer list-none items-center justify-center gap-1.5 glass-btn rounded-full px-0 sm:px-3 text-[15px] font-semibold [&::-webkit-details-marker]:hidden" aria-label="{{ __('Language and appearance') }}: {{ Locales::NATIVE_NAMES[$current] }}">
         <x-site.icon name="globe" class="size-5" />
         <span class="hidden sm:inline">{{ ['en' => 'EN', 'ar' => 'ع', 'kmr' => 'KU'][$current] }}</span>
     </summary>
-    <div class="border-[0.5px] border-[var(--glass-line)] bg-[var(--menu-bg)] absolute end-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-[16px] p-1.5 shadow-2xl shadow-[var(--shadow-soft)]">
+    <div class="menu-sheet border-[0.5px] border-[var(--glass-line)] bg-[var(--menu-bg)] absolute end-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-[16px] p-1.5 shadow-2xl shadow-[var(--shadow-soft)]">
         <p class="t-eyebrow px-3 pb-1 pt-2 text-text-3">{{ __('Language') }}</p>
         @foreach (Locales::NATIVE_NAMES as $code => $name)
             <form method="POST" action="{{ route('language') }}">

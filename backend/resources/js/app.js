@@ -530,3 +530,46 @@ document.addEventListener('submit', (event) => {
 
 // Coming back with the Back button shows the stored page: the line must not stay on it.
 window.addEventListener('pageshow', stopProgress);
+
+// ---------------------------------------------------------------- Glass header and tab bar
+// The header is clear at the top of the page and frosted once it scrolls; on phones a small
+// page title replaces the logo. The floating tab bar shrinks to one button while scrolling down
+// and comes back when scrolling up (as on iPhone). Pages with a main action (Register, Add to
+// bag) start with it shrunk; tapping the small button opens it again.
+const siteHeader = document.querySelector('[data-site-header]');
+const dock = document.querySelector('[data-dock]');
+const heroEl = document.querySelector('[data-hero]');
+let lastY = window.scrollY;
+let ticking = false;
+
+function onScroll() {
+    const y = window.scrollY;
+    siteHeader?.classList.toggle('is-scrolled', y > 6);
+    siteHeader?.classList.toggle('show-title', y > 72);
+    // Over a photo that runs under the header (phones), the header uses the dark colors.
+    if (siteHeader && heroEl) {
+        const over = window.innerWidth < 640 && heroEl.getBoundingClientRect().bottom > siteHeader.offsetHeight;
+        siteHeader.classList.toggle('dark-zone', over);
+        siteHeader.classList.toggle('over-hero', over && y < 6);
+    }
+    if (dock && dock.querySelector('.dock-tabs')?.offsetParent !== null) {
+        const hasAction = !!dock.querySelector('.dock-action');
+        const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 4;
+        if (y > lastY + 6 && y > 90) dock.classList.add('is-min');
+        // Scrolling up opens it again; with a page action it stays small until tapped.
+        else if (!hasAction && (y < lastY - 6 || y < 40 || atBottom)) dock.classList.remove('is-min');
+    }
+    lastY = y;
+    ticking = false;
+}
+window.addEventListener('resize', () => requestAnimationFrame(onScroll));
+window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+}, { passive: true });
+onScroll();
+
+dock?.querySelector('.dock-tabs')?.addEventListener('click', (event) => {
+    if (!dock.classList.contains('is-min')) return;
+    event.preventDefault();
+    dock.classList.remove('is-min');
+}, true);
